@@ -7,8 +7,8 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 - `catalog.json` — the maintained public catalogue. Edit dataset metadata here, not in a JS bundle or a route.
 - `tools/build_catalog.py` generates the small listing index, per-dataset detail JSON, and separate sample-preview JSON in `catalog-data/v1/`. Public page inputs are allowlisted, and known internal paths and internal audit fields are removed from the public catalogue.
-- `assets/dataset-detail-v1.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
-- `assets/catalog-shell-v1.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
+- `assets/dataset-detail-v2.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
+- `assets/catalog-shell-v2.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
 - `licenses/` — verbatim texts of the licences the catalogue references (MIT, CC family, ODC,
   GPL-3.0, EMBL-EBI, GDC), plus the licence pages reachable at `/licenses/<id>`.
 - `preview-assets/` — the sample previews for image / video / audio / CSV modalities.
@@ -46,3 +46,9 @@ first regenerate and verify all modalities against the same source IDs.
 
 When importing a new snapshot from the internal generator, merge it into the public
 `catalog.json`; do not copy its generated HTML or bundled catalogue over this site.
+
+The visible layout contract is independent of record completeness: all detail routes
+retain the same section order, overview rows, task-and-split rows, sample navigation
+and label area, field table columns, and citation/resource areas. Empty values get an
+explicit state. If only input declarations are recorded, the field table identifies
+them as declarations rather than a validated export schema.

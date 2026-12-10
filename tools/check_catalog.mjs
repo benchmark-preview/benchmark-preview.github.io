@@ -36,12 +36,12 @@ try {
     await item.waitFor();
     assert(!requests.some(path => /\/catalog-data\/v1\/(details|samples)\//.test(path)), "list does not preload all details");
     await item.click();
-    await page.locator("[data-section=preview] button").waitFor();
+    await page.locator("[data-section=preview] .catalog-external button").waitFor();
     assert.equal(await page.locator("iframe").count(), 0, "third-party embed waits for click");
     await page.route("https://huggingface.co/**/embed/viewer", route => route.fulfill({
       status: 200, contentType: "text/html", body: "<p>Upstream viewer</p>",
     }));
-    await page.locator("[data-section=preview] button").click();
+    await page.locator("[data-section=preview] .catalog-external button").click();
     await page.frameLocator("iframe").getByText("Upstream viewer").waitFor();
     await page.locator("main nav a").click();
     await item.waitFor();
@@ -53,7 +53,7 @@ try {
     await page.locator(".catalog-curve").waitFor();
     const view = page.locator("[data-section=preview]");
     assert.match(await view.innerText(), /ASASSN-V J184120|ASASSN-V\s+J184120/);
-    assert.equal(await view.locator(".target-box").count(), 0);
+    assert.equal(await view.locator(".target-box pre").count(), 0);
     await view.locator(".segmented button").last().click();
     await view.getByText(/J233021/).waitFor();
   }, { viewport: { width: 390, height: 844 }, isMobile: true, deviceScaleFactor: 2 });
@@ -71,6 +71,42 @@ try {
     assert.match(await page.locator("details.catalog-evaluation").innerText(), /未核实默认划分的完整数量|Counts not verified for the full default split/);
   });
 
+  const directory = [];
+  for (const viewport of [{width: 1366, height: 900}, {width: 390, height: 844}]) {
+    await run(async page => {
+      const skeletons = [];
+      for (const slug of ["fourmula_tiny", "algolabel"]) {
+        await page.goto(url(slug), { waitUntil: "domcontentloaded" });
+        await page.locator("[data-section=resources]").waitFor();
+        if (slug === "algolabel") await page.locator(".target-box pre").waitFor();
+        await page.locator(".catalog-evaluation summary").click();
+        const shape = await page.locator("[data-dataset-template]").evaluate(el => ({
+          version: el.dataset.datasetTemplate,
+          sections: [...el.querySelectorAll("[data-section]")].map(section => ({
+            kind: section.dataset.section,
+            heading: section.querySelector("h2").textContent,
+            rowLabels: [...section.querySelectorAll("th")].map(th => th.textContent),
+          })),
+          previewTiles: el.querySelectorAll(".catalog-preview-grid article").length,
+          sampleControls: el.querySelectorAll(".catalog-sample-controls button").length,
+          labelHeading: el.querySelector(".target-box h3").textContent,
+          citationHeading: el.querySelector(".catalog-citation h3").textContent,
+        }));
+        assert.equal(shape.version, "v2");
+        assert.equal(shape.previewTiles, 2);
+        assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), slug + " has no horizontal page overflow");
+        skeletons.push(shape);
+        if (process.env.CATALOG_SCREENSHOTS) await page.screenshot({
+          path: process.env.CATALOG_SCREENSHOTS + "/" + slug + "-" + viewport.width + ".png",
+          fullPage: true,
+        });
+      }
+      assert.deepEqual(skeletons[0], skeletons[1]);
+      directory.push(skeletons[0]);
+    }, { viewport });
+  }
+  assert.deepEqual(directory[0], directory[1]);
+
   let next = 0;
   const parallel = Array.from({ length: 5 }, async () => {
     await run(async page => {
@@ -82,6 +118,10 @@ try {
         assert.equal(await page.locator("h1").innerText(), name, id);
         assert.deepEqual(await page.locator("[data-section]").evaluateAll(nodes =>
           nodes.map(n => n.dataset.section)), sections, id);
+        assert.deepEqual(await page.locator("[data-section]").evaluateAll(nodes => nodes.map(n => ({
+          kind: n.dataset.section, heading: n.querySelector("h2").textContent,
+          rowLabels: [...n.querySelectorAll("th")].map(th => th.textContent),
+        }))), directory[0].sections, id);
       }
     });
   });

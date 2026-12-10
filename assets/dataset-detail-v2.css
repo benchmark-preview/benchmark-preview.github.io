@@ -1,0 +1,21 @@
+.catalog-inputs,.catalog-resources{padding-inline-start:1.2em;margin:.1em 0}
+.catalog-resources{display:flex;gap:.5rem 1.5rem;flex-wrap:wrap}
+.catalog-evaluation{margin-top:1rem}
+.catalog-evaluation summary,.catalog-external summary{cursor:pointer;font-weight:600}
+.catalog-evaluation .table-scroll{margin-top:.65rem}
+.catalog-external{display:grid;gap:.8rem;justify-items:start}
+.catalog-external-frame{display:block;width:100%;height:clamp(390px,68vh,570px);border:1px solid #dce3ee;border-radius:8px}
+.catalog-curve{display:block;width:100%;max-height:255px;color:inherit}
+.catalog-curve text{fill:currentColor;font:11px system-ui,sans-serif}
+.catalog-empty{font-size:.92rem;opacity:.72}
+.catalog-sample-controls{display:flex;align-items:center;gap:.6rem;flex:none}
+.catalog-sample-count{min-width:3.2em;text-align:center;font-variant-numeric:tabular-nums}
+.catalog-preview-body{margin-bottom:.75rem}
+.catalog-preview-grid:not(:empty){margin-top:.55rem}
+.catalog-citation{margin-bottom:1rem}
+.catalog-citation h3{margin:0 0 .55rem}
+.catalog-preview-grid .real-modality{min-width:0;overflow-wrap:anywhere}
+[data-dataset-template] .detail-table td{overflow-wrap:anywhere}
+[data-section=structure] .detail-table{table-layout:fixed}
+[data-section=structure] .detail-table th:first-child{width:38%}
+[data-section=structure] .detail-table th:nth-child(2){width:22%}
