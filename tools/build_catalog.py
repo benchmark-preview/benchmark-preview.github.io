@@ -16,14 +16,6 @@ STRUCTURE = "field type description descriptionZh".split()
 PREVIEW_SAMPLE = "id task split label targets displayLabel notes labelNoteZh labelNoteEn".split()
 PREVIEW_MODALITY = """name status url extension content reason reasonZh reasonEn
 dimensionLabelEn dimensionLabelZh""".split()
-KNOWN_PREVIEWS = {
-    "bigclonebench": {
-        "kind": "external",
-        "provider": "hf-dataset-viewer",
-        "dataset": "google/code_x_glue_cc_clone_detection_big_clone_bench",
-        "scope": "upstream_clone_pairs",
-    },
-}
 # The source files currently served for AstroM3 have different ASAS-SN star IDs
 # from all three manifest rows. Expose only the independently identifiable
 # photometry files. Never attach the manifest label or imply modal alignment.
@@ -99,10 +91,10 @@ def detail(row, summary):
         "scopeUnverified": bool(audit) and audit.get("counts") is None,
     }
     result["preview"] = {
-        "kind": "local" if row["samples"] else "unavailable",
+        "kind": "local" if row["samples"] or row.get("previewSource") else "unavailable",
         "reason": {"zh": row.get("previewReasonZh") or row.get("previewReason"),
                    "en": row.get("previewReasonEn") or row.get("previewReason")},
-    } | KNOWN_PREVIEWS.get(slug, {})
+    }
     if slug in UNPAIRED:
         result["preview"] = {"kind": "unpaired", "reason": UNPAIRED[slug]}
     return result
@@ -149,8 +141,15 @@ def build(check):
             raise ValueError(f"Missing bilingual catalogue description: {slug}")
         index.append({**summary, "inputs": [pick(x, ("kind", "name")) for x in summary["inputs"]]})
         files[OUT / "details" / f"{slug}.json"] = encode(detail(row, summary))
-        if row["samples"]:
-            samples = list(sample_records(row))
+        if row["samples"] or row.get("previewSource"):
+            if row.get("previewSource"):
+                source = pick(row["previewSource"], ("url", "format"))
+                if not allowed_url(source.get("url")) or urlsplit(source["url"]).netloc != "datasets-server.huggingface.co":
+                    raise ValueError(f"Unapproved upstream preview source for {slug}")
+                source["columns"] = [pick(column, ("id", "field")) for column in row["previewSource"]["columns"]]
+                samples = {"source": source}
+            else:
+                samples = list(sample_records(row))
             files[OUT / "samples" / f"{slug}.json"] = encode(samples)
         path = ROOT / "datasets" / slug / "index.html"
         if not path.exists():

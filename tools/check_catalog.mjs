@@ -46,7 +46,7 @@ async function checkDetail(page, data, language = "zh") {
   const zh = language === "zh";
   const modalities = [...new Set(data.inputs.map(input => input.kind))].map((_, i) =>
     zh ? "模态" + (i + 1) : "Modality " + (i + 1));
-  assert.equal(v.template, "v3", data.id);
+  assert.equal(v.template, "v4", data.id);
   assert.deepEqual(v.blocks, ["HEADER", ...ids], data.id);
   assert.equal(v.name, data.name);
   assert.equal(v.introduction, (zh ? data.descriptionZh : data.description) || data.description);
@@ -56,6 +56,7 @@ async function checkDetail(page, data, language = "zh") {
     : ["Domain", "Task", "Record count", ...modalities, "Dataset ID", "Main metric", "License"], data.id);
   assert.equal(v.structure, 3, data.id);
   assert.equal(v.extraHeadings, 0, data.id);
+  assert(!/[()（）]/.test(v.name), data.id + " contains a parenthetical title");
   if (v.viewport <= 400) assert(v.width <= v.viewport + 1, data.id + " has horizontal overflow");
 }
 
@@ -67,15 +68,19 @@ try {
     const item = page.getByRole("link", { name: /BigCloneBench/ }).first();
     await item.waitFor();
     assert(!requests.some(path => /\/catalog-data\/v1\/(details|samples)\//.test(path)));
-    await item.click();
-    const loadViewer = page.locator("[data-section=preview] .catalog-external button");
-    await loadViewer.waitFor();
-    assert.equal(await page.locator("iframe").count(), 0);
-    await page.route("https://huggingface.co/**/embed/viewer", route => route.fulfill({
-      status: 200, contentType: "text/html", body: "<p>Upstream viewer</p>",
+    await page.route("https://datasets-server.huggingface.co/first-rows?**", route => route.fulfill({
+      status: 200, contentType: "application/json", json: { rows: [
+        {row: {func1: "void left() {}", func2: "void right() {}"}, truncated_cells: []},
+        {row: {func1: "void other() {}", func2: "void next() {}"}, truncated_cells: []},
+      ]},
     }));
-    await loadViewer.click();
-    await page.frameLocator("iframe").getByText("Upstream viewer").waitFor();
+    await item.click();
+    const view = page.locator("[data-section=preview]");
+    await view.getByText("void left() {}").waitFor();
+    await view.getByText("void right() {}").waitFor();
+    assert.equal(await view.locator("iframe, a, .catalog-external").count(), 0);
+    await view.locator(".segmented button").last().click();
+    await view.getByText("void other() {}").waitFor();
   });
 
   await run(async page => {
@@ -101,8 +106,8 @@ try {
   for (const lang of ["zh", "en"]) {
     await run(async page => {
       await checkDetail(page, datasets.find(x => x.id === "fourmula_tiny"), lang);
-      await page.locator(".catalog-preview-grid article").first().waitFor();
-      assert.equal(await page.locator(".catalog-preview-grid article").count(), 2);
+      await page.locator("[data-section=preview] .detail-note").first().waitFor();
+      assert.equal(await page.locator(".catalog-preview-grid article").count(), 0);
       await checkDetail(page, datasets.find(x => x.id === "algolabel"), lang);
       await page.locator("[data-section=preview] pre").first().waitFor();
       assert.equal(await page.locator(".catalog-preview-grid article").count(), 2);
@@ -115,7 +120,7 @@ try {
       await checkDetail(page, data);
     }
   })));
-  console.log(`Exact visible template matched on ${datasets.length} routes; Chinese and English mobile, sample switching, retry and deferred iframe passed`);
+  console.log(`Exact visible template matched on ${datasets.length} routes; Chinese and English mobile, sample switching, retry and uniform upstream samples passed`);
 } finally {
   await browser.close();
 }

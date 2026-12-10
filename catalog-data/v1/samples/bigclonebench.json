@@ -1,0 +1,1 @@
+{"source":{"url":"https://datasets-server.huggingface.co/first-rows?dataset=google%2Fcode_x_glue_cc_clone_detection_big_clone_bench&config=default&split=train","format":"rows","columns":[{"id":"func1","field":"func1"},{"id":"func2","field":"func2"}]}}

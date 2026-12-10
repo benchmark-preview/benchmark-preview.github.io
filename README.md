@@ -7,8 +7,8 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 - `catalog.json` — the maintained public catalogue. Edit dataset metadata here, not in a JS bundle or a route.
 - `tools/build_catalog.py` generates the small listing index, per-dataset detail JSON, and separate sample-preview JSON in `catalog-data/v1/`. Public page inputs are allowlisted, and known internal paths and internal audit fields are removed from the public catalogue.
-- `assets/dataset-detail-v3.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
-- `assets/catalog-shell-v3.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
+- `assets/dataset-detail-v4.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
+- `assets/catalog-shell-v4.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
 - `licenses/` — verbatim texts of the licences the catalogue references (MIT, CC family, ODC,
   GPL-3.0, EMBL-EBI, GDC), plus the licence pages reachable at `/licenses/<id>`.
 - `preview-assets/` — the sample previews for image / video / audio / CSV modalities.
@@ -51,3 +51,11 @@ The details layout deliberately shows only the name, description, the requested
 summary rows (one numbered row per modality type), data preview, data structure,
 and citation/resources. The global site navigation is unchanged. Metadata not in
 this layout remains in the catalogue for other consumers.
+
+### Preview sources and checks
+
+- BigCloneBench loads up to three complete code pairs directly from the upstream CodeXGLUE Hugging Face dataset API and renders them in the standard sample cards. The upstream code is not copied into this repository.
+- The short sensor excerpts are sampled from [UCI HAR (Anguita et al.)](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones), [HHAR (Stisen et al.)](https://archive.ics.uci.edu/dataset/344/heterogeneity+activity+recognition), and [OPPORTUNITY (Roggen et al.)](https://archive.ics.uci.edu/dataset/226/opportunity+activity+recognition). Sources are CC BY 4.0. UCI HAR shows bounded source windows; HHAR shows paired windows from the recipe's shared 20 Hz time grid; OPPORTUNITY shows finite readings for a subset of channels in the same window.
+- The PLAsTiCC snippets use observations and photometric redshift from the same objects in the [MultimodalUniverse train parquet release](https://huggingface.co/datasets/MultimodalUniverse/plasticc) (CC BY 4.0; Kessler et al., 2019, DOI 10.1088/1538-3873/ab26f1).
+- ClaRAN does not show the earlier image URLs: the infrared requests yielded a rendered "no data" message and the radio images were blank. The verified catalogue arrays remain available.
+- Run the layout checks with `node tools/check_catalog.mjs <site-root>` and the sample-by-sample check with `node tools/check_previews.mjs <site-root>`. These distinguish missing previews from samples that load and render.
