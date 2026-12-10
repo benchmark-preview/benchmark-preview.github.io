@@ -7,8 +7,8 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 - `catalog.json` — the maintained public catalogue. Edit dataset metadata here, not in a JS bundle or a route.
 - `tools/build_catalog.py` generates the small listing index, per-dataset detail JSON, and separate sample-preview JSON in `catalog-data/v1/`. Public page inputs are allowlisted, and known internal paths and internal audit fields are removed from the public catalogue.
-- `assets/dataset-detail-v4.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
-- `assets/catalog-shell-v4.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
+- `assets/dataset-detail-v5.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
+- `assets/catalog-shell-v5.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
 - `licenses/` — verbatim texts of the licences the catalogue references (MIT, CC family, ODC,
   GPL-3.0, EMBL-EBI, GDC), plus the licence pages reachable at `/licenses/<id>`.
 - `preview-assets/` — the sample previews for image / video / audio / CSV modalities.
@@ -50,7 +50,7 @@ When importing a new snapshot from the internal generator, merge it into the pub
 The details layout deliberately shows only the name, description, the requested
 summary rows (one numbered row per modality type), data preview, data structure,
 and citation/resources. The global site navigation is unchanged. Metadata not in
-this layout remains in the catalogue for other consumers.
+this layout remains in the catalogue for other consumers. Citations and resources are shown as compact cards; the citation card copies BibTeX.
 
 ### Preview sources and checks
 

@@ -46,7 +46,7 @@ async function checkDetail(page, data, language = "zh") {
   const zh = language === "zh";
   const modalities = [...new Set(data.inputs.map(input => input.kind))].map((_, i) =>
     zh ? "模态" + (i + 1) : "Modality " + (i + 1));
-  assert.equal(v.template, "v4", data.id);
+  assert.equal(v.template, "v5", data.id);
   assert.deepEqual(v.blocks, ["HEADER", ...ids], data.id);
   assert.equal(v.name, data.name);
   assert.equal(v.introduction, (zh ? data.descriptionZh : data.description) || data.description);
@@ -113,6 +113,25 @@ try {
       assert.equal(await page.locator(".catalog-preview-grid article").count(), 2);
     }, { viewport: { width: 390, height: 844 } }, lang);
   }
+  await run(async page => {
+    await checkDetail(page, datasets.find(x => x.id === "bidmc"));
+    const cards = page.locator("[data-section=resources] .catalog-resource-card");
+    assert.deepEqual(await cards.allTextContents(), ["PhysioNet · v1.0.0", "数据集论文"]);
+    assert.equal(await cards.first().getAttribute("href"), "https://physionet.org/content/bidmc/1.0.0/");
+    assert.equal(await cards.first().getAttribute("target"), "_blank");
+    assert.equal(await cards.locator("svg").count(), 4);
+    if (process.env.CATALOG_RESOURCE_SCREENSHOT) await page.locator("[data-section=resources]").screenshot({
+      path: process.env.CATALOG_RESOURCE_SCREENSHOT,
+    });
+    await checkDetail(page, datasets.find(x => x.id === "algolabel"));
+    const view = page.locator("[data-section=resources]");
+    assert.equal(await view.locator("pre,table").count(), 0);
+    const clipboard = view.getByRole("button", {name: "复制引用"});
+    await clipboard.click();
+    await view.getByRole("button", {name: "引用已复制"}).waitFor();
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /iacob2020algolabel/);
+  }, {viewport:{width: 390,height:844}, permissions:["clipboard-read","clipboard-write"]});
+
   let next = 0;
   await Promise.all(Array.from({ length: 5 }, () => run(async page => {
     while (next < datasets.length) {
