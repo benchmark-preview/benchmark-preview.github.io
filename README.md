@@ -16,9 +16,10 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 ## Known limits of this preview
 
-- Modalities whose samples are `.npy` arrays or `.avi` videos are **not** included: the real site
-  decodes them through a private Python endpoint (`/api/array`, `/api/video-frame`) that does not
-  exist on static hosting, so those preview tiles will report the asset as unavailable.
+- Every catalogue entry now ships at least one sample preview. Time-series modalities render as
+  inline SVG line charts; image/audio/video samples are static files. Array and video-frame
+  modalities ship pre-rendered `.array.json` / `.frame.png` fallbacks, because the private
+  `/api/array` and `/api/video-frame` endpoints do not exist on static hosting.
 - Preview media for third-party datasets is redistributed here for review purposes only. Several
   datasets are released under `CC BY-NC-ND` or author "research use" terms; check the licence
   shown on each dataset page before reusing any of it.

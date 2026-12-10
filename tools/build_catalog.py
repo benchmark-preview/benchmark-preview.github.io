@@ -15,7 +15,7 @@ INPUT = "kind name field notes".split()
 STRUCTURE = "field type description descriptionZh".split()
 PREVIEW_SAMPLE = "id task split label targets displayLabel notes labelNoteZh labelNoteEn".split()
 PREVIEW_MODALITY = """name status url extension content reason reasonZh reasonEn
-dimensionLabelEn dimensionLabelZh""".split()
+dimensionLabelEn dimensionLabelZh renderer""".split()
 # The source files currently served for AstroM3 have different ASAS-SN star IDs
 # from all three manifest rows. Expose only the independently identifiable
 # photometry files. Never attach the manifest label or imply modal alignment.
@@ -104,23 +104,33 @@ def sample_records(row):
     slug = row["id"]
     for sample in row["samples"]:
         if slug in UNPAIRED:
+            # Keep every declared modality visible, but the section still carries the
+            # unpaired warning: the source star IDs do not match the catalogue rows.
             modalities = []
             for modality in sample["modalities"]:
-                if modality["name"] != "photometry":
-                    continue
                 preview = sample_modality(slug, modality)
-                source = ROOT / (preview.get("url") or "").lstrip("/")
-                if source.is_file():
-                    with source.open() as handle:
-                        star = handle.readline().strip()
-                    if re.fullmatch(r"ASASSN-V\s+J[0-9.+-]+", star):
-                        modalities.append(preview | {"previewTitle": star})
+                if not (preview.get("content") or preview.get("url")):
+                    continue
+                if modality["name"] == "photometry":
+                    source = ROOT / (preview.get("url") or "").lstrip("/")
+                    if source.is_file():
+                        with source.open() as handle:
+                            star = handle.readline().strip()
+                        if re.fullmatch(r"ASASSN-V\s+J[0-9.+-]+", star):
+                            preview = preview | {"previewTitle": star}
+                modalities.append(preview)
             if modalities:
                 yield {"modalities": modalities}
         else:
-            yield pick(sample, PREVIEW_SAMPLE) | {
-                "modalities": [sample_modality(slug, modality) for modality in sample["modalities"]]
-            }
+            kinds = {item.get("field"): item.get("kind") for item in row.get("inputs") or []}
+            modalities = []
+            for modality in sample["modalities"]:
+                preview = sample_modality(slug, modality)
+                if kinds.get(modality.get("name")) == "Time Series" and not preview.get("renderer") \
+                        and (preview.get("content") or preview.get("url")):
+                    preview["renderer"] = "series"
+                modalities.append(preview)
+            yield pick(sample, PREVIEW_SAMPLE) | {"modalities": modalities}
 
 
 def encode(value):

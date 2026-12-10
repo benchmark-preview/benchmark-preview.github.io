@@ -191,6 +191,76 @@ export function createDatasetDetail({
     return {data: dataRows};
   }
 
+
+  function Series({ modality }) {
+    const { language } = useLanguage();
+    const zh = language === "zh";
+    const [series, setSeries] = useState(null);
+    const [error, setError] = useState(false);
+    useEffect(() => {
+      let active = true;
+      const parseCSV = text => {
+        const lines = text.trim().split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) throw new Error("not a series");
+        const header = lines[0].split(',').map(x => x.trim());
+        const rows = lines.slice(1).map(line => line.split(',').map(x => x.trim()));
+        const numeric = header.map((_, i) =>
+          rows.filter(r => r[i] !== "" && Number.isFinite(Number(r[i]))).length >= Math.max(2, rows.length * 0.5));
+        const cols = header.map((h, i) => i).filter(i => numeric[i]).slice(0, 6);
+        if (!cols.length) throw new Error("no numeric columns");
+        const points = rows.map((r, x) => ({ x, values: cols.map(i => r[i] === "" ? null : Number(r[i])) }))
+          .filter(p => p.values.some(v => v !== null));
+        return { labels: cols.map(i => header[i]), points };
+      };
+      const parseArray = data => {
+        let values = data.values;
+        if (!Array.isArray(values)) throw new Error("no values");
+        if (Array.isArray(values[0])) values = values.map(v => v[0]);
+        return { labels: ["value"], points: values.map((v, x) => ({ x, values: [Number.isFinite(v) ? v : null] })) };
+      };
+      const load = async () => {
+        if (modality.content) return parseCSV(modality.content);
+        if (!modality.url) throw new Error("no content");
+        const response = await fetch(modality.url.endsWith(".array.json") ? modality.url : modality.url + ".array.json");
+        if (!response.ok) throw new Error("missing series");
+        return parseArray(await response.json());
+      };
+      load().then(value => { if (active) setSeries(value); }, () => { if (active) setError(true); });
+      return () => { active = false; };
+    }, [modality]);
+    if (error) return h(MediaPreview, { m: modality });
+    if (!series) return hs(Fragment, { children: [h("h3", { children: zh ? "时间序列" : "Time series" }), h(Status, { result: {} })] });
+    const maxPoints = 300;
+    const points = series.points.length > maxPoints
+      ? series.points.filter((_, i) => i % Math.ceil(series.points.length / maxPoints) === 0)
+      : series.points;
+    const n = points.length;
+    const values = points.flatMap(p => p.values).filter(v => v !== null);
+    const lo = Math.min(...values), hi = Math.max(...values);
+    const x = i => 44 + 306 * (n <= 1 ? 0 : i / (n - 1));
+    const y = v => 18 + 139 * (hi === lo ? 0.5 : (hi - v) / (hi - lo));
+    const colors = ["#357edd", "#d64545", "#2f9e44", "#9c36b5", "#e67700", "#0b7285"];
+    return hs(Fragment, { children: [
+      h("h3", { children: modality.previewTitle || (zh ? "时间序列" : "Time series") }),
+      hs("svg", { viewBox: "0 0 365 197", className: "catalog-curve", role: "img",
+        "aria-label": zh ? "时间序列预览" : "Time series preview", children: [
+          h("path", { d: "M44 18V157H350", fill: "none", stroke: "currentColor", opacity: .45 }),
+          ...series.labels.map((label, c) => {
+            const coords = points.map((p, i) => p.values[c] === null ? null : [x(i), y(p.values[c])]).filter(Boolean);
+            if (coords.length < 2) return null;
+            return h("polyline", { points: coords.map(([cx, cy]) => cx.toFixed(1) + "," + cy.toFixed(1)).join(" "),
+              fill: "none", stroke: colors[c % colors.length], strokeWidth: 1.25 });
+          }),
+          h("text", { x: 40, y: 13, textAnchor: "end", children: Number(hi).toPrecision(4) }),
+          h("text", { x: 40, y: 156, textAnchor: "end", children: Number(lo).toPrecision(4) }),
+          h("text", { x: 44, y: 173, children: "0" }),
+          h("text", { x: 351, y: 173, textAnchor: "end", children: String(n - 1) }),
+          h("text", { x: 196, y: 192, textAnchor: "middle", children: zh ? "样本点" : "sample" }),
+        ] }),
+      h("small", { children: series.labels.slice(0, 6).join(" · ") }),
+    ] });
+  }
+
   function Samples({ data }) {
     const { language, t } = useLanguage();
     const zh = language === "zh";
@@ -211,7 +281,8 @@ export function createDatasetDetail({
     const matchInput = modality => data.inputs.find(input => input.field === modality.name);
     const tiles = sample ? h("div", { className: "sample-grid catalog-preview-grid", children: sample.modalities.map((value, i) =>
       h("article", { className: "real-modality", "data-preview-item": value.name, children:
-        value.renderer && value.url ? h(Curve, { modality: value, input: matchInput(value) })
+        value.renderer === "series" ? h(Series, { modality: value })
+          : value.renderer && value.url ? h(Curve, { modality: value, input: matchInput(value) })
           : h(MediaPreview, { m: value, displayName: matchInput(value)?.name }),
       }, `${index}:${i}`)) }) : null;
     const unavailable = (preview.kind === "unavailable" ? null : preview.reason[language]) ??
