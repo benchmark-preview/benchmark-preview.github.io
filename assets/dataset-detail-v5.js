@@ -81,22 +81,17 @@ export function createDatasetDetail({
     const { language, t } = useLanguage();
     const zh = language === "zh";
     const local = (en, cn) => zh ? cn : en;
-    const modalities = new Map();
-    for (const input of data.inputs) {
-      if (!modalities.has(input.kind)) modalities.set(input.kind, new Set());
-      const descriptions = modalities.get(input.kind);
-      const modality = t(input.kind);
+    // One row per declared input. Inputs sharing a kind are still distinct modalities
+    // (for example X-ray catalogue measurements and optical/infrared catalogue features).
+    const modalityRows = data.inputs.map((input, index) => {
+      const title = t(input.kind);
       const formatted = formatInput(input, t);
       const name = input.name ? t(input.name) : "";
-      if (formatted !== modality) descriptions.add(formatted);
-      else if (name && name.toLowerCase() !== modality.toLowerCase()) descriptions.add(name);
-    }
-    const modalityRows = [...modalities].map(([kind, descriptions], index) => {
-      const title = t(kind);
-      const values = [...descriptions].map(value => value.startsWith(title + " (") && value.endsWith(")")
-        ? value.slice(title.length + 2, -1) : value);
-      return [local("Modality " + (index + 1), "模态" + (index + 1)), values.length
-        ? title + local(" (", "（") + [...new Set(values)].join(local("; ", "；")) + local(")", "）") : title];
+      let value = formatted && formatted !== title ? formatted : "";
+      if (!value && name && name.toLowerCase() !== title.toLowerCase()) value = name;
+      if (value.startsWith(title + " (") && value.endsWith(")")) value = value.slice(title.length + 2, -1);
+      return [local("Modality " + (index + 1), "模态" + (index + 1)),
+        value ? title + local(" (", "（") + value + local(")", "）") : title];
     });
     // Keep the label and stable position even when the catalogue has no value.
     const rows = [
