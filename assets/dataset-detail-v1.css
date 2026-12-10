@@ -1,0 +1,9 @@
+.catalog-inputs,.catalog-resources{padding-inline-start:1.2em;margin:.1em 0}
+.catalog-resources{display:flex;gap:.5rem 1.5rem;flex-wrap:wrap}
+.catalog-evaluation{margin-top:1rem}
+.catalog-evaluation summary,.catalog-external summary{cursor:pointer;font-weight:600}
+.catalog-evaluation .table-scroll{margin-top:.65rem}
+.catalog-external{display:grid;gap:.8rem;justify-items:start}
+.catalog-external-frame{display:block;width:100%;height:clamp(390px,68vh,570px);border:1px solid #dce3ee;border-radius:8px}
+.catalog-curve{display:block;width:100%;max-height:255px;color:inherit}
+.catalog-curve text{fill:currentColor;font:11px system-ui,sans-serif}

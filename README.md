@@ -5,10 +5,10 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 ## What is here
 
-- `index.html`, `assets/` — the built single-page app (React + Vite). All catalogue data is
-  compiled into the JS bundle.
-- `catalog.json` — the catalogue record. Internal server paths (`report_path`,
-  `materializations`) were removed before publishing.
+- `catalog.json` — the maintained public catalogue. Edit dataset metadata here, not in a JS bundle or a route.
+- `tools/build_catalog.py` generates the small listing index, per-dataset detail JSON, and separate sample-preview JSON in `catalog-data/v1/`. Public page inputs are allowlisted, and known internal paths and internal audit fields are removed from the public catalogue.
+- `assets/dataset-detail-v1.js` — the shared React detail template. Input fields are independent of modality categories; the template also supports optional split metadata, inline previews, standalone curves and on-demand upstream viewers.
+- `assets/catalog-shell-v1.js` — the existing catalogue shell, with the embedded full catalogue and old detail component removed.
 - `licenses/` — verbatim texts of the licences the catalogue references (MIT, CC family, ODC,
   GPL-3.0, EMBL-EBI, GDC), plus the licence pages reachable at `/licenses/<id>`.
 - `preview-assets/` — the sample previews for image / video / audio / CSV modalities.
@@ -28,3 +28,21 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 The site is built from the MultiBench100 runtime project (`website-runtime/MultiBench100`) and
 assembled by `build_ghpages.py` on the lab server.
+
+
+After changing `catalog.json`, run:
+
+```sh
+python tools/build_catalog.py
+python tools/build_catalog.py --check
+```
+
+Serve the repository at the web root to test locally. With Playwright and Chromium available, run `node tools/check_catalog.mjs http://127.0.0.1:8740` for the route, data loading and interaction checks.
+
+AstroM3 currently shows standalone light curves identified by their source-file headers.
+These do not match the catalogue sample IDs, so the website does not display them as
+paired samples or attach classification labels to them. To restore paired previews,
+first regenerate and verify all modalities against the same source IDs.
+
+When importing a new snapshot from the internal generator, merge it into the public
+`catalog.json`; do not copy its generated HTML or bundled catalogue over this site.
