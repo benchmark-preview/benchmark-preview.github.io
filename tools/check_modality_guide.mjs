@@ -2,55 +2,80 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { modalityGroups } from '../assets/modalities-v5.mjs';
+import { modalitySlug, representations } from '../assets/modality-details.mjs';
+import { figures } from '../assets/modality-figures.mjs';
 
 const site = process.argv[2] ?? 'http://127.0.0.1:8740';
-const terms = modalityGroups.flatMap(([, , rows]) => rows);
-assert.deepEqual(modalityGroups.map(([, , rows]) => rows.length), [2, 7, 11, 2, 8, 1, 2, 5]);
-assert.equal(new Set(terms.map(([label]) => label)).size, 38);
-assert(terms.every(row => row.length === 4 && row.every(value => typeof value === 'string' && value.trim())));
+const rows = modalityGroups.flatMap(([, , terms]) => terms);
+const keys = rows.map(([label]) => modalitySlug(label));
+assert.equal(new Set(keys).size, 38);
+assert.equal(modalityGroups.length, 8);
+assert.deepEqual(Object.keys(representations).sort(), [...keys].sort());
+assert.deepEqual(Object.keys(figures).sort(), [...keys].sort());
+for (const image of Object.values(figures)) {
+  assert(image.url.startsWith('/assets/modality-figures/'));
+  assert.match(image.source, /^https:\/\//);
+  assert(image.license && image.licenseUrl && image.author);
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
 try {
   for (const width of [390, 1440]) {
-    const context = await browser.newContext({ viewport: { width, height: 950 } });
-    try {
-      await context.addInitScript(() => { if (!localStorage.getItem('mb100-language')) localStorage.setItem('mb100-language', 'zh'); });
-      const page = await context.newPage();
-      const errors = [];
-      const requests = [];
-      page.on('pageerror', e => errors.push(e.message));
-      page.on('request', r => requests.push(new URL(r.url()).pathname));
-      await page.goto(site + '/datasets/');
-      assert(!requests.includes('/assets/modalities-v5.mjs'), 'guide definitions must not load on the dataset listing');
-      if (width < 851) {
-        const link = page.getByRole('link', { name: '模态介绍', exact: true });
-        if (!(await link.isVisible())) await page.locator('button[aria-expanded]').first().click();
+    const p = await browser.newPage({ viewport: {width, height: 960} });
+    p.setDefaultTimeout(8000);
+    const errors = [], requests = [];
+    p.on('pageerror', err => errors.push(err.message));
+    p.on('request', req => requests.push(new URL(req.url()).pathname));
+    await p.addInitScript(() => { if (!localStorage.getItem('mb100-language')) localStorage.setItem('mb100-language', 'zh'); });
+    await p.goto(site + '/datasets/');
+    await p.locator('.nav').waitFor();
+    assert(!requests.some(x => /modality-handbook|modality-figures/.test(x)), 'handbook must not load on the catalogue');
+    if (width < 700) await p.locator('header button[aria-expanded]').click();
+    await p.getByRole('link', {name:'模态介绍',exact:true}).click();
+    await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
+    assert.equal(await p.locator('main [data-modality]').count(), 38);
+    assert(!requests.some(x => x.startsWith('/assets/modality-figures/')), 'index must not load any images');
+    await p.getByRole('searchbox').fill('染色质');
+    assert.equal(await p.locator('main [data-modality]').count(),1);
+    await p.locator('main [data-modality]').getByRole('link').click();
+    await p.getByRole('heading',{name:'染色质可及性测量',level:1}).waitFor();
+    assert.equal(new URL(p.url()).pathname,'/modalities/chromatin-accessibility-measurement/');
+    assert.equal(await p.locator('#modality-sidebar a[aria-current=page]').count(), 1);
+    if (width < 700) {
+      await p.getByRole('button',{name:/浏览模态分类/}).click();
+      await p.locator('#modality-sidebar').getByRole('link',{name:'RGB 图像',exact:true}).click();
+      await p.getByRole('heading',{name:'RGB 图像',level:1}).waitFor();
+      assert.equal(await p.getByRole('button',{name:/浏览模态分类/}).getAttribute('aria-expanded'),'false');
+    }
+    await p.getByRole('button',{name:'Switch to English'}).click();
+    const expected = width < 700 ? 'RGB image' : 'chromatin accessibility measurement';
+    await p.getByRole('heading',{name:expected,level:1}).waitFor();
+    assert.equal(await p.title(), expected + ' · MultiBench100');
+    if (width >= 700) {
+      await p.getByRole('navigation',{name:'On this page'}).getByRole('link',{name:'Visual example'}).click();
+      assert(new URL(p.url()).hash === '#example');
+    }
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1));
+    if (process.env.GUIDE_SCREENSHOT) await p.screenshot({path:process.env.GUIDE_SCREENSHOT+'-'+width+'.png'});
+    if (width === 1440) {
+      for (const [label] of rows) {
+        const slug = modalitySlug(label);
+        const res = await p.goto(site + '/modalities/' + slug + '/', {waitUntil:'domcontentloaded'});
+        assert.equal(res.status(), 200, slug);
+        await p.getByRole('heading',{name:label,level:1,exact:true}).waitFor();
+        assert.equal(await p.locator('.md-credit a').first().getAttribute('href'), figures[slug].source);
+        await p.waitForFunction(() => document.querySelector('.md-figure img')?.naturalWidth > 0);
+        assert.equal(await p.locator('.md-toc a').count(),3);
       }
-      await page.getByRole('link', { name: '模态介绍', exact: true }).click();
-      await page.getByRole('heading', { name: '模态介绍', level: 1 }).waitFor();
-      assert.equal(new URL(page.url()).pathname, '/modalities');
-      assert.equal(await page.locator('nav a[href="/modalities"]').getAttribute('aria-current'), 'page');
-      assert.deepEqual(await page.locator('[data-modality]').evaluateAll(nodes => nodes.map(n => n.dataset.modality)), terms.map(([label]) => label));
-      assert.equal(await page.locator('.modality-guide h2').count(), 8);
-      const search = page.getByRole('searchbox', { name: '搜索模态' });
-      await search.fill('染色质');
-      await page.locator('[data-modality="chromatin accessibility measurement"]').waitFor();
-      assert.equal(await page.locator('[data-modality]').count(), 1);
-      await search.fill('does not exist');
-      await page.getByText('没有匹配的模态，试试其他关键词。').waitFor();
-      await search.fill('');
-      assert.equal(await page.locator('[data-modality]').count(), 38);
-      await page.getByRole('button', { name: 'Switch to English' }).click();
-      await page.getByRole('heading', { name: 'Modality Guide', level: 1 }).waitFor();
-      assert.equal(await page.title(), 'Modality Guide · MultiBench100');
-      const size = await page.locator('html').evaluate(el => ({ width: el.scrollWidth, view: innerWidth }));
-      assert(size.width <= size.view + 1, 'page overflows viewport');
-      if (process.env.GUIDE_SCREENSHOT) await page.screenshot({ path: process.env.GUIDE_SCREENSHOT + '-' + width + '.png' });
-      const res = await page.goto(site + '/modalities/');
-      assert.equal(res.status(), 200);
-      await page.getByRole('heading', { name: 'Modality Guide', level: 1 }).waitFor();
-      assert.equal(await page.locator('[data-modality]').count(), 38);
-      assert.deepEqual(errors, []);
-    } finally { await context.close(); }
+      for (const dataset of ['algolabel','fourmula_tiny','bigclonebench','bidmc']) {
+        await p.goto(site+'/datasets/'+dataset+'/');
+        const main = p.locator('[data-dataset-template]');
+        await main.locator('[data-section=resources]').waitFor();
+        assert.deepEqual(await main.evaluate(el => [...el.children].map(n => n.dataset.section??n.tagName)),
+          ['HEADER','overview','preview','structure','resources']);
+      }
+    }
+    assert.deepEqual(errors, []);
+    await p.close();
   }
-  console.log('Modality guide: 38 labels, 8 groups, lazy load, navigation, search, bilingual rendering, direct route, desktop and mobile passed.');
+  console.log('All 38 deep links and images, localized navigation, mobile sidebar, search, and four dataset detail pages passed.');
 } finally { await browser.close(); }

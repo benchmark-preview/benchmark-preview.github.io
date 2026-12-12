@@ -63,7 +63,20 @@ this layout remains in the catalogue for other consumers. Citations and resource
 
 ### Modality guide
 
-The `/modalities/` route documents the 38 v5 `source_modality` labels in eight groups,
-in English and Chinese. Edit `assets/modalities-v5.mjs` to update the descriptions.
-This page does not alter the dataset detail template or the catalogue filters.
-Run `node tools/check_modality_guide.mjs http://127.0.0.1:8740` with Playwright and Chromium.
+The `/modalities/` handbook provides a localized index and one independently
+addressable page per v5 modality. The handbook is loaded only on its own routes.
+Its Material-inspired layout and locally hosted Roboto fonts do not change the
+dataset detail template.
+
+- `assets/modalities-v5.mjs`: canonical names and definitions.
+- `assets/modality-details.mjs`: representative data formats and URL slugs.
+- `assets/modality-figures.mjs`: per-image caption, author, original source, and license.
+  The local WebP illustrations retain their source licenses. They are resized;
+  the OCT and skeleton examples are still frames from the credited animations.
+- `assets/modality-fonts/`: Roboto and Roboto Mono with their font licenses.
+
+After changing the vocabulary, regenerate the static entry points with
+`node tools/build_modality_pages.mjs` and check with
+`node tools/build_modality_pages.mjs --check`. With Playwright and Chromium,
+run `node tools/check_modality_guide.mjs http://127.0.0.1:8740` to exercise the
+handbook and its images, plus representative dataset detail pages.
