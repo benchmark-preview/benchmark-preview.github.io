@@ -1,0 +1,20 @@
+.modality-guide {padding-block:clamp(2rem,5vw,4rem);color:var(--ink)}
+.modality-guide-intro {max-width:48rem;margin-bottom:1.75rem}
+.modality-guide-tag {color:var(--blue);font-size:.875rem;font-weight:700;letter-spacing:.035em}
+.modality-guide h1 {margin:.3rem 0 .65rem;font-size:clamp(2rem,5vw,3.25rem);line-height:1.12;letter-spacing:-.02em}
+.modality-guide-intro p {line-height:1.7;color:var(--muted)}
+.modality-guide-controls {display:grid;gap:.45rem;max-width:30rem;margin-bottom:1.25rem}
+.modality-guide-controls label {font-weight:600}
+.modality-guide-controls input {width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:.55rem;background:var(--surface);color:var(--ink);padding:.72rem .9rem;font:inherit}
+.modality-guide-controls input:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+.modality-guide-count,.modality-guide-empty {margin:0;color:var(--muted);font-size:.9rem}
+.modality-guide-group {padding-block:1.5rem;border-top:1px solid var(--line)}
+.modality-guide-group h2 {display:flex;align-items:center;gap:.7rem;margin:0 0 .8rem;font-size:1.2rem}
+.modality-guide-group-count {background:var(--subtle);color:var(--muted);font-size:.78rem;padding:.12rem .46rem;border-radius:1rem;font-variant-numeric:tabular-nums}
+.modality-guide-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}
+.modality-guide-card {padding:1rem;min-width:0;border:1px solid var(--line);border-radius:.65rem;background:var(--surface);overflow-wrap:anywhere}
+.modality-guide-card h3 {font-size:1rem;margin:0}
+.modality-guide-label {font-size:.82rem;color:var(--muted);margin-top:.2rem}
+.modality-guide-card p {color:var(--muted);font-size:.92rem;line-height:1.65;margin:.6rem 0 0}
+@media (max-width:850px){.modality-guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:540px){.modality-guide-grid{grid-template-columns:minmax(0,1fr)}}

@@ -60,3 +60,10 @@ this layout remains in the catalogue for other consumers. Citations and resource
 - The PLAsTiCC snippets use observations and photometric redshift from the same objects in the [MultimodalUniverse train parquet release](https://huggingface.co/datasets/MultimodalUniverse/plasticc) (CC BY 4.0; Kessler et al., 2019, DOI 10.1088/1538-3873/ab26f1).
 - ClaRAN does not show the earlier image URLs: the infrared requests yielded a rendered "no data" message and the radio images were blank. The verified catalogue arrays remain available.
 - Run the layout checks with `node tools/check_catalog.mjs <site-root>` and the sample-by-sample check with `node tools/check_previews.mjs <site-root>`. These distinguish missing previews from samples that load and render.
+
+### Modality guide
+
+The `/modalities/` route documents the 38 v5 `source_modality` labels in eight groups,
+in English and Chinese. Edit `assets/modalities-v5.mjs` to update the descriptions.
+This page does not alter the dataset detail template or the catalogue filters.
+Run `node tools/check_modality_guide.mjs http://127.0.0.1:8740` with Playwright and Chromium.
