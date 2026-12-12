@@ -37,6 +37,13 @@ try {
     assert.equal(await p.locator('.md-kicker, a[href*="image-credits"]').count(),0);
     assert(!/REFERENCE · V5|参考手册 · V5/.test(await p.locator('main').innerText()));
     assert(!requests.some(x => x.startsWith('/assets/modality-figures/')), 'index must not load any images');
+    await p.route('**/assets/modality-handbook.mjs', route => route.abort());
+    await p.route('**/assets/modality-handbook.css', route => route.abort());
+    await p.goto(site + '/modalities/');
+    await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
+    assert.equal(await p.locator('script[src="/assets/catalog-shell-v5.js?v=4"]').count(), 1);
+    assert.equal(await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=2"]').count(), 1);
+    assert.equal(await p.locator('.md-kicker').count(),0);
     await p.getByRole('searchbox').fill('染色质');
     assert.equal(await p.locator('main [data-modality]').count(),1);
     await p.locator('main [data-modality]').getByRole('link').click();
