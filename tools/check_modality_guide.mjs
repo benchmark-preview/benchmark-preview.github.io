@@ -18,6 +18,27 @@ for (const image of Object.values(figures)) {
   assert(image.license && image.licenseUrl && image.author);
 }
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+async function readHeaderThemes(page) {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const previous = root.getAttribute('data-theme');
+    const result = {};
+    const selectors = ['.nav', '.nav .brand', '.nav .nav-active', '.nav .language-switch', '.nav .nav-links'];
+    const properties = ['backgroundColor', 'color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'boxShadow'];
+    for (const theme of ['light','dark']) {
+      root.setAttribute('data-theme', theme);
+      result[theme] = selectors.map(selector => {
+        const found = document.querySelector(selector);
+        if (!found) throw new Error('Missing shared header element ' + selector);
+        const style = getComputedStyle(found);
+        return properties.map(property => style[property]);
+      });
+    }
+    if (previous === null) root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', previous);
+    return result;
+  });
+}
 try {
   for (const width of [390, 1440]) {
     const p = await browser.newPage({ viewport: {width, height: 960} });
@@ -29,6 +50,7 @@ try {
     await p.addInitScript(() => { if (!localStorage.getItem('mb100-language')) localStorage.setItem('mb100-language', 'zh'); });
     await p.goto(site + '/datasets/');
     await p.locator('.nav').waitFor();
+    const catalogueHeader = await readHeaderThemes(p);
     assert(!requests.some(x => /modality-handbook|modality-figures/.test(x)), 'handbook must not load on the catalogue');
     if (width < 700) await p.locator('header button[aria-expanded]').click();
     await p.getByRole('link', {name:'模态介绍',exact:true}).click();
@@ -41,9 +63,13 @@ try {
     await p.route('**/assets/modality-handbook.css', route => route.abort());
     await p.goto(site + '/modalities/');
     await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
-    assert.equal(await p.locator('script[src="/assets/catalog-shell-v5.js?v=4"]').count(), 1);
-    assert.equal(await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=2"]').count(), 1);
+    assert.equal(await p.locator('script[src="/assets/catalog-shell-v5.js?v=5"]').count(), 1);
+    assert.equal(await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=3"]').count(), 1);
     assert.equal(await p.locator('.md-kicker').count(),0);
+    await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=3"]').evaluate(async link => {
+      if (!link.sheet) await new Promise((resolve, reject) => { link.addEventListener('load', resolve, {once:true}); link.addEventListener('error', reject, {once:true}); });
+    });
+    assert.deepEqual(await readHeaderThemes(p), catalogueHeader, 'guide must use the unmodified site header');
     await p.getByRole('searchbox').fill('染色质');
     assert.equal(await p.locator('main [data-modality]').count(),1);
     await p.locator('main [data-modality]').getByRole('link').click();
