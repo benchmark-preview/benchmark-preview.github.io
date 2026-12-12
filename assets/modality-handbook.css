@@ -78,3 +78,5 @@ html:has(.modality-docs) {
   .md-sidebar {display:none;position:static;padding:.5rem 0 .75rem;border-right:0;border-bottom:1px solid var(--md-line);max-height:55dvh;margin-bottom:1.1rem}
   .md-sidebar-open {display:block}.md-sidebar {font-size:16px}.md-sidebar h2,.md-sidebar a {line-height:1.5}
 }
+/* Keep diagrams the same width and theme as the existing media modules. */
+.md-schematic svg {display:block;width:100%;height:auto;max-width:45rem;margin:auto}

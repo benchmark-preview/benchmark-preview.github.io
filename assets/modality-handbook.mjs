@@ -1,5 +1,7 @@
 import { modalityGroups } from './modalities-v5.mjs';
-import { modalitySlug, representations } from './modality-details.mjs';
+import { modalitySlug } from './modality-details.mjs';
+import { articles } from './modality-articles.mjs';
+import { renderDiagram } from './modality-diagrams.mjs';
 import { figures } from './modality-figures.mjs';
 
 const root = '/modalities/';
@@ -17,15 +19,14 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     const title = zh ? '图片来源与授权' : 'Image source and license';
     const showCredit = () => dialog.current.showModal();
     const stillFrame = slug === 'oct-volume' || slug === 'skeleton';
-    return h(React.Fragment, null,
-      h('figure', { className: 'md-figure' },
+    return h('figure', { className: 'md-figure' },
         failed
           ? h('p', { className: 'md-media-unavailable' }, zh ? '图片暂未加载。' : 'Image not loaded. ',
             h('button', { type: 'button', 'aria-haspopup': 'dialog', onClick: showCredit }, title))
           : h('button', { type: 'button', className: 'md-figure-trigger', 'aria-haspopup': 'dialog',
             'aria-label': caption + ' ' + title, title, onClick: showCredit },
             h('img', { src: figure.url, alt: caption, width: figure.width, height: figure.height,
-              decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) }))),
+              decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) })),
       h('dialog', { ref: dialog, className: 'md-image-license', 'aria-labelledby': 'modality-image-license-title' },
         h('h2', { id: 'modality-image-license-title' }, title),
         h('p', null, h('a', { href: figure.source }, figure.title), ' · ', figure.author),
@@ -58,17 +59,18 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     React.useEffect(() => {
       document.title = (item ? nameOf(item) : tr('Modality Guide', '模态手册')) + ' · MultiBench100';
       if (window.location.hash) {
-        const el = document.getElementById(window.location.hash.slice(1));
+        const anchor = window.location.hash.slice(1);
+        const el = document.getElementById(({definition:'overview', example:'overview'})[anchor] ?? anchor);
         if (el) el.scrollIntoView();
       }
     }, [slug, language]);
     const sections = [
-      ['definition', tr('Definition', '定义')],
-      ['representation', tr('Typical representation', '典型数据形式')],
-      ['example', tr('Visual example', '代表性配图')],
+      ['overview', tr('1. Overview', '1. 概述')],
+      ['representation', tr('2. Representation', '2. 数据表示')],
+      ['applications', tr('3. Applications', '3. 应用')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=3', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=4', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },
@@ -86,17 +88,13 @@ export function createModalityGuide(React, h, useLanguage, Link) {
           h('link', { rel: 'canonical', href: 'https://benchmark-preview.github.io' + (item ? pathFor(item) : root) }),
           item
             ? h(React.Fragment, { key: slug },
-              h('div', { className: 'md-crumb' }, navigate(root, {}, tr('Modalities', '模态')), ' / ', tr(item.group, item.groupZh)),
               h('h1', { 'data-modality': item.label }, nameOf(item)),
-              zh && h('code', { className: 'md-term', lang: 'en' }, item.label),
-              h('section', { id: 'definition' },
-                h('h2', null, sections[0][1]), h('p', null, tr(item.en, item.zh))),
-              h('section', { id: 'representation' },
-                h('h2', null, sections[1][1]),
-                h('p', null, representations[slug][zh ? 1 : 0])),
-              h('section', { id: 'example' },
-                h('h2', null, sections[2][1]),
-                h(Figure, { figure: figures[slug], zh, slug, key: slug })),
+              sections.map(([id, label]) => h('section', { id, key: id, className: 'md-article-section' },
+                h('h2', null, label),
+                h('p', null, articles[slug][id][zh ? 1 : 0]),
+                id === 'overview'
+                  ? h(Figure, { figure: figures[slug], zh, slug, key: slug })
+                  : renderDiagram(h, articles[slug].diagram, zh, id === 'applications', slug))),
               h('nav', { className: 'md-pagination', 'aria-label': tr('Previous and next modality', '上一种与下一种模态') },
                 i > 0 ? navigate(pathFor(entries[i-1]), { className: 'md-prev' }, [
                   h('span', { key: 'label' }, tr('← Previous', '← 上一种')),
@@ -111,8 +109,8 @@ export function createModalityGuide(React, h, useLanguage, Link) {
             : h(React.Fragment, null,
               h('h1', null, tr('Modality Guide', '模态手册')),
               h('p', { className: 'md-lead' },
-                tr('38 input modalities across eight groups. Open a term for its definition, typical representation, and an illustrated example.',
-                  '8 类 38 种输入模态。点开任一条目，查看定义、典型数据形式和代表性配图。')),
+                tr('38 input modalities across eight groups. Each article covers the modality, its data representation, and common applications.',
+                  '8 类 38 种输入模态。每篇介绍一种模态的基本概念、数据表示与常见应用。')),
               h('div', { className: 'md-search', role: 'search', 'aria-label': tr('Search modalities', '搜索模态') },
                 h('label', { htmlFor: 'modality-search' }, tr('Search modalities', '搜索模态')),
                 h('input', { type: 'search', id: 'modality-search', value: query,
