@@ -22,6 +22,7 @@ try {
   for (const width of [390, 1440]) {
     const p = await browser.newPage({ viewport: {width, height: 960} });
     p.setDefaultTimeout(8000);
+    assert.equal((await p.request.get(site + '/modalities/image-credits/')).status(),404);
     const errors = [], requests = [];
     p.on('pageerror', err => errors.push(err.message));
     p.on('request', req => requests.push(new URL(req.url()).pathname));
@@ -33,6 +34,8 @@ try {
     await p.getByRole('link', {name:'模态介绍',exact:true}).click();
     await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
     assert.equal(await p.locator('main [data-modality]').count(), 38);
+    assert.equal(await p.locator('.md-kicker, a[href*="image-credits"]').count(),0);
+    assert(!/REFERENCE · V5|参考手册 · V5/.test(await p.locator('main').innerText()));
     assert(!requests.some(x => x.startsWith('/assets/modality-figures/')), 'index must not load any images');
     await p.getByRole('searchbox').fill('染色质');
     assert.equal(await p.locator('main [data-modality]').count(),1);
@@ -50,6 +53,17 @@ try {
     const expected = width < 700 ? 'RGB image' : 'chromatin accessibility measurement';
     await p.getByRole('heading',{name:expected,level:1}).waitFor();
     assert.equal(await p.title(), expected + ' · MultiBench100');
+    const trigger = p.locator('.md-figure-trigger');
+    await trigger.focus();
+    if (width < 700) await trigger.click();
+    else await trigger.press('Enter');
+    const dialog = p.getByRole('dialog', {name:'Image source and license'});
+    await dialog.waitFor();
+    assert(await dialog.getByRole('link').count() === 2);
+    if (width < 700) await dialog.getByRole('button', {name:'Close'}).click();
+    else await p.keyboard.press('Escape');
+    await dialog.waitFor({state:'hidden'});
+    assert(await trigger.evaluate(e => e === document.activeElement));
     if (width >= 700) {
       await p.getByRole('navigation',{name:'On this page'}).getByRole('link',{name:'Visual example'}).click();
       assert(new URL(p.url()).hash === '#example');
@@ -64,19 +78,13 @@ try {
         await p.getByRole('heading',{name:label,level:1,exact:true}).waitFor();
         assert.equal(await p.locator('.md-figure figcaption, .md-credit').count(), 0, slug);
         assert.equal(await p.locator('.md-figure img').getAttribute('alt'), figures[slug].en);
-        assert.equal(await p.getByRole('link', {name:'Image credits',exact:true}).getAttribute('href'), '/modalities/image-credits/#' + slug);
+        assert.equal(await p.locator('a[href*="image-credits"], dialog[open]').count(),0,slug);
+        const credit = p.locator('.md-image-license');
+        assert.equal(await credit.locator('a').first().getAttribute('href'),figures[slug].source);
+        assert.equal(await credit.locator('a').nth(1).getAttribute('href'),figures[slug].licenseUrl);
+        assert((await credit.textContent()).includes(figures[slug].author), slug);
         await p.waitForFunction(() => document.querySelector('.md-figure img')?.naturalWidth > 0);
         assert.equal(await p.locator('.md-toc a').count(),3);
-      }
-      await p.goto(site + '/modalities/visual-event-stream/');
-      await p.getByRole('link', {name:'Image credits',exact:true}).click();
-      assert.equal(new URL(p.url()).hash, '#visual-event-stream');
-      assert.equal(await p.locator('main li').count(), 38);
-      for (const slug of keys) {
-        const credit = p.locator(`[id="${slug}"]`);
-        assert.equal(await credit.locator('a').nth(1).getAttribute('href'), figures[slug].source);
-        assert.equal(await credit.locator('a').nth(2).getAttribute('href'), figures[slug].licenseUrl);
-        assert((await credit.innerText()).includes(figures[slug].author), slug);
       }
       for (const dataset of ['algolabel','fourmula_tiny','bigclonebench','bidmc']) {
         await p.goto(site+'/datasets/'+dataset+'/');

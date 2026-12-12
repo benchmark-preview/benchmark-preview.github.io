@@ -10,15 +10,31 @@ const pathFor = item => root + item.slug + '/';
 
 export function createModalityGuide(React, h, useLanguage, Link) {
   const link = (to, props, children) => h(Link, { to, ...props }, children);
-  function Figure({ figure, zh }) {
+  function Figure({ figure, zh, slug }) {
     const [failed, setFailed] = React.useState(false);
+    const dialog = React.useRef(null);
     const caption = zh ? figure.zh : figure.en;
-    return h('figure', { className: 'md-figure' },
-      failed
-        ? h('p', { className: 'md-media-unavailable' }, zh ? '图片暂未加载，' : 'Image not loaded. ',
-          h('a', { href: figure.source }, zh ? '在来源页面查看' : 'View the original source'))
-        : h('img', { src: figure.url, alt: caption, width: figure.width, height: figure.height,
-            decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) }),
+    const title = zh ? '图片来源与授权' : 'Image source and license';
+    const showCredit = () => dialog.current.showModal();
+    const stillFrame = slug === 'oct-volume' || slug === 'skeleton';
+    return h(React.Fragment, null,
+      h('figure', { className: 'md-figure' },
+        failed
+          ? h('p', { className: 'md-media-unavailable' }, zh ? '图片暂未加载。' : 'Image not loaded. ',
+            h('button', { type: 'button', 'aria-haspopup': 'dialog', onClick: showCredit }, title))
+          : h('button', { type: 'button', className: 'md-figure-trigger', 'aria-haspopup': 'dialog',
+            'aria-label': caption + ' ' + title, title, onClick: showCredit },
+            h('img', { src: figure.url, alt: caption, width: figure.width, height: figure.height,
+              decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) }))),
+      h('dialog', { ref: dialog, className: 'md-image-license', 'aria-labelledby': 'modality-image-license-title' },
+        h('h2', { id: 'modality-image-license-title' }, title),
+        h('p', null, h('a', { href: figure.source }, figure.title), ' · ', figure.author),
+        h('p', null, h('a', { href: figure.licenseUrl }, figure.license), ' · ',
+          zh ? '转换为 WebP，按需缩放。' : 'Converted to WebP and resized where needed.',
+          stillFrame ? (zh ? ' 取自动图的一帧。' : ' Still frame from an animation.') : ''),
+        h('form', { method: 'dialog' },
+          h('button', { type: 'submit', autoFocus: true }, zh ? '关闭' : 'Close')),
+      ),
     );
   }
   return function ModalityGuide({ path = root }) {
@@ -37,8 +53,6 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       .filter(([, , terms]) => terms.length);
     const count = visible.reduce((n, [, , terms]) => n + terms.length, 0);
     const i = item ? entries.indexOf(item) : -1;
-    const credits = h('footer', { className: 'md-credits-link' },
-      h('a', { href: root + 'image-credits/' + (item ? '#' + slug : '') }, tr('Image credits', '图片来源与授权')));
     const closeDrawer = () => setDrawer(false);
     const navigate = (to, props, children) => link(to, { onClick: closeDrawer, ...props }, children);
     React.useEffect(() => {
@@ -82,7 +96,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
                 h('p', null, representations[slug][zh ? 1 : 0])),
               h('section', { id: 'example' },
                 h('h2', null, sections[2][1]),
-                h(Figure, { figure: figures[slug], zh, key: slug })),
+                h(Figure, { figure: figures[slug], zh, slug, key: slug })),
               h('nav', { className: 'md-pagination', 'aria-label': tr('Previous and next modality', '上一种与下一种模态') },
                 i > 0 ? navigate(pathFor(entries[i-1]), { className: 'md-prev' }, [
                   h('span', { key: 'label' }, tr('← Previous', '← 上一种')),
@@ -95,7 +109,6 @@ export function createModalityGuide(React, h, useLanguage, Link) {
             ? h(React.Fragment, null, h('h1', null, tr('Modality not found', '未找到这个模态')),
               navigate(root, {}, tr('Back to the modality guide', '返回模态手册')))
             : h(React.Fragment, null,
-              h('div', { className: 'md-kicker' }, tr('REFERENCE · V5', '参考手册 · V5')),
               h('h1', null, tr('Modality Guide', '模态手册')),
               h('p', { className: 'md-lead' },
                 tr('38 input modalities across eight groups. Open a term for its definition, typical representation, and an illustrated example.',
@@ -110,7 +123,6 @@ export function createModalityGuide(React, h, useLanguage, Link) {
                 h('h2', null, tr(en, cn)), h('ul', null, terms.map(v => h('li', { key: v.slug, 'data-modality': v.label },
                   navigate(pathFor(v), {}, nameOf(v)), zh && h('span', { lang: 'en' }, v.label)))))),
           ),
-          (!slug || item) && credits,
         ),
         item && h('nav', { className: 'md-toc', 'aria-label': tr('On this page', '本页目录') },
           h('h2', null, tr('On this page', '本页目录')),
