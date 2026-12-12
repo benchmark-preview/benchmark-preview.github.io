@@ -26,17 +26,25 @@ html:has(.modality-docs) {
   --md-accent:#9fa8ff;--md-fg:#e0e2ed;--md-muted:#aeb1c1;--md-line:#3c4051;--md-bg:#202332;
   --md-soft:#282c3d;--md-tint:#303651;--md-shadow:0 1px 3px #0006,0 1px 2px #0005;
 }
+/* Material for MkDocs palette: blue and its darker variant. Keep the light
+   header labels dark for contrast, without changing the handbook's link palette. */
 html:has(.modality-docs) .nav {
-  background:#4051b5;color:#fff;box-shadow:0 2px 4px #0003;
+  --handbook-header-bg:#2094f3;
+  --handbook-header-fg:#081c35;
+  --handbook-header-active:#ffffff36;
+  background:var(--handbook-header-bg);color:var(--handbook-header-fg);box-shadow:0 2px 4px #0003;
   font-family:var(--md-handbook-text);font-feature-settings:"kern","liga";-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
 html:has(.modality-docs) .nav :is(a,button,.brand-accent) {color:inherit}
-html:has(.modality-docs) .nav .brand {font-size:18px;font-weight:700}
-html:has(.modality-docs) .nav .nav-links a {font-size:14px;font-weight:400;line-height:1.3}
-html:has(.modality-docs) .nav :is(.nav-active,.language-switch) {background:#ffffff20;border-color:#ffffff30}
-html:has(.modality-docs) .nav .nav-links.nav-open {background:#4051b5;color:#fff}
-html[data-theme=dark]:has(.modality-docs) .nav,
-html[data-theme=dark]:has(.modality-docs) .nav .nav-links.nav-open {background:#323f88}
+html:has(.modality-docs) .nav .brand {font-size:18px;font-weight:700;line-height:48px;letter-spacing:normal}
+html:has(.modality-docs) .nav :is(.nav-links a,.language-switch) {font-family:inherit;font-size:14px;font-weight:400;line-height:1.3;letter-spacing:normal}
+html:has(.modality-docs) .nav :is(.nav-active,.language-switch) {background:var(--handbook-header-active);border-color:currentColor}
+html:has(.modality-docs) .nav .nav-links.nav-open {background:var(--handbook-header-bg);color:inherit}
+html[data-theme=dark]:has(.modality-docs) .nav {
+  --handbook-header-bg:#1975d2;
+  --handbook-header-fg:#fff;
+  --handbook-header-active:#0002;
+}
 .modality-docs :focus-visible {outline:2px solid var(--md-accent);outline-offset:3px}
 .modality-docs a {color:var(--md-accent);text-decoration:none}
 .modality-docs a:hover {text-decoration:underline;text-underline-offset:.18em}
