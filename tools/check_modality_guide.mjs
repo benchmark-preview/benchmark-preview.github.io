@@ -62,9 +62,21 @@ try {
         const res = await p.goto(site + '/modalities/' + slug + '/', {waitUntil:'domcontentloaded'});
         assert.equal(res.status(), 200, slug);
         await p.getByRole('heading',{name:label,level:1,exact:true}).waitFor();
-        assert.equal(await p.locator('.md-credit a').first().getAttribute('href'), figures[slug].source);
+        assert.equal(await p.locator('.md-figure figcaption, .md-credit').count(), 0, slug);
+        assert.equal(await p.locator('.md-figure img').getAttribute('alt'), figures[slug].en);
+        assert.equal(await p.getByRole('link', {name:'Image credits',exact:true}).getAttribute('href'), '/modalities/image-credits/#' + slug);
         await p.waitForFunction(() => document.querySelector('.md-figure img')?.naturalWidth > 0);
         assert.equal(await p.locator('.md-toc a').count(),3);
+      }
+      await p.goto(site + '/modalities/visual-event-stream/');
+      await p.getByRole('link', {name:'Image credits',exact:true}).click();
+      assert.equal(new URL(p.url()).hash, '#visual-event-stream');
+      assert.equal(await p.locator('main li').count(), 38);
+      for (const slug of keys) {
+        const credit = p.locator(`[id="${slug}"]`);
+        assert.equal(await credit.locator('a').nth(1).getAttribute('href'), figures[slug].source);
+        assert.equal(await credit.locator('a').nth(2).getAttribute('href'), figures[slug].licenseUrl);
+        assert((await credit.innerText()).includes(figures[slug].author), slug);
       }
       for (const dataset of ['algolabel','fourmula_tiny','bigclonebench','bidmc']) {
         await p.goto(site+'/datasets/'+dataset+'/');

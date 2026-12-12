@@ -19,18 +19,6 @@ export function createModalityGuide(React, h, useLanguage, Link) {
           h('a', { href: figure.source }, zh ? '在来源页面查看' : 'View the original source'))
         : h('img', { src: figure.url, alt: caption, width: figure.width, height: figure.height,
             decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) }),
-      h('figcaption', null,
-        h('p', null, caption),
-        h('div', { className: 'md-credit' },
-          h('a', { href: figure.source }, figure.title),
-          figure.author && ' · ' + figure.author,
-          figure.license && ' · ',
-          figure.license && (figure.licenseUrl
-            ? h('a', { href: figure.licenseUrl }, figure.license)
-            : figure.license),
-          zh ? " · 网页缩放版" : " · Resized for web",
-        ),
-      ),
     );
   }
   return function ModalityGuide({ path = root }) {
@@ -49,6 +37,8 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       .filter(([, , terms]) => terms.length);
     const count = visible.reduce((n, [, , terms]) => n + terms.length, 0);
     const i = item ? entries.indexOf(item) : -1;
+    const credits = h('footer', { className: 'md-credits-link' },
+      h('a', { href: root + 'image-credits/' + (item ? '#' + slug : '') }, tr('Image credits', '图片来源与授权')));
     const closeDrawer = () => setDrawer(false);
     const navigate = (to, props, children) => link(to, { onClick: closeDrawer, ...props }, children);
     React.useEffect(() => {
@@ -120,6 +110,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
                 h('h2', null, tr(en, cn)), h('ul', null, terms.map(v => h('li', { key: v.slug, 'data-modality': v.label },
                   navigate(pathFor(v), {}, nameOf(v)), zh && h('span', { lang: 'en' }, v.label)))))),
           ),
+          (!slug || item) && credits,
         ),
         item && h('nav', { className: 'md-toc', 'aria-label': tr('On this page', '本页目录') },
           h('h2', null, tr('On this page', '本页目录')),
