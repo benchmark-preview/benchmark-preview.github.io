@@ -1,4 +1,4 @@
-import {illustration} from './atlas.mjs?v=11';
+import {illustration} from './atlas.mjs?v=13';
 import {readings, examples, steps} from './reading-zh.mjs?v=12';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
@@ -8,9 +8,6 @@ import { articles } from './modality-articles.mjs?v=498e50d';
 import { renderDiagram } from './modality-diagrams.mjs?v=6';
 import { figures, plates } from './modality-figures.mjs?v=12';
 
-// These pairings are already shown by the dataset table.
-const tableOnly = new Set(['text','source-code','mirna-expression','antibody-hashing-measurement',
-  'dna-methylation','attributes','general-audio','smiles','molecular-fingerprint','time-series'])
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
   terms.map(([label, name, en, zh]) => ({ group, groupZh, label, name, en, zh, slug: modalitySlug(label) })));
@@ -26,7 +23,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     React.useEffect(()=>{
       if(!demo) return
       let current=true
-      const module=slug==='speech'?import('./speech-example.mjs?v=10'):import('./rgb-image-example.mjs')
+      const module=slug==='speech'?import('./speech-example.mjs?v=13'):import('./rgb-image-example.mjs')
       module.then(value=>{if(current)setExample(value)})
       return ()=>{current=false}
     },[demo,slug])
@@ -90,7 +87,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     }
     const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
     return fragment(extra,p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
-      tableOnly.has(slug)?null:slug!=='rgb-image'?draw():partners.length?h('figure',{className:'md-figure md-schematic'},
+      slug!=='rgb-image'?draw():partners.length?h('figure',{className:'md-figure md-schematic'},
         h('svg',{viewBox:'0 0 510 '+(partners.length*38+20),role:'img','aria-label':partners.map(x=>x.join(' ')).join(', ')},partners.map(([name,num],i)=>h('g',{key:name,transform:'translate(0 '+(i*38+12)+')'},
           h('text',{x:182,y:21,textAnchor:'end',fontSize:name.length>22?11:14,fill:'var(--md-fg)'},name),
           h('rect',{x:194,y:6,width:270*num/partners[0][1],height:17,rx:3,fill:'var(--md-accent)'}),
@@ -133,7 +130,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       ['datasets', tr('5. Related datasets', '5. 相关数据集')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=7', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=13', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },
@@ -147,7 +144,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
             h('ul', null, terms.map(v => h('li', { key: v.slug },
               navigate(pathFor(v), { 'aria-current': item === v ? 'page' : undefined }, nameOf(v))))))),
         ),
-        h('main', { id: 'modality-main', className: 'md-content' },
+        h('main', { id: 'modality-main', className: 'md-content', 'data-modality':slug },
           h('link', { rel: 'canonical', href: 'https://benchmark-preview.github.io' + (item ? pathFor(item) : root) }),
           item
             ? h(React.Fragment, { key: slug },

@@ -98,10 +98,12 @@ html:has(.modality-docs) {
 }
 .md-content .md-schematic svg text {font-family:inherit}
 .md-content .md-figure figcaption,.guide-example figcaption {line-height:1.6;margin:0;padding:.6em 0}
+.md-content {--figure-lines:10.5}
+.md-content[data-modality="rgb-image"] {--figure-lines:7}
 .md-content .md-article-section {--body-leading:1.9}
 .md-content .md-article-section p {line-height:var(--body-leading);text-wrap:pretty}
 .md-content .md-article-section figure :is(img,svg) {
   font-size:inherit;line-height:var(--body-leading);
-  max-height:calc(7em * var(--body-leading));max-height:7lh;
+  max-height:calc(var(--figure-lines) * 1em * var(--body-leading));max-height:calc(var(--figure-lines) * 1lh);
 }
 .md-content .landsat,.guide-example .photos {max-width:40em;margin-inline:auto}
