@@ -107,3 +107,11 @@ html:has(.modality-docs) {
   max-height:calc(var(--figure-lines) * 1em * var(--body-leading));max-height:calc(var(--figure-lines) * 1lh);
 }
 .md-content .landsat,.guide-example .photos {max-width:40em;margin-inline:auto}
+.md-original {display:block;min-width:0;width:fit-content;max-width:100%;margin-inline:auto}
+.md-content .md-original .md-preview {
+  width:calc(10.5 * 1.9em * var(--preview-ratio,1));height:auto;max-width:100%;
+}
+.md-panels,.md-pair {display:flex;align-items:center;justify-content:center;gap:.5em;max-width:100%}
+.md-panels {width:fit-content;margin-inline:auto}
+.md-content .md-panels img {min-width:0;width:100%;height:auto;object-fit:cover}
+.md-pair .md-original {margin:0}

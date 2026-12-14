@@ -14,6 +14,25 @@ const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
 const bySlug = Object.fromEntries(entries.map(item => [item.slug, item]));
 const pathFor = item => root + item.slug + '/';
 
+// Focus the preview without changing the source file linked from the image.
+const previews = {
+  text:[1.55,35], 'text-2':[1.25,100], 'sar-image':[1.25,48],
+  'earth-climate-time-series':[1.25,65], 'neural-signal':[1.2,60],
+  attributes:[1.35,10], 'attributes-1':[1.35,12],
+  'antibody-hashing-measurement-2':[1,56], 'elevation-raster-dem-2':[1.45,50],
+  'hyperspectral-image-1':[1,42], 'multispectral-image-2':[1.35,42],
+  'sar-image-4':[1.25,82], 'infrared-image-2':[1.25,50], 'neural-signal-2':[1.25,0],
+  'smiles-1':[1,45], 'charge-density-field':[1,50],
+  'visual-event-stream':[1,'contain'], smiles:[1,'contain'], alanine:[1,'contain'],
+  'crystal-structure':[1,'contain'], 'radio-astronomical-image':[1,'contain'],
+  'radio-astronomical-image-1':[1,'contain']
+}
+// Vertical panel boundaries in the original source, including each panel's labels.
+const panels = {
+  'oct-volume-4': [0, .625, 1],
+  'elevation-raster-dem': [0, .329, .66, 1]
+}
+
 export function createModalityGuide(React, h, useLanguage, Link) {
   const link = (to, props, children) => h(Link, { to, ...props }, children);
   function GuideBody({slug,zh,id,index}) {
@@ -45,12 +64,35 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     const p=value=>h('p',null,value)
     const extra=zh && readings[slug] ? p(readings[slug][index]) : null
     const label=bySlug[slug].label
+    const preview=(f,alt,linked=true)=>{
+      const key=f.url.split('/').pop().split('.')[0]
+      const focus=previews[key], cuts=panels[key]
+      const image={src:f.url,alt,width:f.width,height:f.height}
+      if(cuts){
+        const ratio=key==='oct-volume-4'?696/800:534/800
+        return h('a',{key,href:f.url,className:'md-panels'},...cuts.slice(1).map((end,i)=>{
+          const height=end-cuts[i]
+          return h('img',{...image,key:i,alt:i?'':alt,style:{
+            aspectRatio:ratio/height,objectPosition:'50% '+(cuts[i]/(1-height)*100)+'%'
+          }})
+        }))
+      }
+      if(focus){
+        const [ratio,position]=focus
+        image.className='md-preview'
+        image.style={'--preview-ratio':ratio,aspectRatio:ratio,objectFit:position==='contain'?'contain':'cover',
+          objectPosition:position==='contain'?'center':'50% '+position+'%',
+          background:key==='crystal-structure'||key.startsWith('radio-astronomical-image')?'black':'white'}
+      }
+      if(!linked&&!focus)return h('img',{...image,key:f.url})
+      return h('a',{key:f.url,href:f.url,className:'md-original'},h('img',image))
+    }
     const draw=()=>{
+      if(slug==='radio-astronomical-image'&&index===1)return null
       const plate=plates[slug+'/'+index]
       if(!plate)return illustration(h,slug,index,zh)
       const title=t(plate.en,plate.zh)
-      const images=plate.photos.map(f=>h('a',{key:f.url,href:f.url,style:{minWidth:0}},
-        h('img',{src:f.url,alt:plate.photos.length>1?f.title:title,width:f.width,height:f.height})))
+      const images=plate.photos.map(f=>preview(f,plate.photos.length>1?f.title:title))
       return h('figure',{className:'md-figure'},
         h('div',{style:{display:'flex',justifyContent:'center',gap:12}},...images),
         h('figcaption',null,title,' · ',...plate.photos.map((f,i)=>h('span',{key:f.url},
@@ -60,9 +102,13 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
     if(index===0){
       const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:slug==='molecular-fingerprint'?[pic,figures.alanine]:[pic]
-      const pictures=photos.map(f=>h('img',{key:f.url,src:f.url,alt:t(f.en,f.zh),width:f.width,height:f.height}))
+      if(slug==='radio-astronomical-image'){
+        const companion=plates[slug+'/1']
+        photos.push({...companion.photos[0],zh:companion.zh,en:companion.en})
+      }
+      const pictures=photos.map(f=>preview(f,t(f.en,f.zh),slug==='molecular-fingerprint'))
       return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
-        h('figure',{className:'md-figure'},photos.length===1?pictures[0]:h('div',{className:'landsat'},...pictures),
+        h('figure',{className:'md-figure'},photos.length===1?pictures[0]:h('div',{className:slug==='multispectral-image'?'landsat':'md-pair'},...pictures),
           h('figcaption',null,...photos.map((f,i)=>h('span',{key:f.url},i?' / ':'',t(f.en,f.zh),' ',h('a',{href:f.source},f.author||f.title),' · ',h('a',{href:f.licenseUrl},f.license),f.url.endsWith('.webp')?' · WebP':'')))))
     }
     if(index===1 && zh && examples[slug]){
@@ -130,7 +176,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       ['datasets', tr('5. Related datasets', '5. 相关数据集')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=13', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=14', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },
