@@ -1,5 +1,5 @@
 import {illustration} from './atlas.mjs?v=16';
-import {readings, examples, steps} from './reading-zh.mjs?v=12';
+import {readings, examples, steps} from './reading-zh.mjs?v=17';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
@@ -110,8 +110,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
           h('figcaption',null,photos.map(f=>t(f.en,f.zh)).join(' / '))))
     }
     if(index===1 && zh && examples[slug]){
-      const [title,a,b,first,second]=examples[slug]
-      return fragment(p(data[id][1]),extra,draw(),h('table',null,h('caption',null,title),h('tbody',null,...[a,b].map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j},v)))))),p(first),p(second))
+      return fragment(p(data[id][1]),extra,draw(),...examples[slug].map(p))
     }
     if(index<3) return fragment(p(data[id][+zh]),extra,slug!=='rgb-image'?draw():renderDiagram(h,data.diagram,zh,index===2,slug))
     const rep=data.diagram.labels[zh?4:1]
