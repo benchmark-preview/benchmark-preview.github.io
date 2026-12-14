@@ -1,4 +1,4 @@
-import {illustration} from './atlas.mjs?v=13';
+import {illustration} from './atlas.mjs?v=16';
 import {readings, examples, steps} from './reading-zh.mjs?v=12';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
@@ -6,7 +6,7 @@ import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
 import { modalitySlug } from './modality-details.mjs';
 import { articles } from './modality-articles.mjs?v=498e50d';
 import { renderDiagram } from './modality-diagrams.mjs?v=6';
-import { figures, plates } from './modality-figures.mjs?v=12';
+import { figures, plates } from './modality-figures.mjs?v=16';
 
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>

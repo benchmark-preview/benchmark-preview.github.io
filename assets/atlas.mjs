@@ -1,7 +1,7 @@
 // A retained figure belongs to one section only. All values below are illustrative.
 const section = new Map([
   ['radio-astronomical-image',3], ['spectrum',2], ['charge-density-field',2],
-  ['chromatin-accessibility-measurement',2], ['oct-volume',3]
+  ['oct-volume',3]
 ])
 
 export function illustration(h,slug,index,zh) {
@@ -67,18 +67,6 @@ export function illustration(h,slug,index,zh) {
       'Two model density peaks share a blue contour but separate at the higher orange threshold.',
       box(15,6,450,132,D,5),rep(8,i=>path(contour(.58+i*.06),i<6?'#7dd5ef':'#ffb461','none',1.4)),
       ...[171,309].map(x=>dot(x,72,3,W)))
-  }
-  if(slug==='chromatin-accessibility-measurement'){
-    const intervals=rep(24,i=>{
-      const start=Math.round((i%4?120:328)+42*Math.sin(i*2.4)+16*Math.cos(i*.8))
-      return [start,start+58+Math.round(30*Math.sin(i*1.6))]
-    })
-    const coverage=x=>intervals.filter(([a,b])=>x>=a&&x<b).length
-    return cap('同一坐标上的片段堆叠示意。下方每条短线代表一个片段，上方曲线记录该处的覆盖数。',
-      'Illustrative fragment alignment. The upper profile counts overlapping fragments below.',
-      rep(9,i=>path('M'+(40+50*i)+' 10v120','#dbe6f2','none',1)),
-      path(curve(441,i=>[20+i,68-3.8*coverage(20+i)])+'V68H20Z',B,'#c6e3f6',1.4),
-      intervals.map(([a,b],i)=>box(a,78+i*2.1,b-a,1.45,i%4?B:G,0)))
   }
   const peak=x=>104-86*Math.exp(-(((x-238)/19)**2))-14*Math.sin(x/48)**2
   return cap('等距抽片示意。红色窄峰落在两次取样之间，单看蓝色采样点会漏掉局部变化。',

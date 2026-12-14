@@ -590,6 +590,22 @@ export const plates = {
       }
     ]
   },
+  "chromatin-accessibility-measurement/2": {
+    "zh": "人外周血单个核细胞的 ATAC-seq 片段。下方每条线代表一个片段，上方曲线显示每个位置被多少条片段覆盖，峰值为 26 条。",
+    "en": "ATAC-seq fragments from human peripheral blood mononuclear cells. Each line below represents one fragment. Coverage above peaks at 26 overlapping fragments.",
+    "photos": [
+      {
+        "url": "/assets/handbook-media/chromatin-accessibility-measurement-2.png",
+        "source": "https://www.10xgenomics.com/datasets/5-k-peripheral-blood-mononuclear-cells-pbm-cs-from-a-healthy-donor-v-1-0-1-1-standard-1-2-0",
+        "title": "5k PBMCs v1.0",
+        "author": "10x Genomics",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "width": 1800,
+        "height": 648
+      }
+    ]
+  },
   "chromatin-accessibility-measurement/3": {
     "zh": "读取文库序列的测序仪，后续分析需把读段定位到基因组",
     "en": "A sequencer used before genomic alignment",
