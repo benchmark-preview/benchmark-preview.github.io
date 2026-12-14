@@ -1,5 +1,5 @@
 import {illustration} from './atlas.mjs?v=16';
-import {readings, examples, steps} from './reading-zh.mjs?v=17';
+import {readings, examples, methods} from './reading-zh.mjs?v=18';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
@@ -114,9 +114,16 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     }
     if(index<3) return fragment(p(data[id][+zh]),extra,slug!=='rgb-image'?draw():renderDiagram(h,data.diagram,zh,index===2,slug))
     const rep=data.diagram.labels[zh?4:1]
-    if(index===3 && zh && steps[slug]){
-      const [a,b,c,explanation]=steps[slug]
-      return fragment(p(n[4]),extra,draw(),p([a,b,c].join(' → ')),p(explanation))
+    if(index===3 && methods[slug]){
+      const [href, principle, implementation, interpretation, english]=methods[slug]
+      const paragraph=text=>{
+        const parts=text.split(/\[([^\]]+)\]/)
+        if(parts.length===1) return p(text)
+        return h('p',null,parts[0],h('a',{href},parts[1]),parts[2])
+      }
+      return zh
+        ? fragment(paragraph(principle),paragraph(implementation),draw(),paragraph(interpretation))
+        : fragment(paragraph(english),draw())
     }
     if(index===3) return fragment(p(n[zh?4:5]),diagram(rep,n[zh?2:3]))
     const rows=catalog.filter(row=>row[2].includes(label))
