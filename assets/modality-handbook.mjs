@@ -1,4 +1,4 @@
-import {illustration} from './atlas.mjs';
+import {illustration} from './atlas.mjs?v=11';
 import {readings, examples, steps} from './reading-zh.mjs?v=10';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
@@ -8,6 +8,9 @@ import { articles } from './modality-articles.mjs?v=498e50d';
 import { renderDiagram } from './modality-diagrams.mjs?v=6';
 import { figures } from './modality-figures.mjs?v=10';
 
+// These pairings are already shown by the dataset table.
+const tableOnly = new Set(['text','source-code','mirna-expression','antibody-hashing-measurement',
+  'dna-methylation','attributes','general-audio','smiles','molecular-fingerprint','time-series'])
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
   terms.map(([label, name, en, zh]) => ({ group, groupZh, label, name, en, zh, slug: modalitySlug(label) })));
@@ -76,7 +79,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     }
     const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
     return fragment(extra,p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
-      slug!=='rgb-image'?draw():partners.length?h('figure',{className:'md-figure md-schematic'},
+      tableOnly.has(slug)?null:slug!=='rgb-image'?draw():partners.length?h('figure',{className:'md-figure md-schematic'},
         h('svg',{viewBox:'0 0 510 '+(partners.length*38+20),role:'img','aria-label':partners.map(x=>x.join(' ')).join(', ')},partners.map(([name,num],i)=>h('g',{key:name,transform:'translate(0 '+(i*38+12)+')'},
           h('text',{x:182,y:21,textAnchor:'end',fontSize:name.length>22?11:14,fill:'var(--md-fg)'},name),
           h('rect',{x:194,y:6,width:270*num/partners[0][1],height:17,rx:3,fill:'var(--md-accent)'}),

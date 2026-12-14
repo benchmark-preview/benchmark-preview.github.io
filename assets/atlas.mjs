@@ -1,25 +1,51 @@
 // Shared drawing primitives. The four compositions in each entry belong to that entry alone.
 export function illustration(h,slug,index,zh) {
- const B='#2567ac',G='#168073',R='#cd5145',D='#143e69',L='#c8dff1',W='#fff',Y='#e6a33d'
+ const B='#246bb2',G='#098378',R='#c94e40',D='#153858',L='#c9e0f2',W='#fff',Y='#e69a31'
+ const prefix='plate-'+slug+'-'+index+'-'
+ const colors=[B,G,R,D,L,Y]
+ const paint=(c,type)=>colors.includes(c)?'url(#'+prefix+type+colors.indexOf(c)+')':c
+ const stops=(c,light,dark)=>[n('stop',{offset:0,stopColor:light}),n('stop',{offset:'.55',stopColor:c}),n('stop',{offset:1,stopColor:dark})]
+ const tint=(c,v)=>'#'+c.slice(1).match(/../g).map(x=>Math.round(parseInt(x,16)*(1-Math.abs(v))+Math.max(v,0)*255).toString(16).padStart(2,'0')).join('')
+ const defs=()=>n('defs',null,...colors.flatMap((c,i)=>[
+   n('linearGradient',{id:prefix+'wash'+i,x2:0,y2:1},...stops(c,tint(c,.15),tint(c,-.07))),
+   n('radialGradient',{id:prefix+'bead'+i,cx:'.32',cy:'.26',r:'.78'},...stops(c,tint(c,.54),tint(c,-.23))),
+   n('linearGradient',{id:prefix+'fade'+i,x2:0,y2:1},n('stop',{stopColor:c,stopOpacity:.23}),n('stop',{offset:1,stopColor:c,stopOpacity:.015}))
+ ]))
  const n=(tag,props,...kids)=>h(tag,props,...kids)
  const rep=(count,fn)=>Array.from({length:count},(_,i)=>fn(i))
  const path=(d,stroke=B,fill='none',strokeWidth=2)=>n('path',{d,stroke,fill,strokeWidth,strokeLinecap:'round',strokeLinejoin:'round'})
- const box=(x,y,width,height,fill=L,rx=2)=>n('rect',{x,y,width,height,rx,fill})
- const dot=(cx,cy,r=4,fill=B)=>n('circle',{cx,cy,r,fill})
- const say=(x,y,text,fill=D,fontSize=15)=>n('text',{x,y,fill,fontSize,textAnchor:'middle'},text)
+ const box=(x,y,width,height,fill=L,rx=2)=>n('rect',{x,y,width,height,rx,fill:width>8&&height>8?paint(fill,'wash'):fill})
+ const dot=(cx,cy,r=4,fill=B)=>n('circle',{cx,cy,r,fill:r>=8?paint(fill,'bead'):fill})
+ const say=(x,y,text,fill=D,fontSize=15)=>n('text',{x,y,fill,fontSize,fontWeight:550,textAnchor:'middle'},text)
  const line=(x,y,u,v,color=B,w=2)=>path('M'+x+' '+y+'L'+u+' '+v,color,'none',w)
  const move=(x,y,children,scale=1)=>n('g',{transform:'translate('+x+' '+y+') scale('+scale+')'},...children)
- const wave=(x,y,w,count,fn,c=B,sw=2)=>path(rep(count,i=>(i?'L':'M')+(x+w*i/(count-1))+' '+(y-fn(i))).join(''),c,'none',sw)
- const bars=(x,y,values,w,c=B)=>values.map((v,i)=>box(x+w*i,y-v,w*.75,v,typeof c==='function'?c(i):c))
+ const wave=(x,y,w,count,fn,c=B,sw=2)=>{
+   const d=rep(count,i=>(i?'L':'M')+(x+w*i/(count-1))+' '+(y-fn(i))).join('')
+   if(w<170||slug==='oct-volume'||!colors.includes(c))return path(d,c,'none',sw)
+   const fill=rep(count,fn).every(v=>v>=0)
+   return [fill&&path(d+'V'+y+'H'+x+'Z','none',paint(c,'fade')),line(x,y,x+w,y,'#809fbb',.65),
+     rep(21,i=>line(x+w*i/20,y,x+w*i/20,y+(i%5?2:5),'#809fbb',.7)),
+     path(d,c,'none',sw),count<=30&&rep(count,i=>dot(x+w*i/(count-1),y-fn(i),2.7,c))]
+ }
+ const bars=(x,y,values,w,c=B)=>[line(x,y+1,x+w*(values.length-.25),y+1,'#9eb9d2',.8),values.map((v,i)=>box(x+w*i,y-v,w*.75,v,typeof c==='function'?c(i):c))]
  const grid=(x,y,rows,cols,w,fn)=>rep(rows,i=>rep(cols,j=>box(x+j*w,y+i*w,w-1,w-1,fn(i,j),1)))
  const pts=(data,c=B,r=4)=>data.map(([x,y])=>dot(x,y,r,c))
  const S=Math.sin,C=Math.cos,E=Math.exp
- const cap=(cn,en,...items)=>h('figure',{className:'md-figure md-schematic'},h('svg',{viewBox:'0 0 480 144',role:'img','aria-label':zh?cn:en},...items),h('figcaption',null,zh?cn:en))
+ const cell=(x,y,r,c)=>move(x,y,[
+   dot(0,0,r,tint(c,.72)),n('circle',{r,fill:'none',stroke:c,strokeWidth:.85}),
+   rep(9,i=>dot(.74*r*C(i*.698),.74*r*S(i*.698),r*.055,c)),dot(-r*.1,r*.08,.44*r,c),dot(0,0,r*.13,W)])
+ const cap=(cn,en,...items)=>h('figure',{className:'md-figure md-schematic'},h('svg',{viewBox:'0 0 480 144',role:'img','aria-label':zh?cn:en,style:{background:'linear-gradient(155deg,#f8fbff,#edf4fb)',borderRadius:6}},defs(),...items),h('figcaption',null,zh?cn:en))
  const pair=(cn,en)=>zh?cn:en
  const pages={
  text:()=>[
- cap('调换主语和宾语，追赶方向也随之改变','Exchanging the participants reverses the chase',say(112,39,'A',B,23),say(364,39,'B',G,23),say(112,117,'A',B,23),say(364,117,'B',G,23),path('M135 34H340l-9 -7m9 7-9 7M340 110H135l9 -7m-9 7 9 7'),say(237,78,pair('追赶','chases'))),
- cap('同一回答随上一轮提问改变含义','A reply depends on its question',box(16,15,254,40),box(16,89,254,40),say(143,41,pair('能听清吗？','Can you hear me?')),say(143,115,pair('接受退款吗？','Accept a refund?')),path('M270 35Q328 35 338 72Q328 108 270 108',G),box(338,52,119,40,G,18),say(398,78,pair('可以','Yes'),W)),
+ cap('调换主语和宾语，追赶方向也随之改变','Exchanging the participants reverses the chase',rep(2,i=>move(240,38+i*68,[
+  rep(2,j=>move(j?136:-136,0,[dot(0,0,26,j?G:B),say(0,6,j?'B':'A',W,19)])),
+  path(i?'M100 0H-100l9 -7m-9 7 9 7':'M-100 0H100l-9 -7m9 7-9 7',i?G:B),
+  box(-38,-15,76,30,W,15),say(0,5,pair('追赶','chases'),i?G:B)]))),
+ cap('同一回答随上一轮提问改变含义','A reply depends on its question',rep(2,i=>move(26,14+i*73,[
+  dot(22,19,18,i?G:B),dot(22,14,5,W),path('M13 28Q22 12 31 28Z',W,W,1),
+  box(54,0,180,40,L,12),path('M55 16L46 24H56',L,L),say(144,25,i?pair('接受退款吗？','Accept a refund?'):pair('能听清吗？','Can you hear me?')),
+  path('M247 20H286l-6 -6m6 6-6 6','#7497b6','none',1.5),box(303,0,104,40,i?G:B,13),say(355,25,pair('可以','Yes'),W)]))),
  cap('否定词连接动作与语境','Negation in context',...['车','没','来'].map((v,i)=>say(106+i*132,89,zh?v:['bus','not','arrive'][i],i===1?R:D,21)),path('M106 61Q172 0 238 61Q304 0 370 61M106 102Q238 158 370 102',R)),
  cap('前文铺垫和目标台词在时间上相接','Dialogue history precedes the target',rep(6,i=>box(23+i*72,23+i%2*38,65,27,i===5?R:B)),path('M23 100v8h352v-8M384 100v8h64v-8'),say(199,129,pair('上文','History')),say(416,129,pair('台词','Target'),R))],
  'source-code':()=>[
@@ -34,7 +60,7 @@ export function illustration(h,slug,index,zh) {
  cap('按细胞条码连接两种测量，空心位置无配对','Barcode join with one unmatched cell',say(58,38,'RNA'),say(58,115,'ADT'),...[0,1,2,3].map(i=>[box(105+i*91,14,56,33,B),say(133+i*91,36,'C'+i,W),i===2?say(315,111,'∅',R,24):[line(133+i*91,48,133+i*91,91),dot(133+i*91,108,17,G),say(133+i*91,113,'C'+i,W)]]))],
  'protein-abundance-measurement':()=>[
  cap('三个标记的观测信号与背景参照','Observed markers with background ticks',...[6,8,80].map((v,i)=>[say(53,35+i*43,'ABC'[i]),box(80,19+i*43,v*4,21,B),line(80+[5,7,9][i]*4,14+i*43,80+[5,7,9][i]*4,46+i*43,R,3),say(80+v*4+25,36+i*43,v)])),
- cap('左上角的细胞转录读数低而蛋白读数高','High protein despite low RNA in the upper left',path('M70 12V114H451',D),say(37,23,pair('蛋白','Protein')),say(416,135,'RNA'),rep(48,i=>dot(89+i*7,99-i*1.6+12*C(i*7),3,B)),pts([[103,24],[129,19],[119,39],[144,31]],R,5)),
+ cap('左上角的细胞转录读数低而蛋白读数高','High protein despite low RNA in the upper left',rep(5,i=>line(70,18+i*24,451,18+i*24,L,1)),path('M70 12V114H451',D),say(37,23,pair('蛋白','Protein')),say(416,135,'RNA'),rep(150,i=>dot(91+i*2.29,99-i*.49+9*C(i*7)+6*S(i*5),2.35,'#2c78b5aa')),n('ellipse',{cx:122,cy:29,rx:35,ry:22,stroke:R,strokeDasharray:'3 3',fill:'#fee7de'}),pts([[103,24],[129,19],[119,39],[144,31]],R,4)),
  cap('从高背景通道中辨认第二群信号','A second population above background',wave(29,115,416,130,i=>87*E(-((i-35)**2)/300)+56*E(-((i-94)**2)/240)),line(238,24,238,119,R),say(133,19,pair('背景','Background')),say(337,45,pair('高信号','High signal'),G)),
  cap('细胞表面与细胞核中的标记位置','Surface versus nuclear markers',dot(231,72,64,L),dot(231,72,31,W),rep(10,i=>dot(231+61*S(i*.628),72+61*C(i*.628),4,G)),pts([[220,63],[227,84],[246,76],[233,55]],R),path('M221 79L135 94H61',R),path('M287 47L353 34H420',G),say(91,85,pair('核内','Nuclear')),say(386,24,pair('表面','Surface')))],
  'chromatin-accessibility-measurement':()=>[
@@ -54,7 +80,9 @@ export function illustration(h,slug,index,zh) {
  cap('同一批样本可测不同长度的表达向量','Two expression matrices share rows but not columns',grid(48,18,5,5,21,(i,j)=>(i+j)%3?L:B),grid(226,18,5,10,21,(i,j)=>(i*4+j)%5?L:G),rep(5,i=>line(162,28+i*21,215,28+i*21,D)))],
  'antibody-hashing-measurement':()=>[
  cap('两种标签同时较强时不能只看最大值','Two strong tags in the second cell',rep(2,i=>[dot(126+222*i,71,60,L),rep(18,j=>dot(126+222*i+46*C(j*.349),71+46*S(j*.349),6,i&&j%2?R:B)),say(126+222*i,76,i?'A + B':'A')])),
- cap('一个液滴中的两个细胞可能来自不同样本','Two cells inside one droplet',path('M240 8 Q117 126 239 134Q363 126 240 8Z',B,'#dfecfb'),dot(215,85,20,B),dot(256,94,20,R),line(193,84,93,60),line(278,94,390,70,R),say(74,61,'A'),say(408,71,'B')),
+ cap('一个液滴中的两个细胞可能来自不同样本','Two cells inside one droplet',path('M240 7C217 30 171 62 182 101C194 146 292 145 300 95C306 60 255 21 240 7Z',B,'#d7edff'),
+ path('M194 80Q198 63 224 39',W,'none',5),cell(216,87,23,B),cell(265,91,21,R),
+ rep(2,i=>[line(i?288:193,88,i?387:93,51,i?R:B,1),dot(i?387:93,51,4,i?R:B),say(i?408:72,56,i?'B':'A')])),
  cap('最大值与次大值之间的差距','Gap between the two strongest tags',line(45,44,436,44,L,8),line(45,104,436,104,L,8),line(54,44,418,44,G,5),line(340,104,356,104,R,5),pts([[54,44],[418,44],[340,104],[356,104]],D,6),say(233,30,'120 − 3'),say(349,89,'100 − 95')),
  cap('标记样本来源的列单独存放','Separate sample tags from predictive inputs',grid(31,17,4,8,27,(i,j)=>(i+j)%4?L:B),line(271,10,271,135,R),grid(299,17,4,3,27,(i,j)=>i%3===j?Y:L),say(427,77,'HTO'))],
  'copy-number-variation':()=>[
@@ -64,23 +92,37 @@ export function illustration(h,slug,index,zh) {
  cap('样本的分段边界与基因边界未必重合','Gene and segment boundaries differ',box(148,14,209,112,'#ffe6be'),rep(3,i=>[box(40,37+i*30,142+i*57,19,B),box(183+i*57,37+i*30,253-i*57,19,G)]),say(253,27,pair('基因范围','Gene span')))],
 
  'elevation-raster-dem':()=>[
- cap('相同海拔可以位于山脊或谷底','Ridge and valley share a centre height',path('M28 112L239 71 451 112M28 30L239 71 451 30',G),dot(239,71,6,R),say(240,47,'100 m'),say(58,133,'96 m'),say(59,22,'104 m')),
+ cap('相同海拔可以位于山脊或谷底','Ridge and valley share a centre height',rep(2,j=>move(16+j*234,0,[
+  rep(10,k=>path(rep(81,i=>(i?'L':'M')+(i*2.65)+' '+(71+(j?-1:1)*(34*(1-C((i-40)*.078))/2)+k*3.6)).join(''),tint(j?B:G,.16+k*.074),'none',1.6)),
+  line(4,71,208,71,D,.7),dot(106,71,5,R),say(106,55,'100 m'),say(22,j?25:98,j?'104 m':'96 m')]))),
  cap('地表与裸地的高差可表示建筑高度','Subtract bare terrain from surface height',path('M22 112L453 91',G),path('M91 108V51H187V103M267 99V21H371V94',B,L),line(390,20,390,95,R),say(422,58,'Δh',R)),
  cap('水平距离二十米，高差四米','Four metres of rise over twenty metres',path('M49 103H403V32Z',B,L),say(218,125,'20 m'),say(436,73,'4 m'),say(295,55,'20%')),
  cap('边界两侧的邻域分属不同集合','A patch crossing a split boundary',grid(126,9,5,9,25,(i,j)=>j>4?'#f5d5cc':L),path('M177 34H300V108H177Z'),line(251,6,251,138,R,3),dot(238,71,6,D),say(66,70,pair('训练','Train')),say(405,70,pair('留出','Holdout')))],
  'hyperspectral-image':()=>[
- cap('同一像素沿波段方向取出一条光谱','Read a spectrum through one pixel',rep(6,i=>[box(22+i*12,57-i*7,106,66,[B,G,Y,R,L,'#96c6d6'][i]),dot(64+i*12,92-i*7,4,W)]),path('M136 50L209 11L249 70',D),wave(249,90,201,68,i=>44-54*E(-((i-31)**2)/26)+9*S(i*.17),R)),
+ cap('同一像素沿波段方向取出一条光谱','Read a spectrum through one pixel',rep(8,i=>move(14+i*11,64-i*7,[grid(0,0,7,12,9,(a,b)=>'hsl('+(209-i*22)+' 49% '+(46+12*S(a+b+i*.4)+10*C(b))+'%)'),box(36,27,8,8,W,0),dot(40,31,2,D)])),
+ path('M131 46L205 18H245V38',D,'none',1),dot(131,46,3,R),
+ wave(245,119,211,128,i=>79-49*E(-((i-61)**2)/68)-23*E(-((i-102)**2)/38)+9*S(i*.14)+2*C(i*2),R),say(446,138,'λ')),
  cap('整体亮度不同的两条曲线仍有相近的吸收谷','Shared absorption minima under different lighting',rep(2,j=>wave(35,123,402,88,i=>(j?.48:1)*(92-55*E(-((i-21)**2)/38)-39*E(-((i-66)**2)/72)+6*C(i*.22)),j?G:B)),line(132,14,132,127,L),line(340,14,340,127,L)),
  cap('从大量窄波段投影到三个特征平面','Project narrow bands onto three planes',rep(18,i=>line(31+i*9,28,31+i*9,112,i%2?G:B,6)),path('M204 69H261l-8 -7m8 7-8 7'),rep(3,i=>box(305+i*28,44-i*11,79,78,[B,G,Y][i]))),
  cap('道路边缘错开一格会改变像素配对','A one-pixel offset along a road',rep(2,k=>grid(74+k*183,14,6,8,19,(i,j)=>j===i+k?D:j>i+k?L:G)),line(140,60,348,60,R),pts([[140,60],[348,60]],R,5))],
  'multispectral-image':()=>[
  cap('可见光之外还保留近红外、短波红外等独立波段','Selected bands extend beyond visible light',...[B,G,R,'#84409e','#50316b'].map((c,i)=>[box([28,88,151,230,350][i],36,[46,46,50,78,102][i],56,c),say([51,111,176,269,401][i],70,['B','G','R','NIR','SWIR'][i],W)]),line(26,112,451,112,D)),
- cap('河岸外扩前后的淹水区域','Flood extent beyond the original river bank',path('M112 0Q386 61 124 144H275Q489 48 251 0',L,L),path('M156 0Q405 58 176 144H217Q452 54 196 0',B,B),rep(6,i=>box(20,10+22*i,68,17,G)),say(405,80,pair('洪泛区','Floodplain'))),
+ cap('河岸外扩前后的淹水区域','Flood extent beyond the original river bank',rep(13,i=>rep(5,j=>box(5+i*37,3+j*28,34,25,['#b9d9ac','#dce7c1','#96c8ac','#e6dbac'][(i*3+j*j)%4],1))),
+ path('M0 86L151 45L480 76M398 0L364 144',W,'none',5),
+ path('M112 0Q386 61 124 144H275Q489 48 251 0','#7eb6da','#b1d9f1'),
+ path('M156 0Q405 58 176 144H217Q452 54 196 0',B,B),
+ rep(4,i=>path('M'+(164+i*8)+' 0Q'+(414+i*9)+' 58 '+(184+i*8)+' 144','#6ba7d5','none',.8)),
+ box(361,61,110,32,W,6),say(416,82,pair('洪泛区','Floodplain')),line(361,77,340,73,D),dot(340,73,3,D)),
  cap('同样的红光读数，不同的近红外响应','Same red reflectance, different infrared response',bars(62,110,[20,100],62,i=>i?G:R),bars(301,110,[20,12],62,i=>i?G:R),say(122,133,'NDVI +0.67'),say(363,133,'NDVI −0.25')),
  cap('完整波段栈与三色预览能支持的分析不同','Full band stack versus colour preview',rep(13,i=>box(22+i*12,44-i*2,58,73,'hsl('+(204-i*12)+' 52% 47%)')),path('M221 71H301M291 65L301 71 291 77'),[R,G,B].map((c,i)=>box(322+i*34,32,33,78,c)))],
  'depth-map':()=>[
  cap('桌面前缘和远墙之间没有中间表面','No surface lies halfway between desk and wall',path('M34 64H182V77H34ZM49 77V127M162 77V127M399 16V127',D,L,4),line(99,36,398,36,G),dot(195,66,5,R),say(265,27,'3.6 m'),say(103,55,'1.2 m')),
- cap('同色柜门在深度方向凸出','Door relief appears in depth',box(39,14,156,116,'#d0d9e4'),box(88,34,57,96,'#ccd7e0'),dot(133,80,3,D),path('M277 22H430V124H277Z',B,L),path('M319 41H378V124H319Z',G,G),say(234,80,'→')),
+ cap('同色柜门在深度方向凸出','Door relief appears in depth',rep(2,k=>move(35+k*245,15,[
+  box(0,0,164,114,k?B:'#d7e0e7'),rep(3,i=>[box(4+i*53,5,49,104,k&&i===1?G:k?'#90bce0':'#c7d4de'),
+    rep(3,j=>line(10+i*53,17+j*5,45+i*53,17+j*5,k?'#c6e4eb':'#a7bac9',1)),
+    box(41+i*53,48,5,21,D)]),
+  k&&path('M56 5L65 0H113L105 5V109L113 103V0',G,'#055d59',1)
+ ])),say(240,80,'→',B,23)),
  cap('从零到八米的固定距离标尺','A fixed depth scale from zero to eight metres',rep(80,i=>box(40+i*5,45,5.3,48,'hsl(207 55% '+(97-i*.83)+'%)',0)),rep(5,i=>say(40+i*100,119,2*i+' m')),path('M132 31L140 43 148 31Z',R,R)),
  cap('左右镜头观察同一物体时有视差','Parallax between the colour and depth sensors',dot(224,26,16,Y),path('M94 120L224 26 382 120M139 120L224 26 322 120',B),box(79,111,72,21,D),box(309,111,89,21,G),say(116,127,'RGB',W),say(355,127,'D',W))],
  'microscopy-image':()=>[
@@ -104,7 +146,12 @@ export function illustration(h,slug,index,zh) {
  cap('相同辐射读数可被映射为两套不同配色','Two palettes for the same measured field',rep(2,k=>grid(59+k*202,13,6,8,20,(i,j)=>{const v=E(-((i-2)**2+(j-4)**2)/6);return k?'hsl(0 0% '+(20+76*v)+'%)':'hsl('+(240-v*238)+' 80% 45%)'}))),
  cap('用天球坐标定位红外候选体','Locate infrared candidates by sky position',box(65,8,351,128,D),rep(38,i=>dot(77+i*83%330,16+i*57%107,i%3+1,W)),dot(236,79,7,Y),path('M209 79H224M248 79H265M236 52V66M236 92V108',R))],
  'oct-volume':()=>[
- cap('相邻切面的局部变化沿扫描方向延伸','A localized change across neighbouring slices',rep(6,i=>[box(16+i*77,24,65,95,D),wave(17+i*77,87,62,26,j=>(i===2||i===3?31:4)*E(-((j-14)**2)/30),W,4),say(48+i*77,137,i+1)])),
+ cap('相邻切面的局部变化沿扫描方向延伸','A localized change across neighbouring slices',rep(6,i=>[
+   box(16+i*77,14,65,105,D),
+   rep(16,k=>wave(18+i*77,53+k*3.1,61,55,j=>
+     (i===2||i===3?27:4)*E(-((j-30)**2)/115)*S(k*.19)+4*C(j*.095)+1.3*S(k*29+j*14),
+     ['#618baa','#aac5d9','#d2e5f1','#eff7fd','#547799','#3c617e'][k%6],1.7)),
+   say(48+i*77,137,i+1)])),
  cap('一条阴影贯穿多个组织层次','A vertical shadow crosses multiple layers',box(26,9,428,126,D),rep(5,j=>wave(27,30+18*j,424,55,i=>7*S(i/7)-j*3*E(-((i-28)**2)/60),j%2?L:W,3)),box(319,10,24,124,'#102138ca')),
  cap('少量等距切片可能错过局部峰值','Uniform sampling can miss a narrow peak',wave(40,112,396,100,i=>77*E(-((i-42)**2)/11),D),rep(6,i=>[line(40+79*i,33,40+79*i,114,L),dot(40+i*79,112,6,B)])),
  cap('同一眼底上的多条扫描线','Multiple scans of the same retina',dot(238,71,67,'#b75532'),dot(205,68,12,'#ffc679'),path('M205 68Q250 43 240 15M205 68Q271 75 257 124M205 68L267 46',D),rep(6,i=>line(144,30+i*16,332,30+i*16,i===3?Y:W,1.3)))],
@@ -116,7 +163,13 @@ export function illustration(h,slug,index,zh) {
  'radio-astronomical-image':()=>[
  cap('双侧射电峰与中心红外候选体','Radio lobes flank an infrared candidate',wave(40,118,400,101,i=>88*(E(-((i-20)**2)/102)+E(-((i-80)**2)/102))),wave(40,117,400,101,i=>63*E(-((i-50)**2)/34),R),say(240,39,'IR',R)),
  cap('弯曲射电结构让几何中点偏离宿主','Bent lobes shift the geometric midpoint',path('M59 37Q113 126 238 120Q356 122 407 41',L,'none',18),dot(59,37,25,B),dot(407,41,21,B),dot(238,120,8,R),line(85,37,382,41,G),dot(233,39,4,G)),
- cap('亮峰周围不同强度的等高线','Nested radio intensity contours',...[135,335].map((x,k)=>rep(5,i=>n('ellipse',{cx:x+i*(k?-7:7),cy:72,rx:90-i*18,ry:61-i*12,stroke:i===4?R:B,fill:'none',strokeWidth:1.5})))),
+ cap('亮峰周围不同强度的等高线','Nested radio intensity contours',box(20,6,440,132,D,5),
+ rep(100,i=>dot(28+(i*177)%423,12+(i*i*17)%120,.5+i%3*.25,'#ffffff69')),
+ ...[135,335].map((x,k)=>rep(8,i=>path(rep(91,j=>{
+   const a=j*Math.PI/45,r=1+.06*C(3*a+i*.24)+.026*S(7*a+k)
+   return (j?'L':'M')+(x+i*(k?-4:4)+(94-i*12)*C(a)*r)+' '+(72+(53-i*7)*S(a)*r+8*C(a)*(k?1:-1))
+ }).join('')+'Z',i>=6?'#ffe9a5':'#85d7fd',i>=6?'#ffb742ca':'#409cd331',1))),
+ path('M231 72h12m-6 -6v12',W,'none',1.5)),
  cap('天区裁剪后的参照点仍保持相对方位','Reference stars preserve orientation across crops',box(39,9,187,126,D),pts([[83,33],[121,85],[160,48],[186,111],[202,36]],W),path('M100 28h80v80h-80Z',Y),box(310,12,120,120,D),pts([[341,98],[400,42]],W,6),path('M180 28L310 12M180 108L310 132',Y))],
 
  'rgb-video':()=>[
@@ -125,7 +178,10 @@ export function illustration(h,slug,index,zh) {
  cap('保留相邻帧差值的正负方向','Signed frame differences',rep(3,i=>[line(96+i*143,71,96+i*143,71-[21,52,32][i],G,14),line(132+i*143,71,132+i*143,71+[32,52,21][i],R,14)]),line(34,71,444,71,D)),
  cap('上下文镜头和说话者镜头按时间连接','Context and speaker shots on a film strip',box(20,13,438,83,D),rep(7,i=>[box(27+i*61,22,56,65,i<4?L:'#ffe0b6'),dot(44+i*61+(i%2)*21,44,10,D),box(32+i*61+(i%2)*21,56,24,27,B)]),say(141,123,pair('此前镜头','Earlier shots')),say(366,123,pair('目标镜头','Target shot')))],
  'depth-video':()=>[
- cap('手掌先靠近相机再退回','The hand approaches and recedes',rep(5,i=>move(62+89*i,84,[dot(0,0,17,G),rep(4,j=>line(-13+j*8,-3,-13+j*8,-30-(j%3)*4,G,6)),line(-11,-3,-25,-15,G,7)],1.7-.4*Math.abs(2-i))),rep(5,i=>say(62+89*i,134,50+20*Math.abs(2-i)+' cm'))),
+ cap('手掌先靠近相机再退回','The hand approaches and recedes',rep(5,i=>move(62+89*i,80,[
+   path('M-10 20Q-12 11 -22 0L-29 -11Q-28 -18 -22 -13L-14 -6L-16 -31Q-14 -37 -10 -32L-7 -12L-7 -40Q-4 -45 -1 -40L1 -13L3 -35Q7 -40 9 -34L9 -11L13 -26Q19 -30 19 -23L17 1Q16 9 11 15L11 21Z',D,paint([B,G,Y,G,B][i],'wash'),1),
+   path('M-13 -6Q0 -1 -3 11M-5 -8Q4 -4 14 -8M-9 16H10',W,'none',.9)
+ ],1.62-.33*Math.abs(2-i))),rep(5,i=>say(62+89*i,134,50+20*Math.abs(2-i)+' cm'))),
  cap('椅面高度不变，髋关节逐渐升高','The hip rises above a stationary seat',rep(3,i=>move(80+158*i,118,[path('M-50 -38H5V0M-50 -38V0',G),path('M20 0L19 -33L'+(-27+i*22)+' '+(-37-i*17)+'v-26',D,'none',5),dot(-27+i*22,-37-i*17,6,R),dot(-27+i*22,-75-i*17,10,B)]))),
  cap('累计运动图突出变化集中的区域','Accumulated motion along an arc',rep(13,i=>dot(64+i*29,109-76*S(i*.262),17,'rgba(32,105,170,'+(.2+.65*S(i*.26))+')')),path('M57 106Q237 -77 421 107',G)),
  cap('深度变化与惯性记录的时间参照','Synchronizing depth and inertial observations',path('M72 22H160L232 58 315 22H443'),wave(72,111,371,85,i=>27*S(i*.89)*E(-((i-36)**2)/61),G),line(232,10,232,132,R),say(37,31,'D'),say(37,114,'IMU'))],
@@ -142,7 +198,10 @@ export function illustration(h,slug,index,zh) {
  'general-audio':()=>[
  cap('相同总能量可以集中在一次碰撞中','A brief impact and a sustained background',bars(30,121,[14,14,98,14],52),bars(263,121,[35,35,35,35],52,G),say(352,58,'Σ = 20')),
  cap('重复节拍叠加在持续音上','Repeated beats over a sustained tone',wave(25,73,426,260,i=>9*S(i*.87)+49*E(-(i%52)/9)*S(i*2.4),G),rep(5,i=>dot(26+85.4*i,18,4,R))),
- cap('短时冲击在多个频带同时出现','A transient spans several frequency bands',grid(40,12,7,23,17,(i,j)=>j===13?Y:i===5?G:(i*j)%7===1?B:L)),
+ cap('短时冲击在多个频带同时出现','A transient spans several frequency bands',rep(28,i=>rep(105,j=>{
+   const v=.12+.06*C(i*j)+.53*E(-((i-21)**2)/3)+.85*E(-((j-56)**2)/5)+.18*E(-((i-13-S(j*.2))**2)/4)
+   return box(40+j*4,10+i*4,4.1,4.1,'hsl('+(226-187*v)+' 68% '+(17+51*v)+'%)',0)
+ })),say(24,24,'f'),say(457,138,'t')),
  cap('同一专辑的多首曲目共享一张封面','Several recordings share one album cover',box(37,19,105,105,D),dot(90,71,42,B),dot(90,71,15,Y),dot(90,71,5,W),rep(3,i=>[line(142,72,213,29+42*i,L),wave(213,29+i*42,231,87,j=>12*S(j*(.28+i*.6))*C(j*.12),[B,G,R][i])]))],
  'earth-climate-time-series':()=>[
  cap('同样的五日总量，两种降水过程','Two distributions of the same five-day rainfall',bars(31,113,[19,19,19,19,19],40),bars(262,113,[0,0,95,0,0],40),rep(10,i=>say(46+(i%5)*40+(i>=5?231:0),133,i%5+1)),line(23,114,451,114,D)),
@@ -161,12 +220,19 @@ export function illustration(h,slug,index,zh) {
  cap('同一任务分别记录电活动和血氧变化','Electrical and haemodynamic recordings',dot(105,72,53,L),rep(8,i=>dot(105+41*S(i*.785),72+41*C(i*.785),6,i%2?G:B)),wave(183,41,268,160,i=>13*S(i*.75)*S(i*.15)),wave(183,117,268,88,i=>39*E(-((i-50)**2)/252),G))],
  skeleton:()=>[
  cap('手腕相对于肩关节的往返轨迹','Wrist trajectory relative to the shoulder',dot(118,31,17,D),path('M118 49V127M66 114L92 60H147L188 94',D,'none',5),dot(147,60,6,R),rep(5,i=>[line(188,94,184+i*14,19+i*9,L),dot(184+i*14,19+i*9,5,G)]),path('M297 103L336 65 374 24 413 65 450 103',G)),
- cap('起立时髋、膝、踝的位置变化','Hip, knee and ankle during standing',rep(3,i=>move(79+i*158,119,[path('M22 0L19 -36L'+(-24+i*22)+' '+(-37-i*19)+'l-4 -25',B,'none',4),pts([[22,0],[19,-36],[-24+i*22,-37-i*19]],R,6),dot(-28+i*22,-74-i*19,10,D)]))),
+ cap('起立时髋、膝、踝的位置变化','Hip, knee and ankle during standing',rep(3,i=>move(79+i*158,120,[
+   path('M-54 -72V-34H-5V0M-54 -34V0','#90adbf','none',4),line(-62,1,59,1,D,1),
+   path(['M-19 -61L-28 -38L15 -37L20 -4H35','M-1 -77L-10 -51L22 -36L20 -4H35','M17 -94L16 -67L18 -36L20 -4H35'][i],D,'none',8),
+   path(['M-19 -61L2 -41H19','M-1 -77L14 -63L35 -54','M17 -94L23 -74L26 -57'][i],B,'none',6),
+   dot([-16,3,17][i],[-74,-90,-108][i],10,D),
+   pts([[20,-4],[[15,22,18][i],i?-36:-37],[[-28,-38],[-10,-51],[16,-67]][i]],R,4)
+ ]))),
  cap('一条骨向量和两个时刻的位移','Bone vector and displacement',path('M87 115L187 51 267 101M187 51L385 32',D,'none',4),path('M267 101L385 32l-12 -1m12 1-5 11',R),pts([[87,115],[187,51],[267,101],[385,32]],B,6),say(312,109,'Δt',R)),
  cap('不同摄像机观察同一姿态','One pose seen from several cameras',dot(240,50,10,D),path('M240 60V91L215 119M240 91L255 116M208 82L240 67 265 39',D,'none',4),...[52,405].map((x,i)=>[box(x,i?28:82,27,21,B),line(x+13,i?39:93,210,34,G,1),line(x+13,i?39:93,265,121,G,1)]))],
  'light-curve':()=>[
  cap('观测值相同，真实时间间隔却不同','The same values on two observing schedules',...[[1,2,3,4,5],[1,2,8,11,12]].map((a,k)=>[line(25,61+k*69,454,61+k*69,L),...a.map((v,i)=>dot(25+v*34,17+27*(i%2)+k*69,6,k?G:B))])),
- cap('主食与次食形成深浅交替的低谷','Alternating deep and shallow eclipses',wave(22,26,436,180,i=>-(i%90<45?86:42)*E(-((i%45-22)**2)/31),B,3),say(73,132,'A'),say(183,94,'B')),
+ cap('主食与次食形成深浅交替的低谷','Alternating deep and shallow eclipses',wave(22,26,436,180,i=>-(i%90<45?86:42)*E(-((i%45-22)**2)/31),B,2.5),
+ rep(4,i=>move(76+i*109,55,[dot(i%2?4:0,0,i%2?6:10,i%2?R:Y),dot(i%2?0:4,0,i%2?10:6,i%2?Y:R),say(0,i%2?42:78,i%2?'B':'A')]))),
  cap('候选周期上的相位折叠','Measurements folded onto a candidate period',rep(3,j=>rep(18,i=>dot(41+i*22+j*6,65-41*S((i+j*.23)*.35)+4*C(i+j),3.3,[B,R,G][j]))),line(32,119,451,119,D),say(37,136,0),say(440,136,1)),
  cap('不同滤光片在不同日期取得观测','Filters observed on different dates',rep(3,j=>[say(39,30+j*43,'gri'[j]),rep(12,i=>line(70+i*33,17+j*43,70+i*33,31+j*43,L)),rep(5,i=>dot(70+((i*5+j*4)%12)*33,24+j*43,6,[G,R,B][j]))]))],
 
