@@ -114,7 +114,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       ['datasets', tr('5. Related datasets', '5. 相关数据集')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=6', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=7', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },

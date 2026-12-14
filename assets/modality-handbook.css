@@ -59,7 +59,7 @@ html:has(.modality-docs) {
 .md-group li {padding:.19rem 0}
 .md-group li span {color:var(--md-muted);font-size:.84rem;margin-inline-start:.5rem}
 .md-figure {margin:.75rem 0 1.8rem;background:var(--md-soft);border:1px solid var(--md-line);border-radius:.16rem;box-shadow:var(--md-shadow);overflow:hidden}
-.md-figure img {display:block;width:auto;height:auto;max-width:100%;max-height:32rem;object-fit:contain;margin:0 auto;background:#fafafa}
+.md-figure img {display:block;width:auto;height:auto;max-width:100%;object-fit:contain;margin:0 auto;background:#fafafa}
 .md-figure-trigger {display:block;width:100%;padding:0;background:none;border:0;cursor:pointer}
 .md-figure-trigger:focus-visible {outline-offset:-3px}
 .md-image-license {box-sizing:border-box;width:min(30rem,calc(100% - 2rem));max-height:85vh;padding:1.25rem 1.5rem;color:var(--md-fg);background:var(--md-bg);border:1px solid var(--md-line);border-radius:.25rem;box-shadow:var(--md-shadow);overflow-wrap:anywhere}
@@ -98,4 +98,10 @@ html:has(.modality-docs) {
 }
 .md-content .md-schematic svg text {font-family:inherit}
 .md-content .md-figure figcaption,.guide-example figcaption {line-height:1.6;margin:0;padding:.6em 0}
-.md-content .md-article-section p {line-height:1.9;text-wrap:pretty}
+.md-content .md-article-section {--body-leading:1.9}
+.md-content .md-article-section p {line-height:var(--body-leading);text-wrap:pretty}
+.md-content .md-article-section figure :is(img,svg) {
+  font-size:inherit;line-height:var(--body-leading);
+  max-height:calc(7em * var(--body-leading));max-height:7lh;
+}
+.md-content .landsat,.guide-example .photos {max-width:40em;margin-inline:auto}
