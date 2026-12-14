@@ -1,12 +1,12 @@
 import {illustration} from './atlas.mjs?v=11';
-import {readings, examples, steps} from './reading-zh.mjs?v=10';
+import {readings, examples, steps} from './reading-zh.mjs?v=12';
 import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
 import { modalitySlug } from './modality-details.mjs';
 import { articles } from './modality-articles.mjs?v=498e50d';
 import { renderDiagram } from './modality-diagrams.mjs?v=6';
-import { figures } from './modality-figures.mjs?v=10';
+import { figures, plates } from './modality-figures.mjs?v=12';
 
 // These pairings are already shown by the dataset table.
 const tableOnly = new Set(['text','source-code','mirna-expression','antibody-hashing-measurement',
@@ -48,7 +48,18 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     const p=value=>h('p',null,value)
     const extra=zh && readings[slug] ? p(readings[slug][index]) : null
     const label=bySlug[slug].label
-    const draw=()=>illustration(h,slug,index,zh)
+    const draw=()=>{
+      const plate=plates[slug+'/'+index]
+      if(!plate)return illustration(h,slug,index,zh)
+      const title=t(plate.en,plate.zh)
+      const images=plate.photos.map(f=>h('a',{key:f.url,href:f.url,style:{minWidth:0}},
+        h('img',{src:f.url,alt:plate.photos.length>1?f.title:title,width:f.width,height:f.height})))
+      return h('figure',{className:'md-figure'},
+        h('div',{style:{display:'flex',justifyContent:'center',gap:12}},...images),
+        h('figcaption',null,title,' · ',...plate.photos.map((f,i)=>h('span',{key:f.url},
+          i?' / ':'',h('a',{href:f.source},f.url.endsWith('.png')?f.title+' · '+f.author:f.author),
+          ' · ',h('a',{href:f.licenseUrl},f.license)))))
+    }
     const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
     if(index===0){
       const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:slug==='molecular-fingerprint'?[pic,figures.alanine]:[pic]
