@@ -42,7 +42,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     React.useEffect(()=>{
       if(!demo) return
       let current=true
-      const module=slug==='speech'?import('./speech-example.mjs?v=13'):import('./rgb-image-example.mjs')
+      const module=slug==='speech'?import('./speech-example.mjs?v=15'):import('./rgb-image-example.mjs?v=15')
       module.then(value=>{if(current)setExample(value)})
       return ()=>{current=false}
     },[demo,slug])
@@ -95,9 +95,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       const images=plate.photos.map(f=>preview(f,plate.photos.length>1?f.title:title))
       return h('figure',{className:'md-figure'},
         h('div',{style:{display:'flex',justifyContent:'center',gap:12}},...images),
-        h('figcaption',null,title,' · ',...plate.photos.map((f,i)=>h('span',{key:f.url},
-          i?' / ':'',h('a',{href:f.source},f.url.endsWith('.png')?f.title+' · '+f.author:f.author),
-          ' · ',h('a',{href:f.licenseUrl},f.license)))))
+        h('figcaption',null,title))
     }
     const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
     if(index===0){
@@ -109,7 +107,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       const pictures=photos.map(f=>preview(f,t(f.en,f.zh),slug==='molecular-fingerprint'))
       return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
         h('figure',{className:'md-figure'},photos.length===1?pictures[0]:h('div',{className:slug==='multispectral-image'?'landsat':'md-pair'},...pictures),
-          h('figcaption',null,...photos.map((f,i)=>h('span',{key:f.url},i?' / ':'',t(f.en,f.zh),' ',h('a',{href:f.source},f.author||f.title),' · ',h('a',{href:f.licenseUrl},f.license),f.url.endsWith('.webp')?' · WebP':'')))))
+          h('figcaption',null,photos.map(f=>t(f.en,f.zh)).join(' / '))))
     }
     if(index===1 && zh && examples[slug]){
       const [title,a,b,first,second]=examples[slug]
