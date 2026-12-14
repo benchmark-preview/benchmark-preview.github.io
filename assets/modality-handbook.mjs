@@ -1,3 +1,5 @@
+import { notes } from './field-notes.mjs';
+import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs';
 import { modalitySlug } from './modality-details.mjs';
 import { articles } from './modality-articles.mjs';
@@ -12,31 +14,61 @@ const pathFor = item => root + item.slug + '/';
 
 export function createModalityGuide(React, h, useLanguage, Link) {
   const link = (to, props, children) => h(Link, { to, ...props }, children);
-  function Figure({ figure, zh, slug }) {
-    const [failed, setFailed] = React.useState(false);
-    const dialog = React.useRef(null);
-    const caption = zh ? figure.zh : figure.en;
-    const title = zh ? '图片来源与授权' : 'Image source and license';
-    const showCredit = () => dialog.current.showModal();
-    const stillFrame = slug === 'oct-volume' || slug === 'skeleton';
-    return h('figure', { className: 'md-figure' },
-        failed
-          ? h('p', { className: 'md-media-unavailable' }, zh ? '图片暂未加载。' : 'Image not loaded. ',
-            h('button', { type: 'button', 'aria-haspopup': 'dialog', onClick: showCredit }, title))
-          : h('button', { type: 'button', className: 'md-figure-trigger', 'aria-haspopup': 'dialog',
-            'aria-label': caption + ' ' + title, title, onClick: showCredit },
-            h('img', { src: figure.url, alt: caption, width: figure.width, height: figure.height,
-              decoding: 'async', referrerPolicy: 'no-referrer', onError: () => setFailed(true) })),
-      h('dialog', { ref: dialog, className: 'md-image-license', 'aria-labelledby': 'modality-image-license-title' },
-        h('h2', { id: 'modality-image-license-title' }, title),
-        h('p', null, h('a', { href: figure.source }, figure.title), ' · ', figure.author),
-        h('p', null, h('a', { href: figure.licenseUrl }, figure.license), ' · ',
-          zh ? '转换为 WebP，按需缩放。' : 'Converted to WebP and resized where needed.',
-          stillFrame ? (zh ? ' 取自动图的一帧。' : ' Still frame from an animation.') : ''),
-        h('form', { method: 'dialog' },
-          h('button', { type: 'submit', autoFocus: true }, zh ? '关闭' : 'Close')),
-      ),
-    );
+  function GuideBody({slug,zh,id,index}) {
+    const [example,setExample]=React.useState(null)
+    const ref=React.useRef(null)
+    const demo=zh && (slug==='speech'||slug==='rgb-image')
+    React.useEffect(()=>{
+      if(!demo) return
+      let current=true
+      const module=slug==='speech'?import('./speech-example.mjs'):import('./rgb-image-example.mjs')
+      module.then(value=>{if(current)setExample(value)})
+      return ()=>{current=false}
+    },[demo,slug])
+    React.useEffect(()=>{
+      if(demo && index===0 && example?.activate){
+        const root=ref.current.closest('main')
+        const ready=()=>root.querySelector('#coords') && root.querySelector('#bird')
+        if(ready()){example.activate(root);return}
+        const observer=new MutationObserver(()=>{if(ready()){observer.disconnect();example.activate(root)}})
+        observer.observe(root,{subtree:true,childList:true})
+        return ()=>observer.disconnect()
+      }
+    },[example,demo,index])
+    if(demo && example) return h('section',{className:'guide-example',ref,dangerouslySetInnerHTML:{__html:example.sections[index]}})
+    const t=(e,c)=>zh?c:e
+    const data=articles[slug], n=notes[slug], pic=figures[slug]
+    const fragment=(...kids)=>h(React.Fragment,null,...kids)
+    const p=value=>h('p',null,value)
+    const label=bySlug[slug].label
+    const diagram=(a,b,usage=false)=>renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
+    if(index===0) return fragment(p(data.overview[+zh]),p(n[+!zh]),
+      h('figure',{className:'md-figure'},pic? h('img',{src:pic.url,alt:t(pic.en,pic.zh),width:pic.width,height:pic.height}):
+        h('div',{className:'landsat'},['321','742','432'].map((code,i)=>h('img',{key:code,src:'/assets/modality-figures/florida-'+code+'.jpg',alt:t('Landsat bands ','陆地卫星波段 ')+code}))),
+        pic?h('figcaption',null,t(pic.en,pic.zh),' ',h('a',{href:pic.source},pic.author||pic.title),' · ',h('a',{href:pic.licenseUrl},pic.license),' · WebP', ['oct-volume','skeleton'].includes(slug)?t(' (still frame)','（动画截帧）'):''):
+          h('figcaption',null,t('From left, natural colour (321), shortwave infrared (742), colour infrared (432). ','从左至右为自然色（321）、短波红外合成（742）、彩色红外合成（432）。'),h('a',{href:'https://science.nasa.gov/earth/earth-observatory/how-to-interpret-a-false-color-satellite-image/'},'NASA / Matt Radcliff · Landsat 5 / USGS'))))
+    if(index<3) return fragment(p(data[id][+zh]),renderDiagram(h,data.diagram,zh,index===2,slug))
+    const rep=data.diagram.labels[zh?4:1]
+    if(index===3) return fragment(p(n[zh?4:5]),diagram(rep,n[zh?2:3]))
+    const rows=catalog.filter(row=>row[2].includes(label))
+    if(!rows.length){
+      const pair={
+        'multispectral-image':['EuroSAT','https://github.com/phelber/EuroSAT','Compare the full Sentinel-2 bands with the RGB subset. Only the former preserves the extra wavelengths.','以 EuroSAT 为例，同一任务提供 RGB 版和保留多波段的版本。若想比较近红外带来的信息，需要使用后者。','Land cover','地表覆盖'],
+        'charge-density-field':['Materials Project','https://docs.materialsproject.org/','A crystal entry gives the lattice and atoms. To inspect density, look for a separate volumetric charge-density grid.','以 Materials Project 为例，晶体结构条目给出晶格和原子位置。要查看电子在空间中的分布，还需查找单独的电荷密度网格。','Crystal cell','晶胞'],
+        'antibody-hashing-measurement':['Cell Hashing','https://doi.org/10.1186/s13059-018-1603-1','A hashing study pairs tag counts with gene expression using cell barcodes. The tags identify sample origin.','Cell Hashing 研究用细胞条码连接标签计数和基因表达。标签帮助追溯样本来源，可在汇总表达谱之前检查是否混入其他样本。','RNA profile','RNA 表达谱']
+      }[slug]
+      return fragment(p(t(pair[2],pair[3])),diagram(rep,t(pair[4],pair[5])),h('p',null,t('External example, outside the current input catalogue. ','当前目录没有将该模态列为任务输入。站外参考资料见 '),h('a',{href:pair[1]},pair[0])))
+    }
+    const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
+    return fragment(p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
+      partners.length?h('figure',{className:'md-figure md-schematic'},
+        h('svg',{viewBox:'0 0 510 '+(partners.length*38+20),role:'img','aria-label':partners.map(x=>x.join(' ')).join(', ')},partners.map(([name,num],i)=>h('g',{key:name,transform:'translate(0 '+(i*38+12)+')'},
+          h('text',{x:182,y:21,textAnchor:'end',fontSize:name.length>22?11:14,fill:'var(--md-fg)'},name),
+          h('rect',{x:194,y:6,width:270*num/partners[0][1],height:17,rx:3,fill:'var(--md-accent)'}),
+          h('text',{x:202+270*num/partners[0][1],y:21,fontSize:14,fill:'var(--md-fg)'},num)))),
+        h('figcaption',null,t('Other inputs listed in the same datasets, up to five. A dataset can contribute to several bars.','同一数据集还列出的其他模态，最多展示五种。一个数据集可出现在多根柱中。'))):diagram(rep,rows[0][1]),
+      h('table',null,h('thead',null,h('tr',null,h('th',null,t('Dataset','数据集')),h('th',null,t('Other inputs','其他输入模态')))),
+        h('tbody',null,rows.map(([key,name,terms])=>h('tr',{key},h('td',null,link('/datasets/'+key,{},name)),h('td',null,entries.filter(e=>e.label!==label&&terms.includes(e.label)).map(e=>zh?e.name:e.label).join(zh?'、':', ')||'—'))))))
   }
   return function ModalityGuide({ path = root }) {
     const { language } = useLanguage();
@@ -68,9 +100,11 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       ['overview', tr('1. Overview', '1. 概述')],
       ['representation', tr('2. Representation', '2. 数据表示')],
       ['applications', tr('3. Applications', '3. 应用')],
+      ['extraction', tr('4. Feature extraction', '4. 特征提取')],
+      ['datasets', tr('5. Related datasets', '5. 相关数据集')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=4', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=5', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },
@@ -91,10 +125,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
               h('h1', { 'data-modality': item.label }, nameOf(item)),
               sections.map(([id, label]) => h('section', { id, key: id, className: 'md-article-section' },
                 h('h2', null, label),
-                h('p', null, articles[slug][id][zh ? 1 : 0]),
-                id === 'overview'
-                  ? h(Figure, { figure: figures[slug], zh, slug, key: slug })
-                  : renderDiagram(h, articles[slug].diagram, zh, id === 'applications', slug))),
+                h(GuideBody,{slug,zh,id,index:sections.findIndex(s=>s[0]===id),key:slug+language}))),
               h('nav', { className: 'md-pagination', 'aria-label': tr('Previous and next modality', '上一种与下一种模态') },
                 i > 0 ? navigate(pathFor(entries[i-1]), { className: 'md-prev' }, [
                   h('span', { key: 'label' }, tr('← Previous', '← 上一种')),
@@ -109,8 +140,8 @@ export function createModalityGuide(React, h, useLanguage, Link) {
             : h(React.Fragment, null,
               h('h1', null, tr('Modality Guide', '模态手册')),
               h('p', { className: 'md-lead' },
-                tr('38 input modalities across eight groups. Each article covers the modality, its data representation, and common applications.',
-                  '8 类 38 种输入模态。每篇介绍一种模态的基本概念、数据表示与常见应用。')),
+                tr('39 input modalities across eight groups. Each article covers the modality, its data representation, common applications, feature extraction and related datasets.',
+                  '8 类 39 种输入模态。每篇介绍一种模态的基本概念、数据表示、常见应用、特征提取与相关数据集。')),
               h('div', { className: 'md-search', role: 'search', 'aria-label': tr('Search modalities', '搜索模态') },
                 h('label', { htmlFor: 'modality-search' }, tr('Search modalities', '搜索模态')),
                 h('input', { type: 'search', id: 'modality-search', value: query,

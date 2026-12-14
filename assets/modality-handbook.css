@@ -80,3 +80,14 @@ html:has(.modality-docs) {
 }
 /* Keep diagrams the same width and theme as the existing media modules. */
 .md-schematic svg {display:block;width:100%;height:auto;max-width:45rem;margin:auto}
+.md-content figcaption {color:var(--md-muted); text-align:center; font-size:.86em; padding:.65em; line-height:1.6}
+.md-content table {width:100%;border-collapse:collapse;font-size:.92em;table-layout:fixed}
+.md-content :is(td,th) {text-align:left;border-bottom:1px solid var(--md-line);padding:.65em .55em;overflow-wrap:anywhere}
+.md-content th {background:var(--md-soft)}
+.md-content .landsat,.guide-example figure {display:flex;flex-flow:row wrap;align-items:center;gap:1%;margin:1em 0}
+.md-content .landsat img,.guide-example figure>svg {display:block;width:0;flex:1 1 0;min-width:0;height:auto}
+.guide-example figure>svg {background:white}
+.guide-example figcaption {flex-basis:100%}
+.guide-example .probe {cursor:crosshair;user-select:none}
+.guide-example .point {pointer-events:none}
+.guide-example .photos img {display:block;flex:1 1 0;width:0;min-width:0;aspect-ratio:1;object-fit:cover}

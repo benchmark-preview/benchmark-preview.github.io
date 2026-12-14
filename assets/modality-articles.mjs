@@ -951,3 +951,10 @@ export const articles = {
     }
   }
 };
+
+articles['multispectral-image'] = {
+ overview: ['A multispectral camera measures several selected wavelength ranges over one scene. It can record near infrared alongside visible light, revealing differences between surfaces that look alike to the eye.', '多光谱相机在同一片区域分别记录几个选定波段的光。普通彩色照片能呈现人眼熟悉的红、绿、蓝，多光谱影像还可以保留近红外和短波红外等信息。两块看起来一样绿的农田，在这些波段上可能有明显差异。'],
+ representation: ['Each band is a grid. Align them on a common map before stacking. Three bands chosen for a screen composite represent only part of the original measurement.', '每个波段都可以单独画成一张灰度图。将它们配准到同一张地图上，再沿波段方向叠放，每个位置便有一组读数。显示器一次只能把其中三路映射到红、绿、蓝，合成图无法还原其余波段。'],
+ applications: ['Vegetation reflects much more near infrared than open water. Comparing bands helps delineate shorelines, trace flooded fields and monitor crop cover across dates.', '在近红外波段，茂盛植被往往反射较强，开阔水面则较暗。沿河两岸比较这些读数，可以勾出水陆边界。把洪水前后配准的影像放在一起，还能查看哪些农田被淹。'],
+ diagram:{shape:'cube',labels:['Selected bands','Aligned stack','Flood mapping','选定波段','配准后的波段栈','淹水范围']}
+}

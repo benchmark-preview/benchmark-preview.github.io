@@ -17,6 +17,7 @@ export const modalityGroups = [
   ['Image', '图像', [
     ['RGB image', 'RGB 图像', 'A 2D raster with red, green, and blue channels. It includes ordinary color photos and three-channel false-color composites.', '由红、绿、蓝三个通道构成的二维图像，包括普通彩照和已经合成为三通道的假彩色图像。'],
     ['elevation raster (DEM)', '高程栅格（DEM）', 'A grid whose cells store elevation values, describing the height of terrain or a surface across a geographic area.', '用规则网格记录地理区域内地表或地物表面的高程。像素值表示高度，不是颜色。'],
+    ['multispectral image', '多光谱图像', 'Several selected wavelength bands measured across the same scene, often including near infrared.', '在同一片区域记录多个选定波段的影像，常包含可见光和近红外。'],
     ['hyperspectral image', '高光谱图像', 'A spatial image that records many narrow wavelength bands per pixel, preserving a spectrum at each location.', '每个像素含有许多窄波段的测量值，同时记录空间位置和该位置的光谱。'],
     ['depth map', '深度图', 'A 2D grid of distances or depths from a camera or sensor, typically aligned with an image of the scene.', '用二维网格记录场景各点到相机或传感器的深度，通常可与同一场景的图像对齐。'],
     ['microscopy image', '显微图像', 'An image acquired with a microscope, such as optical, fluorescence, or electron microscopy, regardless of channel count.', '由光学、荧光或电子显微镜等设备采集的图像，不以颜色或通道数区分。'],
