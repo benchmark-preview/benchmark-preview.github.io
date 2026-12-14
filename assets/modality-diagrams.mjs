@@ -12,7 +12,7 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
   const poly = (points,fill='none',stroke='var(--md-accent)') =>
     s('polyline',{points,fill,stroke,strokeLinejoin:'round',strokeLinecap:'round',strokeWidth:2.3});
   const accent='var(--md-accent)', tint='var(--md-tint)', edge='var(--md-line)';
-  const mint='#61ae9d', ochre='#d59a57', blue='#6479d4';
+  const mint='#258376', ochre='#ce7741', blue='#437fbd';
   const seed=[...slug].reduce((x,c)=>x+c.charCodeAt(0),0);
   const grid = (kind) => Array.from({length:28},(_,i)=>{
     const x=i%7, y=Math.floor(i/7);
@@ -64,11 +64,52 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
   const [leftLabel,rightLabel]=usage?[representation,purpose]:[source,representation];
   const labelSize=(v)=>zh?(v.length>11?14:17):(v.length>24?14:v.length>20?15:17);
   const card=(x,kind,label)=>
-    s('g',{transform:'translate('+x+' 14)'},rect(0,0,240,117,'var(--md-bg)',edge,8),
+    s('g',{transform:'translate('+x+' 14)'},rect(0,0,240,117,'transparent'),
       s('g',{transform:'translate(50 8)'},...glyph(kind)),text(120,99,label,labelSize(label)));
   const inputType=usage?shape:({matrix:'tokens',cube:'image',terrain:'image',frames:'image',tokens:'tokens'}[shape]??shape);
   return s('figure',{className:'md-figure md-schematic'},
     s('svg',{viewBox:'0 0 544 145',role:'img','aria-label':leftLabel+' → '+rightLabel,xmlns:'http://www.w3.org/2000/svg'},
       card(12,inputType,leftLabel),line(263,68,281,68),poly('275,63 281,68 275,73'),
       card(292,usage?rightType:shape,rightLabel)));
+}
+
+function plate(h, height, title, marks, caption) {
+  return h('figure',{className:'md-figure md-schematic'},
+    h('svg',{viewBox:'0 0 480 '+height,role:'img','aria-label':title},...marks),
+    h('figcaption',null,caption))
+}
+
+export function comparison(h,title,a,b) {
+  const marks=[]
+  const scale=Math.max(...a.concat(b).map(Number))
+  const ink=['#215c9d','#167467']
+  for(const [i,row] of [a,b].entries()){
+    const y=12+55*i, w=408/row.length
+    marks.push(h('text',{x:24,y:y+27,textAnchor:'middle',fontSize:16,fill:ink[i]},i?'乙':'甲'))
+    row.forEach((value,j)=>{
+      const x=45+j*w
+      marks.push(h('rect',{x,y,width:w-5,height:43,fill:'#fff',rx:3}))
+      if(Number.isFinite(scale)){
+        const height=35*Number(value)/scale
+        marks.push(h('rect',{x,y:y+43-height,width:w-5,height,fill:ink[i],opacity:.17}),
+          h('line',{x1:x,x2:x+w-5,y1:y+43-height,y2:y+43-height,stroke:ink[i],strokeWidth:1.6}))
+      }else{
+        marks.push(h('rect',{x,y,width:w-5,height:43,rx:3,stroke:ink[i],fill:'none',opacity:.5}))
+      }
+      marks.push(h('text',{x:x+(w-5)/2,y:y+27,textAnchor:'middle',fontSize:17,fill:'#123e70'},value))
+    })
+  }
+  return plate(h,122,title+'。甲 '+a.join('，')+'。乙 '+b.join('，'),marks,title+'（示例）')
+}
+
+export function processFigure(h,labels,title){
+  const marks=[]
+  labels.forEach((label,i)=>{
+    const x=80+160*i
+    marks.push(h('circle',{cx:x,cy:29,r:14,fill:['#2865a2','#4986bd','#187c70'][i]}),
+      h('text',{x,y:34,fontSize:15,textAnchor:'middle',fill:'#fff'},i+1),
+      h('text',{x,y:69,fontSize:label.length>10?13:15,textAnchor:'middle',fill:'#123e70'},label))
+    if(i<2)marks.push(h('path',{d:'M'+(x+22)+' 29h115m-7 -5 7 5 -7 5',fill:'none',stroke:'#649ad1',strokeWidth:1.8}))
+  })
+  return plate(h,88,labels.join(' → '),marks,title+'示意')
 }

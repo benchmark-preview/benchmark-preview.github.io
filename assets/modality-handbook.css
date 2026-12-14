@@ -91,3 +91,11 @@ html:has(.modality-docs) {
 .guide-example .probe {cursor:crosshair;user-select:none}
 .guide-example .point {pointer-events:none}
 .guide-example .photos img {display:block;flex:1 1 0;width:0;min-width:0;aspect-ratio:1;object-fit:cover}
+.md-content .md-figure {border:0;box-shadow:none;background:transparent;margin:1.5em 0}
+.md-content .md-schematic svg,.guide-example figure>svg {
+  --md-accent:#2865a2;--md-line:#b6cfe4;--md-fg:#123e70;--md-bg:#fff;--md-tint:#dbe9f7;
+  background:#f2f7fd;font-family:inherit;max-width:100%
+}
+.md-content .md-schematic svg text {font-family:inherit}
+.md-content .md-figure figcaption,.guide-example figcaption {line-height:1.6;margin:0;padding:.6em 0}
+.md-content .md-article-section p {line-height:1.9;text-wrap:pretty}

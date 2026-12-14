@@ -1,9 +1,10 @@
+import {readings, examples, steps} from './reading-zh.mjs';
 import { notes } from './field-notes.mjs';
 import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
 import { modalitySlug } from './modality-details.mjs';
 import { articles } from './modality-articles.mjs?v=498e50d';
-import { renderDiagram } from './modality-diagrams.mjs';
+import { renderDiagram, comparison, processFigure } from './modality-diagrams.mjs?v=6';
 import { figures } from './modality-figures.mjs';
 
 const root = '/modalities/';
@@ -40,15 +41,24 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     const data=articles[slug], n=notes[slug], pic=figures[slug]
     const fragment=(...kids)=>h(React.Fragment,null,...kids)
     const p=value=>h('p',null,value)
+    const extra=zh && readings[slug] ? p(readings[slug][index]) : null
     const label=bySlug[slug].label
     const diagram=(a,b,usage=false)=>renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
-    if(index===0) return fragment(p(data.overview[+zh]),p(n[+!zh]),
+    if(index===0) return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
       h('figure',{className:'md-figure'},pic? h('img',{src:pic.url,alt:t(pic.en,pic.zh),width:pic.width,height:pic.height}):
         h('div',{className:'landsat'},['321','742','432'].map((code,i)=>h('img',{key:code,src:'/assets/modality-figures/florida-'+code+'.jpg',alt:t('Landsat bands ','陆地卫星波段 ')+code}))),
         pic?h('figcaption',null,t(pic.en,pic.zh),' ',h('a',{href:pic.source},pic.author||pic.title),' · ',h('a',{href:pic.licenseUrl},pic.license),' · WebP', ['oct-volume','skeleton'].includes(slug)?t(' (still frame)','（动画截帧）'):''):
           h('figcaption',null,t('From left, natural colour (321), shortwave infrared (742), colour infrared (432). ','从左至右为自然色（321）、短波红外合成（742）、彩色红外合成（432）。'),h('a',{href:'https://science.nasa.gov/earth/earth-observatory/how-to-interpret-a-false-color-satellite-image/'},'NASA / Matt Radcliff · Landsat 5 / USGS'))))
-    if(index<3) return fragment(p(data[id][+zh]),renderDiagram(h,data.diagram,zh,index===2,slug))
+    if(index===1 && zh && examples[slug]){
+      const [title,a,b,first,second]=examples[slug]
+      return fragment(p(data[id][1]),extra,comparison(h,title,a,b),p(first),p(second))
+    }
+    if(index<3) return fragment(p(data[id][+zh]),extra,renderDiagram(h,data.diagram,zh,index===2,slug))
     const rep=data.diagram.labels[zh?4:1]
+    if(index===3 && zh && steps[slug]){
+      const [a,b,c,explanation]=steps[slug]
+      return fragment(p(n[4]),extra,processFigure(h,[a,b,c],n[2]),p(explanation))
+    }
     if(index===3) return fragment(p(n[zh?4:5]),diagram(rep,n[zh?2:3]))
     const rows=catalog.filter(row=>row[2].includes(label))
     if(!rows.length){
@@ -57,10 +67,10 @@ export function createModalityGuide(React, h, useLanguage, Link) {
         'charge-density-field':['Materials Project','https://docs.materialsproject.org/','A crystal entry gives the lattice and atoms. To inspect density, look for a separate volumetric charge-density grid.','以 Materials Project 为例，晶体结构条目给出晶格和原子位置。要查看电子在空间中的分布，还需查找单独的电荷密度网格。','Crystal cell','晶胞'],
         'antibody-hashing-measurement':['Cell Hashing','https://doi.org/10.1186/s13059-018-1603-1','A hashing study pairs tag counts with gene expression using cell barcodes. The tags identify sample origin.','Cell Hashing 研究用细胞条码连接标签计数和基因表达。标签帮助追溯样本来源，可在汇总表达谱之前检查是否混入其他样本。','RNA profile','RNA 表达谱']
       }[slug]
-      return fragment(p(t(pair[2],pair[3])),diagram(rep,t(pair[4],pair[5])),h('p',null,t('External example, outside the current input catalogue. ','当前目录没有将该模态列为任务输入。站外参考资料见 '),h('a',{href:pair[1]},pair[0])))
+      return fragment(extra,p(t(pair[2],pair[3])),diagram(rep,t(pair[4],pair[5])),h('p',null,t('External example, outside the current input catalogue. ','当前目录没有将该模态列为任务输入。站外参考资料见 '),h('a',{href:pair[1]},pair[0])))
     }
     const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
-    return fragment(p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
+    return fragment(extra,p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
       partners.length?h('figure',{className:'md-figure md-schematic'},
         h('svg',{viewBox:'0 0 510 '+(partners.length*38+20),role:'img','aria-label':partners.map(x=>x.join(' ')).join(', ')},partners.map(([name,num],i)=>h('g',{key:name,transform:'translate(0 '+(i*38+12)+')'},
           h('text',{x:182,y:21,textAnchor:'end',fontSize:name.length>22?11:14,fill:'var(--md-fg)'},name),
@@ -104,7 +114,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       ['datasets', tr('5. Related datasets', '5. 相关数据集')],
     ];
     return h('div', { className: 'modality-docs' },
-      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=5', precedence: 'modality-guide' }),
+      h('link', { rel: 'stylesheet', href: '/assets/modality-handbook.css?v=6', precedence: 'modality-guide' }),
       h('div', { className: 'md-layout' },
         h('button', { type: 'button', className: 'md-drawer', onClick: () => setDrawer(!drawer),
           'aria-controls': 'modality-sidebar', 'aria-expanded': drawer },
