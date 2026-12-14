@@ -1,11 +1,12 @@
-import {readings, examples, steps} from './reading-zh.mjs';
-import { notes } from './field-notes.mjs';
+import {illustration} from './atlas.mjs';
+import {readings, examples, steps} from './reading-zh.mjs?v=10';
+import { notes } from './field-notes.mjs?v=10';
 import { catalog } from './guide-catalog.mjs';
 import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
 import { modalitySlug } from './modality-details.mjs';
 import { articles } from './modality-articles.mjs?v=498e50d';
-import { renderDiagram, comparison, processFigure } from './modality-diagrams.mjs?v=6';
-import { figures } from './modality-figures.mjs';
+import { renderDiagram } from './modality-diagrams.mjs?v=6';
+import { figures } from './modality-figures.mjs?v=10';
 
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
@@ -22,7 +23,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     React.useEffect(()=>{
       if(!demo) return
       let current=true
-      const module=slug==='speech'?import('./speech-example.mjs'):import('./rgb-image-example.mjs')
+      const module=slug==='speech'?import('./speech-example.mjs?v=10'):import('./rgb-image-example.mjs')
       module.then(value=>{if(current)setExample(value)})
       return ()=>{current=false}
     },[demo,slug])
@@ -37,27 +38,31 @@ export function createModalityGuide(React, h, useLanguage, Link) {
       }
     },[example,demo,index])
     if(demo && example) return h('section',{className:'guide-example',ref,dangerouslySetInnerHTML:{__html:example.sections[index]}})
+    if(demo)return null
     const t=(e,c)=>zh?c:e
     const data=articles[slug], n=notes[slug], pic=figures[slug]
     const fragment=(...kids)=>h(React.Fragment,null,...kids)
     const p=value=>h('p',null,value)
     const extra=zh && readings[slug] ? p(readings[slug][index]) : null
     const label=bySlug[slug].label
-    const diagram=(a,b,usage=false)=>renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
-    if(index===0) return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
-      h('figure',{className:'md-figure'},pic? h('img',{src:pic.url,alt:t(pic.en,pic.zh),width:pic.width,height:pic.height}):
-        h('div',{className:'landsat'},['321','742','432'].map((code,i)=>h('img',{key:code,src:'/assets/modality-figures/florida-'+code+'.jpg',alt:t('Landsat bands ','陆地卫星波段 ')+code}))),
-        pic?h('figcaption',null,t(pic.en,pic.zh),' ',h('a',{href:pic.source},pic.author||pic.title),' · ',h('a',{href:pic.licenseUrl},pic.license),' · WebP', ['oct-volume','skeleton'].includes(slug)?t(' (still frame)','（动画截帧）'):''):
-          h('figcaption',null,t('From left, natural colour (321), shortwave infrared (742), colour infrared (432). ','从左至右为自然色（321）、短波红外合成（742）、彩色红外合成（432）。'),h('a',{href:'https://science.nasa.gov/earth/earth-observatory/how-to-interpret-a-false-color-satellite-image/'},'NASA / Matt Radcliff · Landsat 5 / USGS'))))
+    const draw=()=>illustration(h,slug,index,zh)
+    const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
+    if(index===0){
+      const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:slug==='molecular-fingerprint'?[pic,figures.alanine]:[pic]
+      const pictures=photos.map(f=>h('img',{key:f.url,src:f.url,alt:t(f.en,f.zh),width:f.width,height:f.height}))
+      return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
+        h('figure',{className:'md-figure'},photos.length===1?pictures[0]:h('div',{className:'landsat'},...pictures),
+          h('figcaption',null,...photos.map((f,i)=>h('span',{key:f.url},i?' / ':'',t(f.en,f.zh),' ',h('a',{href:f.source},f.author||f.title),' · ',h('a',{href:f.licenseUrl},f.license),f.url.endsWith('.webp')?' · WebP':'')))))
+    }
     if(index===1 && zh && examples[slug]){
       const [title,a,b,first,second]=examples[slug]
-      return fragment(p(data[id][1]),extra,comparison(h,title,a,b),p(first),p(second))
+      return fragment(p(data[id][1]),extra,draw(),h('table',null,h('caption',null,title),h('tbody',null,...[a,b].map((r,i)=>h('tr',{key:i},...r.map((v,j)=>h('td',{key:j},v)))))),p(first),p(second))
     }
-    if(index<3) return fragment(p(data[id][+zh]),extra,renderDiagram(h,data.diagram,zh,index===2,slug))
+    if(index<3) return fragment(p(data[id][+zh]),extra,slug!=='rgb-image'?draw():renderDiagram(h,data.diagram,zh,index===2,slug))
     const rep=data.diagram.labels[zh?4:1]
     if(index===3 && zh && steps[slug]){
       const [a,b,c,explanation]=steps[slug]
-      return fragment(p(n[4]),extra,processFigure(h,[a,b,c],n[2]),p(explanation))
+      return fragment(p(n[4]),extra,draw(),p([a,b,c].join(' → ')),p(explanation))
     }
     if(index===3) return fragment(p(n[zh?4:5]),diagram(rep,n[zh?2:3]))
     const rows=catalog.filter(row=>row[2].includes(label))
@@ -71,7 +76,7 @@ export function createModalityGuide(React, h, useLanguage, Link) {
     }
     const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
     return fragment(extra,p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
-      partners.length?h('figure',{className:'md-figure md-schematic'},
+      slug!=='rgb-image'?draw():partners.length?h('figure',{className:'md-figure md-schematic'},
         h('svg',{viewBox:'0 0 510 '+(partners.length*38+20),role:'img','aria-label':partners.map(x=>x.join(' ')).join(', ')},partners.map(([name,num],i)=>h('g',{key:name,transform:'translate(0 '+(i*38+12)+')'},
           h('text',{x:182,y:21,textAnchor:'end',fontSize:name.length>22?11:14,fill:'var(--md-fg)'},name),
           h('rect',{x:194,y:6,width:270*num/partners[0][1],height:17,rx:3,fill:'var(--md-accent)'}),
