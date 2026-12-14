@@ -1,8 +1,8 @@
 import { notes } from './field-notes.mjs';
 import { catalog } from './guide-catalog.mjs';
-import { modalityGroups } from './modalities-v5.mjs';
+import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
 import { modalitySlug } from './modality-details.mjs';
-import { articles } from './modality-articles.mjs';
+import { articles } from './modality-articles.mjs?v=498e50d';
 import { renderDiagram } from './modality-diagrams.mjs';
 import { figures } from './modality-figures.mjs';
 
