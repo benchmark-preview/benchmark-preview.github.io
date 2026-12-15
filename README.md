@@ -80,3 +80,13 @@ After changing the vocabulary, regenerate the static entry points with
 `node tools/build_modality_pages.mjs --check`. With Playwright and Chromium,
 run `node tools/check_modality_guide.mjs http://127.0.0.1:8740` to exercise the
 handbook and its images, plus representative dataset detail pages.
+
+## Dataset groups
+
+The top-level entries in `catalog.json` identify datasets. MET-Meme and
+HarMeme each contain two independent records under `subsets`. Preserve
+their existing IDs, numbers, annotations and protocols. The generated
+`catalog-data/v1/index.json` lists routable releases, with `seriesId` and
+`series` on subset rows. Count unique `seriesId ?? id` for the catalogue.
+Use each subset ID to open its original detail page. Sample and metric
+values on grouped rows follow the order of their subset links.

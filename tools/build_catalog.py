@@ -137,19 +137,36 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
 
 
+def detail_rows(rows):
+    """Emit independently addressable releases and their parent identity."""
+    parents = {row["id"] for row in rows}
+    if len(parents) != len(rows):
+        raise ValueError("Duplicate catalogue identity")
+    for row in rows:
+        if "subsets" not in row:
+            yield row, {}
+            continue
+        if not SLUG.fullmatch(row["id"]) or not row.get("name") or len(row["subsets"]) < 2:
+            raise ValueError(f"Invalid grouped dataset: {row['id']}")
+        for child in row["subsets"]:
+            if child["id"] in parents or "subsets" in child:
+                raise ValueError(f"Invalid subset: {child['id']}")
+            yield child, {"seriesId": row["id"], "series": row["name"]}
+
+
 def build(check):
     current = json.loads((ROOT / "catalog.json").read_text())
     rows = clean(current)
     index = []
     files = {}
-    for row in rows:
+    for row, parent in detail_rows(rows):
         slug = row["id"]
         if not SLUG.fullmatch(slug) or any(item["id"] == slug for item in index):
             raise ValueError(f"Invalid or duplicate dataset id: {slug}")
         summary = pick(row, SUMMARY) | {"inputs": [pick(x, INPUT) for x in row["inputs"]]}
         if not summary.get("name") or not summary.get("description") or not summary.get("descriptionZh"):
             raise ValueError(f"Missing bilingual catalogue description: {slug}")
-        index.append({**summary, "inputs": [pick(x, ("kind", "name")) for x in summary["inputs"]]})
+        index.append({**summary, **parent, "inputs": [pick(x, ("kind", "name")) for x in summary["inputs"]]})
         files[OUT / "details" / f"{slug}.json"] = encode(detail(row, summary))
         if row["samples"] or row.get("previewSource"):
             if row.get("previewSource"):
@@ -180,7 +197,7 @@ def build(check):
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(payload)
-    print(f"{len(index)} dataset details, {sum(p.parent.name == 'samples' for p in files)} sample files")
+    print(f"{len(rows)} datasets, {len(index)} dataset details, {sum(p.parent.name == 'samples' for p in files)} sample files")
 
 
 if __name__ == "__main__":
