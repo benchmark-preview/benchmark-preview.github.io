@@ -5,14 +5,18 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 
+from catalog_source import METRIC_LABELS, label, load_publications, public_url, resolve_config_root
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "catalog-data/v1"
 SLUG = re.compile(r"[a-z0-9_-]+")
 INTERNAL = re.compile(r"(?:/data[0-9]*/|/workspace/|/home/(?:agent|admin|[^/ ]+(?:/mb100|/AppleBench))/|/Users/)")
 DROP_KEYS = {"report_path", "materializations", "internalOnly"}
-SUMMARY = "id name full description descriptionZh domain task tasks status count unit metric license".split()
-INPUT = "kind name field notes".split()
-STRUCTURE = "field type description descriptionZh".split()
+SUMMARY = ("id name full description descriptionZh domain task tasks taskDetails defaultTask defaultProtocol "
+           "status count countDisplay unit metric license version sourceCount splitCounts").split()
+INPUT = ("kind name field notes source_modality sourceModalities input_structure inputStructure "
+         "representation preExtracted").split()
+STRUCTURE = "field type description descriptionZh shape".split()
 PREVIEW_SAMPLE = "id task split label targets displayLabel notes labelNoteZh labelNoteEn".split()
 PREVIEW_MODALITY = """name status url extension content reason reasonZh reasonEn
 dimensionLabelEn dimensionLabelZh renderer""".split()
@@ -42,13 +46,6 @@ def pick(row, keys):
     return {k: row[k] for k in keys if k in row}
 
 
-def allowed_url(url):
-    if not isinstance(url, str):
-        return False
-    parsed = urlsplit(url)
-    return parsed.scheme in {"https", "http"} and bool(parsed.hostname) and not parsed.username and not parsed.password
-
-
 def sample_modality(slug, row):
     result = pick(row, PREVIEW_MODALITY)
     url = result.get("url")
@@ -65,17 +62,27 @@ def detail(row, summary):
     result = {k: v for k, v in summary.items() if k != "inputs"}
     result["inputs"] = summary["inputs"]
     result["structure"] = [pick(field, STRUCTURE) for field in row["structure"]]
+    if row.get("previewInputs"):
+        result["previewInputs"] = row["previewInputs"]
     result["resources"] = [
         pick(resource, ("url", "label", "kind"))
-        for resource in row["resources"] if allowed_url(resource.get("url"))
+        for resource in row["resources"] if public_url(resource.get("url"))
     ]
-    for key, label in (("paper", "Dataset paper"), ("homepage", "Homepage"), ("source", "Dataset source")):
+    for key, resource_label in (("paper", "Dataset paper"), ("homepage", "Homepage"), ("source", "Dataset source")):
         url = row.get(key)
-        if allowed_url(url) and all(resource["url"] != url for resource in result["resources"]):
-            result["resources"].append({"url": url, "label": label, "kind": key})
+        if public_url(url) and all(resource["url"] != url for resource in result["resources"]):
+            result["resources"].append({"url": url, "label": resource_label, "kind": key})
     result["citation"] = row.get("citation")
-    metrics = row.get("benchmarkReview") or {}
-    result["metrics"] = pick(metrics, ("primaryMetricLabelByTask", "supplementaryMetricLabels", "metricNote"))
+    result["metrics"] = {
+        "primaryMetricLabelByTask": {
+            task["id"]: label(task["metric"], METRIC_LABELS)
+            for task in row["taskDetails"] if task["metric"]
+        },
+        "supplementaryMetricLabels": list(dict.fromkeys(
+            label(metric, METRIC_LABELS)
+            for task in row["taskDetails"] for metric in task["secondaryMetrics"]
+        )),
+    }
     audit = row.get("auditDetails") or {}
     result["evaluation"] = {
         "task": row.get("defaultTask"),
@@ -87,13 +94,13 @@ def detail(row, summary):
         "notesEn": audit.get("limitsEn"),
         "classLabels": audit.get("classLabels") or [],
         "downloadSize": (row.get("originalScale") or {}).get("disk_space"),
-        "counts": audit.get("counts"),
+        "counts": row.get("splitCounts") or audit.get("counts"),
         "scopeUnverified": bool(audit) and audit.get("counts") is None,
     }
     result["preview"] = {
         "kind": "local" if row["samples"] or row.get("previewSource") else "unavailable",
-        "reason": {"zh": row.get("previewReasonZh") or row.get("previewReason"),
-                   "en": row.get("previewReasonEn") or row.get("previewReason")},
+        "reason": {"zh": row.get("previewReasonZh") or row.get("previewReason") or "暂无公开样本预览。",
+                   "en": row.get("previewReasonEn") or row.get("previewReason") or "Public sample preview unavailable."},
     }
     if slug in UNPAIRED:
         result["preview"] = {"kind": "unpaired", "reason": UNPAIRED[slug]}
@@ -122,11 +129,12 @@ def sample_records(row):
             if modalities:
                 yield {"modalities": modalities}
         else:
-            kinds = {item.get("field"): item.get("kind") for item in row.get("inputs") or []}
+
+            kinds = {item.get("field"): item.get("kind") for item in (row.get("previewInputs") or row["inputs"])}
             modalities = []
             for modality in sample["modalities"]:
                 preview = sample_modality(slug, modality)
-                if kinds.get(modality.get("name")) == "Time Series" and not preview.get("renderer") \
+                if kinds.get(modality.get("name")) in {"Time Series", "time series"} and not preview.get("renderer") \
                         and (preview.get("content") or preview.get("url")):
                     preview["renderer"] = "series"
                 modalities.append(preview)
@@ -154,9 +162,9 @@ def detail_rows(rows):
             yield child, {"seriesId": row["id"], "series": row["name"]}
 
 
-def build(check):
-    current = json.loads((ROOT / "catalog.json").read_text())
-    rows = clean(current)
+def build(check, config_root):
+    rows = clean(load_publications(ROOT, resolve_config_root(config_root)))
+    shell = (ROOT / "index.html").read_text(encoding="utf-8")
     index = []
     files = {}
     for row, parent in detail_rows(rows):
@@ -166,41 +174,51 @@ def build(check):
         summary = pick(row, SUMMARY) | {"inputs": [pick(x, INPUT) for x in row["inputs"]]}
         if not summary.get("name") or not summary.get("description") or not summary.get("descriptionZh"):
             raise ValueError(f"Missing bilingual catalogue description: {slug}")
-        index.append({**summary, **parent, "inputs": [pick(x, ("kind", "name")) for x in summary["inputs"]]})
-        files[OUT / "details" / f"{slug}.json"] = encode(detail(row, summary))
+        page = detail(row, summary)
+        index.append({**summary, **parent, "preview": page["preview"]})
+        files[OUT / "details" / f"{slug}.json"] = encode(page)
         if row["samples"] or row.get("previewSource"):
             if row.get("previewSource"):
                 source = pick(row["previewSource"], ("url", "format"))
-                if not allowed_url(source.get("url")) or urlsplit(source["url"]).netloc != "datasets-server.huggingface.co":
+                if not public_url(source.get("url")) or urlsplit(source["url"]).netloc != "datasets-server.huggingface.co":
                     raise ValueError(f"Unapproved upstream preview source for {slug}")
-                source["columns"] = [pick(column, ("id", "field")) for column in row["previewSource"]["columns"]]
+                source["columns"] = [pick(column, ("id", "field", "inputField")) for column in row["previewSource"]["columns"]]
                 samples = {"source": source}
             else:
                 samples = list(sample_records(row))
             files[OUT / "samples" / f"{slug}.json"] = encode(samples)
-        path = ROOT / "datasets" / slug / "index.html"
-        if not path.exists():
-            files[path] = (ROOT / "index.html").read_text()
+        files[ROOT / "datasets" / slug / "index.html"] = shell
     files[OUT / "index.json"] = encode(index)
     files[ROOT / "catalog.json"] = encode(rows)
-    unexpected = set(OUT.rglob("*.json")) - files.keys()
+    generated = set(OUT.rglob("*.json")) | set((ROOT / "datasets").glob("*/index.html"))
+    unexpected = generated - files.keys()
     if check and unexpected:
         raise SystemExit("Unexpected catalogue outputs: " + ", ".join(str(p.relative_to(ROOT)) for p in sorted(unexpected)))
-    for path in unexpected:
-        path.unlink()
     for path, payload in files.items():
-        if path.is_relative_to(OUT) and INTERNAL.search(payload):
+        if path.suffix == ".json" and INTERNAL.search(payload):
             raise ValueError(f"Internal path in {path.relative_to(ROOT)}")
+    for path in unexpected:
+        if path.suffix == ".html" and path.read_text(encoding="utf-8") != shell:
+            raise ValueError(f"Refusing to remove a custom dataset page: {path.relative_to(ROOT)}")
+    if not check:
+        for path in sorted(unexpected):
+            path.unlink()
+    for path, payload in files.items():
         if check:
-            if not path.exists() or path.read_text() != payload:
+            if not path.exists() or path.read_text(encoding="utf-8") != payload:
                 raise SystemExit(f"Out of date: {path.relative_to(ROOT)}")
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload)
-    print(f"{len(rows)} datasets, {len(index)} dataset details, {sum(p.parent.name == 'samples' for p in files)} sample files")
+            path.write_text(payload, encoding="utf-8")
+    task_count = sum(len(row["taskDetails"]) for row in index)
+    print(f"{len(rows)} dataset groups, {len(index)} dataset details, {task_count} tasks, "
+          f"{sum(p.parent.name == 'samples' for p in files)} sample files")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
-    build(parser.parse_args().check)
+    parser.add_argument("--config-root", type=Path, default=ROOT.parent / "AppleBench",
+                        help="AppleBench checkout or its multibench100/datasets directory")
+    options = parser.parse_args()
+    build(options.check, options.config_root)

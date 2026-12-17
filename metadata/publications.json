@@ -1,0 +1,405 @@
+[
+  {
+    "id": "mustard"
+  },
+  {
+    "id": "mm_imdb"
+  },
+  {
+    "id": "crema_d"
+  },
+  {
+    "id": "ravdess"
+  },
+  {
+    "id": "wesad"
+  },
+  {
+    "id": "utd_mhad"
+  },
+  {
+    "id": "reap_seq"
+  },
+  {
+    "id": "share_seq"
+  },
+  {
+    "id": "snare_seq"
+  },
+  {
+    "id": "sci_car"
+  },
+  {
+    "id": "xenium_breast"
+  },
+  {
+    "id": "multimat"
+  },
+  {
+    "id": "sem_eds"
+  },
+  {
+    "id": "crysmtm"
+  },
+  {
+    "id": "davis_dta"
+  },
+  {
+    "id": "kiba"
+  },
+  {
+    "id": "bindingdb"
+  },
+  {
+    "id": "astrom3"
+  },
+  {
+    "id": "mhealth"
+  },
+  {
+    "id": "opportunity"
+  },
+  {
+    "id": "mintrec"
+  },
+  {
+    "id": "wustl_ehms_2020"
+  },
+  {
+    "id": "sonreb"
+  },
+  {
+    "id": "au_pemal_2025"
+  },
+  {
+    "id": "gdsc2"
+  },
+  {
+    "id": "ctrp_v2"
+  },
+  {
+    "id": "muwclass"
+  },
+  {
+    "id": "ccle_prism_topdr"
+  },
+  {
+    "id": "cbmc_cite_seq"
+  },
+  {
+    "id": "mouse_naive_brain_cite_seq"
+  },
+  {
+    "id": "xclass"
+  },
+  {
+    "id": "incite_seq"
+  },
+  {
+    "id": "eeg_fnirs_stroop"
+  },
+  {
+    "id": "mmhs150k"
+  },
+  {
+    "id": "harmeme",
+    "name": "HarMeme",
+    "subsets": [
+      {
+        "id": "harmeme_c"
+      },
+      {
+        "id": "harmeme_p"
+      }
+    ]
+  },
+  {
+    "id": "crisishatemm"
+  },
+  {
+    "id": "banglaabuse"
+  },
+  {
+    "id": "bhm"
+  },
+  {
+    "id": "exmute"
+  },
+  {
+    "id": "multibully"
+  },
+  {
+    "id": "pridemm"
+  },
+  {
+    "id": "m3"
+  },
+  {
+    "id": "guardharmem"
+  },
+  {
+    "id": "bn_hib"
+  },
+  {
+    "id": "hatemm"
+  },
+  {
+    "id": "bidmc"
+  },
+  {
+    "id": "cross_microscope_steel"
+  },
+  {
+    "id": "gse163120"
+  },
+  {
+    "id": "gse149544"
+  },
+  {
+    "id": "spectrovision"
+  },
+  {
+    "id": "gse150599"
+  },
+  {
+    "id": "gse175702"
+  },
+  {
+    "id": "gse201402"
+  },
+  {
+    "id": "nygc_wbc"
+  },
+  {
+    "id": "pad_ufes_20"
+  },
+  {
+    "id": "mmorwad"
+  },
+  {
+    "id": "hyperspectral_plastic"
+  },
+  {
+    "id": "emtab10026"
+  },
+  {
+    "id": "sleep_edf"
+  },
+  {
+    "id": "houston2018"
+  },
+  {
+    "id": "met_meme",
+    "name": "MET-Meme",
+    "subsets": [
+      {
+        "id": "met_meme_en"
+      },
+      {
+        "id": "met_meme_zh"
+      }
+    ]
+  },
+  {
+    "id": "sun_rgbd"
+  },
+  {
+    "id": "mirflickr25k"
+  },
+  {
+    "id": "muldic"
+  },
+  {
+    "id": "augsburg"
+  },
+  {
+    "id": "gamma"
+  },
+  {
+    "id": "mnist_svhn_mmvae"
+  },
+  {
+    "id": "trento"
+  },
+  {
+    "id": "algolabel"
+  },
+  {
+    "id": "siim_isic2020"
+  },
+  {
+    "id": "houston2013"
+  },
+  {
+    "id": "rosmap_mogonet"
+  },
+  {
+    "id": "cosqa"
+  },
+  {
+    "id": "tcga_six_omics"
+  },
+  {
+    "id": "mvsa_single"
+  },
+  {
+    "id": "memotion"
+  },
+  {
+    "id": "milk10k"
+  },
+  {
+    "id": "mami"
+  },
+  {
+    "id": "upmc_food101"
+  },
+  {
+    "id": "twitter2015"
+  },
+  {
+    "id": "ch_simsv2"
+  },
+  {
+    "id": "muufl"
+  },
+  {
+    "id": "cococlanel"
+  },
+  {
+    "id": "berlin"
+  },
+  {
+    "id": "nmnist_ntidigits"
+  },
+  {
+    "id": "forestnet"
+  },
+  {
+    "id": "date_palm",
+    "recipe": "date_palm_rgb_thermal"
+  },
+  {
+    "id": "paderborn_bearing"
+  },
+  {
+    "id": "mcc5_thu_motor"
+  },
+  {
+    "id": "cropharvest"
+  },
+  {
+    "id": "freesolv"
+  },
+  {
+    "id": "photoswitch"
+  },
+  {
+    "id": "semeval2021_t6"
+  },
+  {
+    "id": "trailers12k"
+  },
+  {
+    "id": "mumu"
+  },
+  {
+    "id": "plasticc"
+  },
+  {
+    "id": "bigclonebench"
+  },
+  {
+    "id": "uci_har"
+  },
+  {
+    "id": "pamap2"
+  },
+  {
+    "id": "merge_bimodal"
+  },
+  {
+    "id": "hhar"
+  },
+  {
+    "id": "fourmula_tiny"
+  },
+  {
+    "id": "advance"
+  },
+  {
+    "id": "space2ground_2"
+  },
+  {
+    "id": "cy_bench"
+  },
+  {
+    "id": "canadian_wild_rice"
+  },
+  {
+    "id": "ag_airbnb"
+  },
+  {
+    "id": "ag_book_price"
+  },
+  {
+    "id": "ag_clothing_review"
+  },
+  {
+    "id": "ag_fake_job"
+  },
+  {
+    "id": "ag_google_qa_answer"
+  },
+  {
+    "id": "ag_jc_penney"
+  },
+  {
+    "id": "ag_kickstarter"
+  },
+  {
+    "id": "ag_news_popularity"
+  },
+  {
+    "id": "ag_prod"
+  },
+  {
+    "id": "ag_wine"
+  },
+  {
+    "id": "bamspecies"
+  },
+  {
+    "id": "biosnap"
+  },
+  {
+    "id": "radiotalk"
+  },
+  {
+    "id": "treesatai_s1_s2"
+  },
+  {
+    "id": "uci_air_quality"
+  },
+  {
+    "id": "uci_appliances_energy"
+  },
+  {
+    "id": "uci_beijing_pm25"
+  },
+  {
+    "id": "uci_daily_sports"
+  },
+  {
+    "id": "uci_gas_sensor_drift"
+  },
+  {
+    "id": "uci_mex"
+  },
+  {
+    "id": "uci_realdisp"
+  },
+  {
+    "id": "uci_wisdm"
+  }
+]

@@ -1,5 +1,6 @@
 // [typical representation in English, typical representation in Chinese]
 export const representations = {
+  '3d-point-cloud': ['An unordered N × 3 coordinate array, often stored in LAS or PLY. Additional measurements may accompany the coordinates.', '常见形式是无序的 N × 3 坐标数组，可存为 LAS 或 PLY。坐标之外也可以记录其他测量值。'],
   'text': ['A string or sequence of word tokens; examples include a meme caption or the transcript of speech.', '常见形式是一段字符串或词元序列，例如表情包文字、语音转写。'],
   'source-code': ['A source file, function, or pair of functions; formatting and punctuation can affect meaning.', '常见形式是源码文件、函数或函数对；缩进和标点可能直接影响程序含义。'],
   'rna-expression': ['A cell-by-gene or sample-by-gene matrix, with counts or normalized expression values.', '通常是细胞 × 基因或样本 × 基因矩阵，元素为计数或归一化表达量。'],
@@ -11,6 +12,7 @@ export const representations = {
   'copy-number-variation': ['Genomic intervals with copy-number estimates, or values summarized by region or gene.', '可以是带拷贝数估计值的基因组区段，也可以是汇总到区域或基因的矩阵。'],
   'rgb-image': ['A height-by-width-by-three grid. Three-band composites use the same format even when their bands are not visible light.', '通常是高 × 宽 × 3 的阵列。假彩色图也可以采用同样的格式，但通道不一定来自可见光。'],
   'elevation-raster-dem': ['A georeferenced, single-band grid, commonly with elevations in metres.', '通常是带地理坐标的单波段栅格，像元的高程常以米为单位。'],
+  'multispectral-image': ['An image grid with a small number of spectral bands. Each band records a wavelength interval and may have its own pixel size.', '由若干离散波段组成的栅格影像。每个波段记录一个波长区间，各波段的像元大小可能不同。'],
   'hyperspectral-image': ['A spatial grid with many spectral channels and an associated wavelength for each band.', '常见形式是高 × 宽 × 波段的数组，各波段对应具体波长。不要把三波段展示图当成完整数据。'],
   'depth-map': ['One depth value per pixel, often in metres or millimetres. Missing returns may be marked separately.', '一般每个像素有一个深度值，常用米或毫米；无有效回波处可能单独标记。'],
   'microscopy-image': ['A field of view, crop, or tiled image. Scale and acquisition method can matter more than the number of color channels.', '常见形式是单个视野、局部裁块或拼接图。比例尺和成像方式通常比颜色通道数更重要。'],

@@ -1,0 +1,77 @@
+{
+  "aliases": {
+    "share_seq": {
+      "ATAC chromatin accessibility": "atac",
+      "RNA expression": "rna"
+    },
+    "xenium_breast": {
+      "RNA expression": "rna"
+    },
+    "au_pemal_2025": {
+      "dynamic behaviour counters": "pe_dynamic_features",
+      "PE static structure": "pe_static_features"
+    },
+    "met_meme_en": {
+      "RGB image": "image",
+      "natural language text": "text"
+    },
+    "met_meme_zh": {
+      "RGB image": "image",
+      "natural language text": "text"
+    },
+    "mirflickr25k": {
+      "RGB image": "image",
+      "user Flickr tags": "text"
+    },
+    "gamma": {
+      "fundus": "fundus_image"
+    },
+    "mnist_svhn_mmvae": {
+      "MNIST grayscale digit": "mnist_gray",
+      "SVHN RGB digit crop": "svhn_rgb"
+    },
+    "siim_isic2020": {
+      "RGB image": "image",
+      "clinical attributes": "clinical"
+    },
+    "tcga_six_omics": {
+      "RNA 测序": "rnaseq",
+      "miRNA": "mirna",
+      "拷贝数": "cnv",
+      "甲基化": "methylation",
+      "蛋白质": "rppa"
+    },
+    "upmc_food101": {
+      "food image": "image",
+      "recipe/title text": "text"
+    },
+    "twitter2015": {
+      "RGB image": "image"
+    },
+    "nmnist_ntidigits": {
+      "N-MNIST visual event stream": "nmnist_events",
+      "N-TIDIGITS auditory spike stream": "ntidigits_events"
+    },
+    "forestnet": {
+      "srtm_topography": "srtm",
+      "visible_rgb": "image"
+    },
+    "date_palm": {
+      "RGB image": "rgb",
+      "thermal image": "thermal"
+    },
+    "mcc5_thu_motor": {
+      "input-shaft torque": "torque",
+      "rotational key-phase reference signal": "key_phase",
+      "three-phase motor current": "current",
+      "triaxial motor-drive-end vibration": "vibration"
+    },
+    "freesolv": {
+      "chemical structure": "structure",
+      "molecular structure (SMILES)": "smiles"
+    },
+    "photoswitch": {
+      "molecular structure (SMILES)": "smiles"
+    }
+  }
+}

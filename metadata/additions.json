@@ -1,0 +1,1154 @@
+[
+  {
+    "id": "ag_prod",
+    "name": "Product Sentiment",
+    "full": "MachineHack Product Sentiment",
+    "description": "Product descriptions and product-type categories are used to classify sentiment.",
+    "descriptionZh": "结合商品描述与商品类型，判断描述所表达的情感类别。",
+    "domain": "情感计算",
+    "count": 6348,
+    "unit": "product descriptions",
+    "sourceCount": 6364,
+    "split": "4565 / 510 / 1273",
+    "splitCounts": {
+      "train": 4565,
+      "val": 510,
+      "test": 1273
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 4565,
+        "val": 510,
+        "test": 1273
+      },
+      "splitZh": "将发布的开发集用作测试集，从发布训练集按组划出验证集，并移除与测试集重复的训练记录。",
+      "splitEn": "Keep the published development set as test. Hold out validation groups from the published training set and remove training duplicates that overlap test.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Product description.",
+        "descriptionZh": "商品描述。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Product-type category.",
+        "descriptionZh": "商品类型类别。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "uci_air_quality",
+    "name": "Air Quality",
+    "full": "UCI Air Quality",
+    "description": "Hourly chemical-sensor responses and local weather measurements are used to estimate reference carbon monoxide concentration.",
+    "descriptionZh": "利用每小时的化学传感器响应及当地气象观测，估计参考仪器测得的一氧化碳浓度。",
+    "domain": "遥感与地球科学",
+    "count": 7344,
+    "unit": "hourly observations",
+    "sourceCount": 9357,
+    "split": "4951 / 697 / 1696",
+    "splitCounts": {
+      "train": 4951,
+      "val": 697,
+      "test": 1696
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 4951,
+        "val": 697,
+        "test": 1696
+      },
+      "splitZh": "按时间顺序划分训练、验证和测试；纳入有参考浓度且至少一路输入有观测的时点。",
+      "splitEn": "Use consecutive time blocks for training, validation and testing; eligible records have a reference target and at least one observed input view.",
+      "limitsZh": "另有 330 个有标签时点因两路输入均缺失而排除。",
+      "limitsEn": "Eligibility also excludes 330 labeled observations with both input views missing."
+    },
+    "structure": [
+      {
+        "field": "modalities.gas",
+        "type": "Tabular",
+        "description": "Five chemical-sensor responses at the hour of observation.",
+        "descriptionZh": "该小时的五路化学传感器响应。",
+        "shape": null
+      },
+      {
+        "field": "modalities.weather",
+        "type": "Tabular",
+        "description": "Air temperature, relative humidity and absolute humidity.",
+        "descriptionZh": "气温、相对湿度及绝对湿度。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "uci_beijing_pm25",
+    "name": "Beijing PM2.5",
+    "full": "Beijing PM2.5 Air Quality Forecasting",
+    "description": "An hourly PM2.5 reading and weather observations at the same hour are used to forecast PM2.5 one hour ahead.",
+    "descriptionZh": "利用当前小时的 PM2.5 浓度及同小时气象观测，预测下一小时的 PM2.5 浓度。",
+    "domain": "遥感与地球科学",
+    "count": 41755,
+    "unit": "hourly forecasts",
+    "sourceCount": 43824,
+    "split": "28755 / 4335 / 8665",
+    "splitCounts": {
+      "train": 28755,
+      "val": 4335,
+      "test": 8665
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 28755,
+        "val": 4335,
+        "test": 8665
+      },
+      "splitZh": "按时间顺序划分，排除下一小时目标落入其他分区的样本。",
+      "splitEn": "Use consecutive time blocks; remove samples whose next-hour target would fall outside the observation’s partition.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.pollution",
+        "type": "Tabular",
+        "description": "PM2.5 at the prediction hour.",
+        "descriptionZh": "预测发起小时的 PM2.5 实测值。",
+        "shape": null
+      },
+      {
+        "field": "modalities.weather",
+        "type": "Tabular",
+        "description": "Seven weather fields observed at the prediction hour.",
+        "descriptionZh": "预测发起小时的七项气象字段。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_news_popularity",
+    "name": "News Popularity",
+    "full": "Online News Popularity",
+    "description": "Article headlines and text statistics are used to predict the benchmark’s log-scale share count.",
+    "descriptionZh": "结合新闻标题和内容长度等文本统计量，预测基准提供的对数分享量。",
+    "domain": "自然语言处理",
+    "count": 30009,
+    "unit": "articles",
+    "sourceCount": 30009,
+    "split": "24007 / — / 6002",
+    "splitCounts": {
+      "train": 24007,
+      "val": 0,
+      "test": 6002
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 24007,
+        "val": 0,
+        "test": 6002
+      },
+      "splitZh": "沿用发布的训练集和测试集，使用固定训练轮数。",
+      "splitEn": "Use the published train and test sets with fixed training epochs.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Article headline.",
+        "descriptionZh": "文章标题。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Content word count, mean word length and keyword count.",
+        "descriptionZh": "内容词数、平均词长及关键词数。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_clothing_review",
+    "name": "Clothing Reviews",
+    "full": "Women’s Clothing E-Commerce Reviews",
+    "description": "Review titles and text, alongside reviewer age and product category, are used to predict clothing ratings.",
+    "descriptionZh": "结合评论标题、正文、评论者年龄与商品分类，预测服装评分。",
+    "domain": "情感计算",
+    "count": 23485,
+    "unit": "reviews",
+    "sourceCount": 23486,
+    "split": "18787 / — / 4698",
+    "splitCounts": {
+      "train": 18787,
+      "val": 0,
+      "test": 4698
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 18787,
+        "val": 0,
+        "test": 4698
+      },
+      "splitZh": "保留发布测试集，移除核实的重叠训练记录，使用固定训练轮数。",
+      "splitEn": "Keep the published test set and remove verified overlapping training records; use fixed training epochs.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Review title and body.",
+        "descriptionZh": "评论标题与正文。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Reviewer age and product division, department and class.",
+        "descriptionZh": "评论者年龄与商品分类。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_jc_penney",
+    "name": "JC Penney",
+    "full": "JC Penney Product Sale Price",
+    "description": "Product names and descriptions, brands and average product ratings are used to estimate listed sale prices.",
+    "descriptionZh": "结合商品名称、描述、品牌和商品平均评分，估计商品售价。",
+    "domain": "商业与经济",
+    "count": 12189,
+    "unit": "product listings",
+    "sourceCount": 13575,
+    "split": "9475 / — / 2714",
+    "splitCounts": {
+      "train": 9475,
+      "val": 0,
+      "test": 2714
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 9475,
+        "val": 0,
+        "test": 2714
+      },
+      "splitZh": "发布留出集中移除一条两路输入均为空的记录；商品名、描述和品牌复合键与测试集重叠的记录移出训练集。",
+      "splitEn": "Preserve the published holdout except for one listing without either input view. Keep matching product-name, description and brand groups out of training when they occur in test.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Product name and description.",
+        "descriptionZh": "商品名称和描述。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Brand and average product rating, where available.",
+        "descriptionZh": "品牌与可用的商品平均评分。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_google_qa_answer",
+    "name": "Google QA",
+    "full": "Google Quest Q&A Labeling",
+    "description": "Question titles, question bodies, answers and topic categories are used to predict how well an answer explains the underlying reason.",
+    "descriptionZh": "利用问题标题、正文、回答及主题类别，预测回答对原因的解释程度。",
+    "domain": "自然语言处理",
+    "count": 5088,
+    "unit": "question–answer records",
+    "sourceCount": 6079,
+    "split": "3464 / 408 / 1216",
+    "splitCounts": {
+      "train": 3464,
+      "val": 408,
+      "test": 1216
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 3464,
+        "val": 408,
+        "test": 1216
+      },
+      "splitZh": "将发布开发集作为测试集；移除跨界的同一问题或同内容训练记录，再按组留出验证集。",
+      "splitEn": "Keep the published development set as test. Remove same-question or content duplicates from training across that boundary, then hold out grouped validation records.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Question title, question body and answer text.",
+        "descriptionZh": "问题标题、正文和回答。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Question topic category.",
+        "descriptionZh": "问题主题类别。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_book_price",
+    "name": "Book Price",
+    "full": "MachineHack Book Price Prediction",
+    "description": "Book titles and synopses, with author, edition and category, are used to predict prices on the benchmark’s transformed scale.",
+    "descriptionZh": "利用书名、简介、作者、版本与类别，预测基准变换尺度上的书价。",
+    "domain": "商业与经济",
+    "count": 5999,
+    "unit": "book listings",
+    "sourceCount": 6237,
+    "split": "4751 / — / 1248",
+    "splitCounts": {
+      "train": 4751,
+      "val": 0,
+      "test": 1248
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 4751,
+        "val": 0,
+        "test": 1248
+      },
+      "splitZh": "保留发布测试集，隔离书名、作者及版本均相同的书目，使用固定训练轮数。",
+      "splitEn": "Keep the published test set and separate records with the same title, author and edition. Use fixed training epochs.",
+      "limitsZh": "按作品跨版本归一后，仍有 7 个作品标识跨集合出现。",
+      "limitsEn": "Seven normalized work identifiers still cross partitions through different editions."
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Book title and synopsis.",
+        "descriptionZh": "书名与简介。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Author, edition, genre and book category fields.",
+        "descriptionZh": "作者、版本、体裁和图书类别。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "uci_gas_sensor_drift",
+    "name": "Gas Sensor Array Drift",
+    "full": "Gas Sensor Array Drift Dataset",
+    "description": "Engineered response features from 16 chemical sensors are used to classify the gas in each exposure. Acquisition batches capture sensor drift.",
+    "descriptionZh": "利用 16 个化学传感器的响应特征识别气体类别，并通过不同采集批次观察传感器漂移。",
+    "domain": "化学",
+    "count": 13910,
+    "unit": "gas exposures",
+    "sourceCount": 13910,
+    "split": "9546 / 294 / 4070",
+    "splitCounts": {
+      "train": 9546,
+      "val": 294,
+      "test": 4070
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 9546,
+        "val": 294,
+        "test": 4070
+      },
+      "splitZh": "第 1–7 批用于训练，第 8 批用于验证，第 9–10 批用于测试。",
+      "splitEn": "Use acquisition batches 1–7 for training, 8 for validation and 9–10 for testing.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.sensor_1",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 1. Decoded shape [8].",
+        "descriptionZh": "第 1 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_2",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 2. Decoded shape [8].",
+        "descriptionZh": "第 2 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_3",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 3. Decoded shape [8].",
+        "descriptionZh": "第 3 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_4",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 4. Decoded shape [8].",
+        "descriptionZh": "第 4 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_5",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 5. Decoded shape [8].",
+        "descriptionZh": "第 5 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_6",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 6. Decoded shape [8].",
+        "descriptionZh": "第 6 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_7",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 7. Decoded shape [8].",
+        "descriptionZh": "第 7 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_8",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 8. Decoded shape [8].",
+        "descriptionZh": "第 8 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_9",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 9. Decoded shape [8].",
+        "descriptionZh": "第 9 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_10",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 10. Decoded shape [8].",
+        "descriptionZh": "第 10 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_11",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 11. Decoded shape [8].",
+        "descriptionZh": "第 11 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_12",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 12. Decoded shape [8].",
+        "descriptionZh": "第 12 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_13",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 13. Decoded shape [8].",
+        "descriptionZh": "第 13 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_14",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 14. Decoded shape [8].",
+        "descriptionZh": "第 14 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_15",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 15. Decoded shape [8].",
+        "descriptionZh": "第 15 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      },
+      {
+        "field": "modalities.sensor_16",
+        "type": "Time Series",
+        "description": "Eight engineered response values from physical gas sensor 16. Decoded shape [8].",
+        "descriptionZh": "第 16 个物理气体传感器的八项响应特征。解码形状 [8]。",
+        "shape": [
+          8
+        ]
+      }
+    ]
+  },
+  {
+    "id": "uci_appliances_energy",
+    "name": "Appliances Energy",
+    "full": "Appliances Energy Prediction",
+    "description": "Room temperature and humidity readings and airport weather measurements are used to estimate a home's appliance energy use for the same interval.",
+    "descriptionZh": "利用各房间的温湿度与机场气象观测，估计同一时段的住宅电器用电量。",
+    "domain": "遥感与地球科学",
+    "count": 19735,
+    "unit": "ten-minute observations",
+    "sourceCount": 19735,
+    "split": "13814 / 1974 / 3947",
+    "splitCounts": {
+      "train": 13814,
+      "val": 1974,
+      "test": 3947
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 13814,
+        "val": 1974,
+        "test": 3947
+      },
+      "splitZh": "按时间顺序划分训练、验证和测试。",
+      "splitEn": "Use consecutive time blocks for training, validation and testing.",
+      "limitsZh": "输入与目标来自同一时段，适用于单栋住宅的回顾估计。",
+      "limitsEn": "The inputs describe the same time interval as the target and support retrospective estimation for one home."
+    },
+    "structure": [
+      {
+        "field": "modalities.house_sensors",
+        "type": "Tabular",
+        "description": "Nine paired room temperature and humidity measurements.",
+        "descriptionZh": "九处室内温湿度观测。",
+        "shape": null
+      },
+      {
+        "field": "modalities.airport_weather",
+        "type": "Tabular",
+        "description": "Six outdoor weather fields from a nearby airport.",
+        "descriptionZh": "附近机场记录的六项室外气象字段。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "biosnap",
+    "name": "BioSNAP",
+    "full": "BioSNAP Drug–Target Interaction",
+    "description": "Drug SMILES and protein sequences are paired to classify recorded drug–target interactions in the MolTrans release.",
+    "descriptionZh": "使用 MolTrans 发布版中的药物 SMILES 和靶蛋白序列，判断药物与靶蛋白是否相互作用。",
+    "domain": "药学",
+    "count": 27481,
+    "unit": "drug–target pairs",
+    "sourceCount": 27483,
+    "split": "19236 / 2748 / 5497",
+    "splitCounts": {
+      "train": 19236,
+      "val": 2748,
+      "test": 5497
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 19236,
+        "val": 2748,
+        "test": 5497
+      },
+      "splitZh": "保持发布验证集和测试集成员，移除训练集中与留出集重复的两个药物–靶蛋白配对。",
+      "splitEn": "Keep published validation and test members, and remove two duplicated drug–target pairs from training.",
+      "limitsZh": "该配对划分允许同一药物或蛋白分别与不同对象组成配对并出现在多个分区。",
+      "limitsEn": "This interaction-pair split allows shared drugs and shared proteins between partitions."
+    },
+    "structure": [
+      {
+        "field": "modalities.smiles",
+        "type": "SMILES",
+        "description": "Drug structure encoded as a SMILES string.",
+        "descriptionZh": "以 SMILES 字符串表达药物结构。",
+        "shape": null
+      },
+      {
+        "field": "modalities.protein_sequence",
+        "type": "Protein Sequence",
+        "description": "Target protein amino-acid sequence of variable length.",
+        "descriptionZh": "长度可变的靶蛋白氨基酸序列。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_fake_job",
+    "name": "Fake Job Postings",
+    "full": "Employment Scam Detection",
+    "description": "Job titles and descriptions, with salary range and qualification fields, are used to detect fraudulent postings.",
+    "descriptionZh": "结合招聘标题、职位描述、薪资区间及任职条件，识别虚假招聘。",
+    "domain": "商业与经济",
+    "count": 15788,
+    "unit": "job postings",
+    "sourceCount": 15907,
+    "split": "12606 / — / 3182",
+    "splitCounts": {
+      "train": 12606,
+      "val": 0,
+      "test": 3182
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 12606,
+        "val": 0,
+        "test": 3182
+      },
+      "splitZh": "保留发布测试集，移除标题与正文相同的训练招聘，并使用固定训练轮数。",
+      "splitEn": "Keep the published test set and remove training postings with matching titles and descriptions; use fixed training epochs.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Job title and posting description.",
+        "descriptionZh": "招聘标题与职位描述。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Salary range, experience and education requirements, where available.",
+        "descriptionZh": "可用的薪资区间、经验和学历要求。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_wine",
+    "name": "Wine Reviews",
+    "full": "Wine Reviews Grape Variety Classification",
+    "description": "Tasting notes, origin, price and critic scores are used to classify grape varieties.",
+    "descriptionZh": "结合品酒描述、产地、价格与评分，识别葡萄品种。",
+    "domain": "农业",
+    "count": 102589,
+    "unit": "wine reviews",
+    "sourceCount": 105154,
+    "split": "81558 / — / 21031",
+    "splitCounts": {
+      "train": 81558,
+      "val": 0,
+      "test": 21031
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 81558,
+        "val": 0,
+        "test": 21031
+      },
+      "splitZh": "保留发布测试集，移除确认重叠的训练记录，使用固定训练轮数。",
+      "splitEn": "Keep the published test set and remove verified overlapping training records; use fixed training epochs.",
+      "limitsZh": "在已核验测试集中，17.46% 的描述直接出现目标葡萄品种。",
+      "limitsEn": "In the reviewed test set, 17.46% of descriptions directly name the target variety."
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Tasting description.",
+        "descriptionZh": "品酒描述。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Country, province, critic score and price.",
+        "descriptionZh": "国家、省份、评分和价格。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_kickstarter",
+    "name": "Kickstarter",
+    "full": "Kickstarter Campaign Funding Success",
+    "description": "Campaign titles, descriptions, funding goals, countries and currencies are used to classify whether a campaign met its funding target.",
+    "descriptionZh": "利用项目标题、介绍、筹资目标、国家与币种，判断项目是否达到筹资目标。",
+    "domain": "商业与经济",
+    "count": 108125,
+    "unit": "campaigns",
+    "sourceCount": 108128,
+    "split": "86499 / — / 21626",
+    "splitCounts": {
+      "train": 86499,
+      "val": 0,
+      "test": 21626
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 86499,
+        "val": 0,
+        "test": 21626
+      },
+      "splitZh": "保留发布测试集，移除确认重叠的训练记录，使用固定训练轮数。",
+      "splitEn": "Keep the published test set and remove verified overlapping training records; use fixed training epochs.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Campaign title and description.",
+        "descriptionZh": "筹资项目标题和介绍。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Funding goal, country and currency.",
+        "descriptionZh": "筹资目标、国家与币种。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "ag_airbnb",
+    "name": "Melbourne Airbnb",
+    "full": "Melbourne Airbnb Listing Price Category",
+    "description": "Listing text is combined with property type, room type, location and capacity fields to classify Melbourne rental listings into price brackets.",
+    "descriptionZh": "结合房源介绍、房型、位置与接待容量等属性，预测墨尔本短租房源的价格档位。",
+    "domain": "商业与经济",
+    "count": 22895,
+    "unit": "listings",
+    "sourceCount": 22895,
+    "split": "18316 / — / 4579",
+    "splitCounts": {
+      "train": 18316,
+      "val": 0,
+      "test": 4579
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 18316,
+        "val": 0,
+        "test": 4579
+      },
+      "splitZh": "沿用发布的训练集和测试集，使用固定训练轮数。",
+      "splitEn": "Use the published train and test partitions with fixed training epochs.",
+      "limitsZh": "划分评估房源级泛化，同一房东的不同房源可能跨集合出现。",
+      "limitsEn": "The split measures listing-level generalization and can include multiple listings from the same host."
+    },
+    "structure": [
+      {
+        "field": "modalities.text",
+        "type": "Text",
+        "description": "Listing name and description.",
+        "descriptionZh": "房源名称与介绍。",
+        "shape": null
+      },
+      {
+        "field": "modalities.metadata",
+        "type": "Tabular",
+        "description": "Location descriptors, property and room types, and accommodation capacity.",
+        "descriptionZh": "位置描述、房型及接待容量。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "uci_mex",
+    "name": "MEx",
+    "full": "Multimodal Exercise Dataset",
+    "description": "Wrist and thigh accelerometers and depth-camera recordings are aligned in five-second windows to identify rehabilitation exercises.",
+    "descriptionZh": "将手腕和大腿的加速度读数与深度视频按 5 秒时间窗对齐，用于识别康复动作。",
+    "domain": "人体活动与行为",
+    "count": 6262,
+    "unit": "synchronized windows",
+    "sourceCount": 6262,
+    "split": "4403 / 592 / 1267",
+    "splitCounts": {
+      "train": 4403,
+      "val": 592,
+      "test": 1267
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 4403,
+        "val": 592,
+        "test": 1267
+      },
+      "splitZh": "一次性按受试者分组划分三个集合，同一录制的所有窗口保持在同一集合。",
+      "splitEn": "Assign participants to one of three groups in a single split; keep windows from each recording together.",
+      "limitsZh": "窗口长 5 秒，步长 2 秒。深度帧数可变，缺失深度窗口有显式标记。",
+      "limitsEn": "The windows are five seconds long with a two-second stride. Depth frame counts vary, and missing depth windows remain marked."
+    },
+    "structure": [
+      {
+        "field": "modalities.depth",
+        "type": "Video",
+        "description": "Depth frames with variable frame count and a 12 × 16 spatial grid. One observed shape [57, 12, 16].",
+        "descriptionZh": "深度视频帧数可变，每帧为 12 × 16 像元。实测示例形状 [57, 12, 16]。",
+        "shape": null
+      },
+      {
+        "field": "modalities.wrist",
+        "type": "Time Series",
+        "description": "Three wrist acceleration axes on the prepared time grid. Decoded shape [3, 480].",
+        "descriptionZh": "预处理时间网格上的三轴手腕加速度。解码形状 [3, 480]。",
+        "shape": [
+          3,
+          480
+        ]
+      },
+      {
+        "field": "modalities.thigh",
+        "type": "Time Series",
+        "description": "Three thigh acceleration axes on the prepared time grid. Decoded shape [3, 480].",
+        "descriptionZh": "预处理时间网格上的三轴大腿加速度。解码形状 [3, 480]。",
+        "shape": [
+          3,
+          480
+        ]
+      }
+    ]
+  },
+  {
+    "id": "radiotalk",
+    "name": "RadioTalk",
+    "full": "RadioTalk / Radio Galaxy Zoo Tagging",
+    "description": "Publisher-provided radio and infrared image embeddings are paired to predict eleven morphology tags for radio sources.",
+    "descriptionZh": "将发布方提供的射电图像与红外图像特征配对，预测射电源的 11 个形态标签。",
+    "domain": "天文",
+    "count": 10643,
+    "unit": "radio sources",
+    "sourceCount": 10643,
+    "split": "7688 / 1357 / 1598",
+    "splitCounts": {
+      "train": 7688,
+      "val": 1357,
+      "test": 1598
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 7688,
+        "val": 1357,
+        "test": 1598
+      },
+      "splitZh": "以 Radio Galaxy Zoo 的源 ID 为键，使用发布的训练、验证和测试集。",
+      "splitEn": "Use the published train, validation and test sets, keyed by Radio Galaxy Zoo source ID.",
+      "limitsZh": "输入采用发布方预提取的图像表征。",
+      "limitsEn": "The inputs are pre-extracted image embeddings supplied with the release."
+    },
+    "structure": [
+      {
+        "field": "modalities.radio",
+        "type": "Radio Astronomical Image",
+        "description": "Radio image embedding provided by the publisher. Decoded shape [768].",
+        "descriptionZh": "发布方提供的射电图像特征。解码形状 [768]。",
+        "shape": [
+          768
+        ]
+      },
+      {
+        "field": "modalities.infrared",
+        "type": "Infrared Image",
+        "description": "Infrared image embedding provided by the publisher. Decoded shape [768].",
+        "descriptionZh": "发布方提供的红外图像特征。解码形状 [768]。",
+        "shape": [
+          768
+        ]
+      }
+    ]
+  },
+  {
+    "id": "uci_daily_sports",
+    "name": "Daily and Sports Activities",
+    "full": "",
+    "description": "Synchronized inertial recordings from the torso, arms and legs are used to classify nineteen daily and sports activities.",
+    "descriptionZh": "利用躯干、手臂和腿部的同步惯性传感器记录，识别 19 种日常与运动活动。",
+    "domain": "人体活动与行为",
+    "count": 9120,
+    "unit": "activity segments",
+    "sourceCount": 9120,
+    "split": "5700 / 1140 / 2280",
+    "splitCounts": {
+      "train": 5700,
+      "val": 1140,
+      "test": 2280
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 5700,
+        "val": 1140,
+        "test": 2280
+      },
+      "splitZh": "8 名受试者分别只出现在一个分区，同一受试者的片段整体保留。",
+      "splitEn": "Assign each of the eight participants to a single partition, keeping their segments together.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.torso",
+        "type": "Time Series",
+        "description": "Torso inertial readings, channels by time. Decoded shape [9, 125].",
+        "descriptionZh": "躯干惯性传感器记录，按通道和时间排列。解码形状 [9, 125]。",
+        "shape": [
+          9,
+          125
+        ]
+      },
+      {
+        "field": "modalities.arms",
+        "type": "Time Series",
+        "description": "Combined left and right arm channels. Decoded shape [18, 125].",
+        "descriptionZh": "左右臂的合并传感器通道。解码形状 [18, 125]。",
+        "shape": [
+          18,
+          125
+        ]
+      },
+      {
+        "field": "modalities.legs",
+        "type": "Time Series",
+        "description": "Combined left and right leg channels. Decoded shape [18, 125].",
+        "descriptionZh": "左右腿的合并传感器通道。解码形状 [18, 125]。",
+        "shape": [
+          18,
+          125
+        ]
+      }
+    ]
+  },
+  {
+    "id": "uci_wisdm",
+    "name": "WISDM",
+    "full": "WISDM Smartphone and Smartwatch Activity and Biometrics Dataset",
+    "description": "Phone accelerometer and gyroscope readings are aligned on the same handset’s clock to classify activities from ten-second windows.",
+    "descriptionZh": "按同一部手机的时间戳对齐加速度计与陀螺仪记录，使用 10 秒时间窗识别活动。",
+    "domain": "人体活动与行为",
+    "count": 15452,
+    "unit": "ten-second windows",
+    "sourceCount": 15452,
+    "split": "10880 / 1530 / 3042",
+    "splitCounts": {
+      "train": 10880,
+      "val": 1530,
+      "test": 3042
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 10880,
+        "val": 1530,
+        "test": 3042
+      },
+      "splitZh": "按受试者分组，同一受试者的所有观测只进入一个分区。",
+      "splitEn": "Partition by participant and keep all measurements from any one participant in the same role.",
+      "limitsZh": "本配方使用同一手机时钟的两路观测，陀螺仪缺测保留标记。",
+      "limitsEn": "This recipe evaluates the two phone streams on the same clock. Gyroscope gaps remain marked."
+    },
+    "structure": [
+      {
+        "field": "modalities.phone_accelerometer",
+        "type": "Time Series",
+        "description": "Three phone accelerometer axes over a ten-second window. Decoded shape [3, 200].",
+        "descriptionZh": "10 秒窗内的手机三轴加速度。解码形状 [3, 200]。",
+        "shape": [
+          3,
+          200
+        ]
+      },
+      {
+        "field": "modalities.phone_gyroscope",
+        "type": "Time Series",
+        "description": "Three phone gyroscope axes over the same window. Decoded shape [3, 200].",
+        "descriptionZh": "同一时间窗中的手机三轴陀螺仪读数。解码形状 [3, 200]。",
+        "shape": [
+          3,
+          200
+        ]
+      }
+    ]
+  },
+  {
+    "id": "treesatai_s1_s2",
+    "name": "TreeSatAI",
+    "full": "TreeSatAI Benchmark Archive · Sentinel-1 and Sentinel-2",
+    "description": "Paired Sentinel-1 radar and Sentinel-2 multispectral imagery is used to predict multiple forest-genus labels for each patch.",
+    "descriptionZh": "结合 Sentinel-1 雷达与 Sentinel-2 多光谱影像，预测每个林地地块的多个树属标签。",
+    "domain": "遥感与地球科学",
+    "count": 47918,
+    "unit": "60 m forest patches",
+    "sourceCount": 50381,
+    "split": "42874 / — / 5044",
+    "splitCounts": {
+      "train": 42874,
+      "val": 0,
+      "test": 5044
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 42874,
+        "val": 0,
+        "test": 5044
+      },
+      "splitZh": "保留官方 5,044 个测试地块，移除与测试足迹重叠的 2,463 个训练地块，使用固定训练轮数。",
+      "splitEn": "Keep the 5,044 published test patches and remove 2,463 training patches whose footprints overlap them; use fixed training epochs.",
+      "limitsZh": "雷达与光学影像使用各自的像元网格和独立有效性掩码。",
+      "limitsEn": "The radar and optical patches have separate pixel grids and use independent validity masks."
+    },
+    "structure": [
+      {
+        "field": "modalities.sar",
+        "type": "SAR Image",
+        "description": "Sentinel-1 VV and VH radar channels on a 6 × 6 grid. Decoded shape [6, 6, 2].",
+        "descriptionZh": "6 × 6 网格上的 Sentinel-1 VV 和 VH 雷达通道。解码形状 [6, 6, 2]。",
+        "shape": [
+          6,
+          6,
+          2
+        ]
+      },
+      {
+        "field": "modalities.optical",
+        "type": "Multispectral Image",
+        "description": "Twelve Sentinel-2 multispectral bands on their own 6 × 6 grid. Decoded shape [6, 6, 12].",
+        "descriptionZh": "独立 6 × 6 网格上的 12 个 Sentinel-2 多光谱波段。解码形状 [6, 6, 12]。",
+        "shape": [
+          6,
+          6,
+          12
+        ]
+      }
+    ]
+  },
+  {
+    "id": "uci_realdisp",
+    "name": "REALDISP",
+    "full": "Realistic Sensor Displacement",
+    "description": "Wearable sensors on the arms and torso are used to classify activities under ideal, self-selected and displaced sensor placements.",
+    "descriptionZh": "利用双臂和躯干的可穿戴传感器，识别标准佩戴、自行佩戴及人为移位条件下的活动。",
+    "domain": "人体活动与行为",
+    "count": 1397,
+    "unit": "activity segments",
+    "sourceCount": 1397,
+    "split": "1088 / 107 / 202",
+    "splitCounts": {
+      "train": 1088,
+      "val": 107,
+      "test": 202
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 1088,
+        "val": 107,
+        "test": 202
+      },
+      "splitZh": "按受试者隔离划分，三个集合均覆盖 33 类活动。剔除三个时钟和信号冻结的源文件。",
+      "splitEn": "Use participant-disjoint partitions with all 33 activity classes in every split. Remove three source files with frozen clocks and signals.",
+      "limitsZh": "",
+      "limitsEn": ""
+    },
+    "structure": [
+      {
+        "field": "modalities.left_arm",
+        "type": "Time Series",
+        "description": "Left-arm inertial channels over a variable-length segment. One observed shape [26, 659].",
+        "descriptionZh": "变长活动片段中的左臂惯性传感器通道。实测示例形状 [26, 659]。",
+        "shape": null
+      },
+      {
+        "field": "modalities.right_arm",
+        "type": "Time Series",
+        "description": "Right-arm inertial channels over a variable-length segment. One observed shape [26, 659].",
+        "descriptionZh": "变长活动片段中的右臂惯性传感器通道。实测示例形状 [26, 659]。",
+        "shape": null
+      },
+      {
+        "field": "modalities.trunk",
+        "type": "Time Series",
+        "description": "Torso inertial channels over a variable-length segment. One observed shape [13, 659].",
+        "descriptionZh": "变长活动片段中的躯干惯性传感器通道。实测示例形状 [13, 659]。",
+        "shape": null
+      }
+    ]
+  },
+  {
+    "id": "bamspecies",
+    "name": "BAMspecies",
+    "full": "BAMspecies · Individual Tree Species Classification",
+    "description": "Overhead RGB crops and LiDAR point clouds are paired by individual crown to classify tree species groups.",
+    "descriptionZh": "按单株树冠配对航拍 RGB 裁剪与 LiDAR 三维点云，识别树种类别。",
+    "domain": "遥感与地球科学",
+    "count": 22115,
+    "unit": "paired tree crowns",
+    "sourceCount": 24970,
+    "split": "15326 / 3871 / 2918",
+    "splitCounts": {
+      "train": 15326,
+      "val": 3871,
+      "test": 2918
+    },
+    "auditDetails": {
+      "counts": {
+        "train": 15326,
+        "val": 3871,
+        "test": 2918
+      },
+      "splitZh": "沿用发布的地块分区，评估同时具有两路输入和有效栅格标签的树冠。三个分区均覆盖九类。",
+      "splitEn": "Keep the published plot assignments and evaluate crowns with both inputs and a usable raster label. All nine classes occur in each partition.",
+      "limitsZh": "发布坐标以各地块为局部参考。复审核查了跨集合地块 ID、点云完整指纹和抽样 RGB 子块。",
+      "limitsEn": "The release uses plot-local coordinates. The review checked plot IDs, exact point-cloud fingerprints and sampled RGB subpatches across partitions."
+    },
+    "structure": [
+      {
+        "field": "modalities.rgb",
+        "type": "RGB Image",
+        "description": "Overhead RGB crop with crown-dependent dimensions. One observed shape [185, 229, 3].",
+        "descriptionZh": "航拍树冠 RGB 裁剪，尺寸随树冠而变。实测示例形状 [185, 229, 3]。",
+        "shape": null
+      },
+      {
+        "field": "modalities.point_cloud",
+        "type": "3D Point Cloud",
+        "description": "Variable-length LiDAR point set in crown-local XYZ coordinates. One observed shape [10010, 3].",
+        "descriptionZh": "点数可变的 LiDAR 点集，仅含树冠局部 XYZ 坐标。实测示例形状 [10010, 3]。",
+        "shape": null
+      }
+    ]
+  }
+]

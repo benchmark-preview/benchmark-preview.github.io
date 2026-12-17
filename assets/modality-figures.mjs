@@ -1,4 +1,15 @@
 export const figures = {
+  "3d-point-cloud": {
+    "url": "/assets/handbook-media/3d-point-cloud.webp",
+    "source": "https://benchmark-preview.github.io/modalities/3d-point-cloud/",
+    "title": "Illustration of tree crown returns",
+    "author": "MultiBench100",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "width": 800, "height": 460,
+    "zh": "示意点云：颜色表示不同高度的树冠回波",
+    "en": "Illustrative point cloud with returns coloured by height"
+  },
   "text": {
     "url": "/assets/handbook-media/text.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Thucydides_Manuscript.jpg",

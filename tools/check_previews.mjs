@@ -9,11 +9,16 @@ const get = async path => {
 };
 const dataRoot = "/catalog-data/v1/";
 const index = await get(dataRoot + "index.json");
-const cases = await Promise.all(index.map(async ({id}) => {
-  const detail = await get(dataRoot + "details/" + id + ".json");
-  const samples = ["local","unpaired"].includes(detail.preview.kind) ? await get(dataRoot + "samples/" + id + ".json") : [];
-  return {id, kind: detail.preview.kind, samples, remote: !!samples?.source};
-}));
+const cases = [];
+const prefetchLimit = 6;
+for (let start = 0; start < index.length; start += prefetchLimit) {
+  const batch = await Promise.all(index.slice(start, start + prefetchLimit).map(async ({id}) => {
+    const detail = await get(dataRoot + "details/" + id + ".json");
+    const samples = ["local", "unpaired"].includes(detail.preview.kind) ? await get(dataRoot + "samples/" + id + ".json") : [];
+    return {id, kind: detail.preview.kind, samples, remote: !!samples?.source};
+  }));
+  cases.push(...batch);
+}
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH || undefined,args:["--no-sandbox"]});
 const failed = [];
 const advisory = [];
@@ -36,8 +41,11 @@ try {
           const view = page.locator("[data-section=preview]");
           await view.waitFor({timeout: 12000});
           if (kind === "unavailable") {
-            await view.getByText("暂无可公开预览的样本。").waitFor({timeout:5000});
-            assert.equal(await view.locator("article, iframe, a, button").count(),0);
+            const structure = view.locator('a[href="#structure"]');
+            await structure.waitFor({timeout: 5000});
+            assert.equal(await view.locator("article, iframe, button").count(), 0);
+            assert.equal(await view.locator("a").count(), 1);
+            assert((await view.locator(".detail-note").innerText()).trim().length > (await structure.innerText()).length);
             continue;
           }
           for (let i = 0; i < samples.length; i++) {
@@ -51,8 +59,24 @@ try {
               const raw = sample.modalities[m];
               const tile = list.nth(m);
               await tile.scrollIntoViewIfNeeded();
-              if (raw.renderer && raw.url) {
-                await tile.locator("svg.catalog-curve").waitFor({timeout: 6000});
+              if (raw.renderer === "series" || (raw.renderer && raw.url)) {
+                const chart = tile.locator("svg.catalog-curve");
+                await chart.waitFor({state: "visible", timeout: 6000});
+                const plot = await chart.evaluate(svg => ({
+                  lines: [...svg.querySelectorAll("polyline")].map(line => (line.getAttribute("points") ?? "").trim()),
+                  dots: [...svg.querySelectorAll("circle")].map(dot => [dot.getAttribute("cx"), dot.getAttribute("cy")]),
+                  labels: svg.textContent,
+                }));
+                const finite = pair => pair.length === 2 && pair.every(value =>
+                  typeof value === "string" && value.trim() && Number.isFinite(Number(value)));
+                assert(plot.lines.length || plot.dots.length >= 2, "chart has no plotted data");
+                if (raw.renderer === "series") assert(plot.lines.length, "time series has no plotted line");
+                for (const line of plot.lines) {
+                  const points = line.split(/\s+/).map(point => point.split(","));
+                  assert(points.length >= 2 && points.every(finite), "invalid line coordinates");
+                }
+                assert(plot.dots.every(finite), "invalid point coordinates");
+                assert(!/\b(?:NaN|Infinity)\b/.test(plot.labels), "nonfinite chart labels");
               } else if (raw.status === "inline") {
                 const isRemoteImage = typeof raw.content === "string" && /^https?:\/\/\S+$/i.test(raw.content.trim()) &&
                   /(?:return|format|fmt)=png|\.(?:png|jpe?g|gif|webp)(?:\?|$)/i.test(raw.content);

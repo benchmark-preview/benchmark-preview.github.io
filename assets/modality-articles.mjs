@@ -958,3 +958,10 @@ articles['multispectral-image'] = {
  applications: ['Vegetation reflects much more near infrared than open water. Comparing bands helps delineate shorelines, trace flooded fields and monitor crop cover across dates.', '在近红外波段，茂盛植被往往反射较强，开阔水面则较暗。沿河两岸比较这些读数，可以勾出水陆边界。把洪水前后配准的影像放在一起，还能查看哪些农田被淹。'],
  diagram:{shape:'cube',labels:['Selected bands','Aligned stack','Flood mapping','选定波段','配准后的波段栈','淹水范围']}
 }
+
+articles['3d-point-cloud'] = {
+  overview: ['A point cloud records sampled positions in three-dimensional space. A LiDAR survey of a tree can capture the crown and parts of the branches and trunk. Return density depends on the sensor and what it can see.', '点云记录三维空间中的采样位置。对树木进行激光雷达测量时，回波可以覆盖树冠、部分枝干和树干。各处点的密度取决于传感器和观测遮挡。'],
+  representation: ['An XYZ cloud is an unordered array with one row per point. Keep the coordinate frame and units with the data. A crop can retain the geometry of one tree crown while omitting plot identifiers and species annotations.', 'XYZ 点云是每行对应一个点的无序数组。应同时记录坐标系和单位。裁切可以保留单株树冠的几何形状，并将地块编号和物种标注留在输入之外。'],
+  applications: ['Point clouds support object recognition, scene mapping and forestry. Pairing a crown with its corresponding RGB image lets a model use structural information together with the texture and colour of the canopy.', '点云用于物体识别、场景制图和林业。将树冠点云与同一树冠的 RGB 影像配对，可以结合三维结构与冠层的纹理和颜色。'],
+  diagram: { shape: 'cube', labels: ['XYZ returns', 'Local point groups', 'Crown recognition', 'XYZ 回波', '局部点组', '树冠识别'] }
+};

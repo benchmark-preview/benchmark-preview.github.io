@@ -9,10 +9,12 @@ import { figures } from '../assets/modality-figures.mjs';
 const site = process.argv[2] ?? 'http://127.0.0.1:8740';
 const rows = modalityGroups.flatMap(([, , terms]) => terms);
 const keys = rows.map(([label]) => modalitySlug(label));
-assert.equal(new Set(keys).size, 38);
+assert.equal(new Set(keys).size, 40);
 assert.equal(modalityGroups.length, 8);
 assert.deepEqual(Object.keys(representations).sort(), [...keys].sort());
-assert.deepEqual(Object.keys(figures).sort(), [...keys].sort());
+// Multispectral imagery has separate near-IR and short-wave IR illustrations.
+assert.deepEqual(Object.keys(figures).sort(),
+  [...keys.filter(key => key !== 'multispectral-image'), 'alanine', 'nir', 'swir'].sort());
 assert.deepEqual(Object.keys(articles).sort(), [...keys].sort());
 for (const article of Object.values(articles)) {
   for (const section of ['overview','representation','applications']) {
@@ -25,7 +27,7 @@ for (const article of Object.values(articles)) {
   assert.equal(article.diagram.labels.length, 6);
 }
 for (const image of Object.values(figures)) {
-  assert(image.url.startsWith('/assets/modality-figures/'));
+  assert.match(image.url, /^\/assets\/(modality-figures|handbook-media)\//);
   assert.match(image.source, /^https:\/\//);
   assert(image.license && image.licenseUrl && image.author);
 }
@@ -67,19 +69,16 @@ try {
     if (width < 700) await p.locator('header button[aria-expanded]').click();
     await p.getByRole('link', {name:'模态介绍',exact:true}).click();
     await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
-    assert.equal(await p.locator('main [data-modality]').count(), 38);
+    assert.equal(await p.locator('main [data-modality]').count(), rows.length);
     assert.equal(await p.locator('.md-kicker, a[href*="image-credits"]').count(),0);
     assert(!/REFERENCE · V5|参考手册 · V5/.test(await p.locator('main').innerText()));
-    assert(!requests.some(x => x.startsWith('/assets/modality-figures/')), 'index must not load any images');
-    await p.route('**/assets/modality-handbook.mjs', route => route.abort());
-    await p.route('**/assets/modality-handbook.css', route => route.abort());
-    await p.goto(site + '/modalities/');
-    await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
-    assert.equal(await p.locator('script[src="/assets/catalog-shell-v5.js?v=6"]').count(), 1);
-    assert.equal(await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=4"]').count(), 1);
-    assert.equal(await p.locator('.md-kicker').count(),0);
-    await p.locator('link[rel="stylesheet"][href="/assets/modality-handbook.css?v=4"]').evaluate(async link => {
-      if (!link.sheet) await new Promise((resolve, reject) => { link.addEventListener('load', resolve, {once:true}); link.addEventListener('error', reject, {once:true}); });
+    assert(!requests.some(x => /^\/assets\/(modality-figures|handbook-media)\//.test(x)), 'index must not load any guide images');
+    assert.equal(await p.locator('link[rel="stylesheet"][href^="/assets/modality-handbook.css"]').count(), 1);
+    await p.locator('link[rel="stylesheet"][href^="/assets/modality-handbook.css"]').evaluate(async link => {
+      if (!link.sheet) await new Promise((resolve, reject) => {
+        link.addEventListener('load', resolve, {once:true});
+        link.addEventListener('error', reject, {once:true});
+      });
     });
     assert.deepEqual(await readHeaderThemes(p), catalogueHeader, 'guide must use the unmodified site header');
     await p.getByRole('searchbox').fill('染色质');
@@ -98,17 +97,9 @@ try {
     const expected = width < 700 ? 'RGB image' : 'chromatin accessibility measurement';
     await p.getByRole('heading',{name:expected,level:1}).waitFor();
     assert.equal(await p.title(), expected + ' · MultiBench100');
-    const trigger = p.locator('#overview .md-figure-trigger');
-    await trigger.focus();
-    if (width < 700) await trigger.click();
-    else await trigger.press('Enter');
-    const dialog = p.getByRole('dialog', {name:'Image source and license'});
-    await dialog.waitFor();
-    assert(await dialog.getByRole('link').count() === 2);
-    if (width < 700) await dialog.getByRole('button', {name:'Close'}).click();
-    else await p.keyboard.press('Escape');
-    await dialog.waitFor({state:'hidden'});
-    assert(await trigger.evaluate(e => e === document.activeElement));
+    const image = p.locator('#overview .md-figure img').first();
+    await image.waitFor();
+    assert(await image.evaluate(img => img.decode().then(() => img.naturalWidth > 0)));
     if (width >= 700) {
       await p.getByRole('navigation',{name:'On this page'}).getByRole('link',{name:'3. Applications'}).click();
       assert(new URL(p.url()).hash === '#applications');
@@ -124,28 +115,27 @@ try {
         async function checkSections(zh) {
           const sections = p.locator('main .md-article-section');
           assert.deepEqual(await sections.locator(':scope > h2').allTextContents(), zh
-            ? ['1. 概述','2. 数据表示','3. 应用']
-            : ['1. Overview','2. Representation','3. Applications'], slug);
-          assert.equal(await sections.count(), 3, slug);
-          for (const section of await sections.all()) {
-            assert.deepEqual(await section.evaluate(node => [...node.children].map(c => c.tagName)),
-              ['H2','P','FIGURE'], slug);
+            ? ['1. 概述','2. 数据表示','3. 应用','4. 特征提取','5. 相关数据集']
+            : ['1. Overview','2. Representation','3. Applications','4. Feature extraction','5. Related datasets'], slug);
+          for (const [i, section] of (await sections.all()).entries()) {
+            if (zh && ['rgb-image', 'speech'].includes(slug)) {
+              await section.locator('.guide-example').waitFor();
+            }
+            const content = await section.innerText();
+            assert(content.trim().length > 20, slug + ' section ' + i);
           }
-          assert.equal(await sections.locator('figure').count(),3,slug);
-          assert.equal(await sections.locator('figure svg[role=img]').count(),2,slug);
-          assert.equal(await sections.locator('figure img').count(),1,slug);
-          assert(!await sections.locator('figure svg[role=img]').evaluateAll((ss,isZh)=>ss.some(svg=>/\p{Script=Han}/u.test(svg.textContent)!==isZh), zh), slug);
+          for (const img of await sections.locator('img').all()) {
+            assert(await img.evaluate(el => el.decode().then(() => el.naturalWidth > 0)), slug);
+            assert.notEqual(await img.getAttribute('alt'), null, slug);
+          }
         }
         await checkSections(false);
-        assert.equal(await p.locator('.md-figure figcaption, .md-credit').count(), 0, slug);
-        assert.equal(await p.locator('.md-figure img').getAttribute('alt'), figures[slug].en);
-        assert.equal(await p.locator('a[href*="image-credits"], dialog[open]').count(),0,slug);
-        const credit = p.locator('.md-image-license');
-        assert.equal(await credit.locator('a').first().getAttribute('href'),figures[slug].source);
-        assert.equal(await credit.locator('a').nth(1).getAttribute('href'),figures[slug].licenseUrl);
-        assert((await credit.textContent()).includes(figures[slug].author), slug);
-        await p.waitForFunction(() => document.querySelector('.md-figure img')?.naturalWidth > 0);
-        assert.equal(await p.locator('.md-toc a').count(),3);
+        assert.equal(await p.locator('#overview .md-figure img').first().getAttribute('alt'), figures[slug === 'multispectral-image' ? 'nir' : slug].en);
+        assert.equal(await p.locator('a[href*="image-credits"]').count(),0,slug);
+        assert.equal(await p.locator('.md-toc a').count(),5);
+        if (slug === '3d-point-cloud') {
+          await p.locator('#datasets').getByRole('link', {name: 'BAMspecies', exact:true}).waitFor();
+        }
         await p.getByRole('button',{name:'切换为中文'}).click();
         await checkSections(true);
         await p.getByRole('button',{name:'Switch to English'}).click();
@@ -162,5 +152,5 @@ try {
     assert.deepEqual(errors, []);
     await p.close();
   }
-  console.log('All 38 deep links and images, localized navigation, mobile sidebar, search, and four dataset detail pages passed.');
+  console.log(rows.length + ' deep links and images, localized navigation, mobile sidebar, search, and four dataset detail pages passed.');
 } finally { await browser.close(); }

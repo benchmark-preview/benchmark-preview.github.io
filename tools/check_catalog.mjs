@@ -1,11 +1,21 @@
 // npm install playwright; node tools/check_catalog.mjs http://127.0.0.1:8740
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { catalogGroups, datasetKinds, datasetTasks, taskCount } from "../assets/catalog-view.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:8740";
 const response = await fetch(base + "/catalog-data/v1/index.json");
 assert(response.ok);
 const datasets = await response.json();
+const byId = new Map(datasets.map(dataset => [dataset.id, dataset]));
+const groups = catalogGroups(datasets);
+assert.equal(groups.length, 128);
+assert.equal(taskCount(datasets), 187);
+assert.equal(new Set(datasets.flatMap(datasetKinds)).size, 38);
+for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_ucla"]) {
+  assert(!byId.has(id), id + " remains in the published index");
+  assert.equal((await fetch(base + "/datasets/" + id + "/")).status, 404, id + " remains routable");
+}
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
   args: ["--no-sandbox"],
@@ -44,17 +54,19 @@ async function checkDetail(page, data, language = "zh") {
     viewport: innerWidth,
   }));
   const zh = language === "zh";
-  const modalities = [...new Set(data.inputs.map(input => input.kind))].map((_, i) =>
-    zh ? "模态" + (i + 1) : "Modality " + (i + 1));
+  const inputs = data.inputs.map((_, i) =>
+    zh ? "输入" + (i + 1) : "Input " + (i + 1));
   assert.equal(v.template, "v5", data.id);
   assert.deepEqual(v.blocks, ["HEADER", ...ids], data.id);
   assert.equal(v.name, data.name);
   assert.equal(v.introduction, (zh ? data.descriptionZh : data.description) || data.description);
   assert.deepEqual(v.sections, zh ? ["数据预览", "数据结构", "引用与资源"]
     : ["Data Preview", "Dataset Structure", "Citation & Resources"], data.id);
-  assert.deepEqual(v.rows, zh ? ["领域", "任务", "记录数量", ...modalities, "数据集 ID", "主指标", "许可证"]
-    : ["Domain", "Task", "Record count", ...modalities, "Dataset ID", "Main metric", "License"], data.id);
+  assert.deepEqual(v.rows, zh ? ["领域", "任务", "记录数量", ...inputs, "数据集 ID", "主指标", "许可证"]
+    : ["Domain", "Task", "Record count", ...inputs, "Dataset ID", "Main metric", "License"], data.id);
   assert.equal(v.structure, 3, data.id);
+  assert.deepEqual(await page.locator("[data-task-id]").evaluateAll(nodes => nodes.map(node => node.dataset.taskId)),
+    (data.taskDetails ?? []).map(task => task.id), data.id);
   assert.equal(v.extraHeadings, 0, data.id);
   assert(!/[()（）]/.test(v.name), data.id + " contains a parenthetical title");
   if (v.viewport <= 400) assert(v.width <= v.viewport + 1, data.id + " has horizontal overflow");
@@ -86,16 +98,16 @@ try {
   await run(async page => {
     await page.goto(url("astrom3"), { waitUntil: "domcontentloaded" });
     const view = page.locator("[data-section=preview]");
-    await view.locator(".catalog-curve").waitFor();
+    await view.locator(".catalog-curve").nth(1).waitFor();
     await view.getByText(/J184120/).waitFor();
     await view.locator(".segmented button").last().click();
     await view.getByText(/J233021/).waitFor();
   }, { viewport: { width: 390, height: 844 } });
 
   await run(async page => {
-    const target = "**/details/northwestern_ucla.json";
+    const target = "**/details/bidmc.json";
     await page.route(target, route => route.fulfill({ status: 503 }));
-    await page.goto(url("northwestern_ucla"), { waitUntil: "domcontentloaded" });
+    await page.goto(url("bidmc"), { waitUntil: "domcontentloaded" });
     const retry = page.locator("[data-dataset-template] [role=alert] button");
     await retry.waitFor();
     await page.unroute(target);
@@ -105,9 +117,68 @@ try {
 
   for (const lang of ["zh", "en"]) {
     await run(async page => {
+      const zh = lang === "zh";
+      let search = new URLSearchParams({ modalities: "3D point cloud" });
+      await page.goto(base + "/datasets/?" + search);
+      let totals = page.locator(".result-line [role=status]");
+      await totals.waitFor();
+      const pointClouds = datasets.filter(dataset => datasetKinds(dataset).includes("3D point cloud"));
+      assert.equal(await totals.getAttribute("data-dataset-count"), String(catalogGroups(pointClouds).length));
+      await page.getByRole("link", { name: /BAMspecies/i }).waitFor();
+      search = new URLSearchParams({domain:"商业与经济",task:"Classification"});
+      await page.goto(base + "/datasets/?" + search);
+      totals = page.locator(".result-line [role=status]");
+      await totals.waitFor();
+      const matching = datasets.filter(dataset => dataset.domain === "商业与经济" && datasetTasks(dataset).includes("Classification"));
+      assert(matching.length >= 2);
+      assert.equal(await totals.getAttribute("data-dataset-count"), String(catalogGroups(matching).length));
+      await page.getByRole("link", { name: /Kickstarter/i }).waitFor();
+
+      for (const [id, kind, inputCount] of [
+        ["uci_gas_sensor_drift", zh ? "时间序列" : "time series", 16],
+        ["uci_air_quality", zh ? "属性字段" : "attributes", 2],
+      ]) {
+        const data = byId.get(id);
+        assert.equal(data.inputs.length, inputCount, id);
+        assert.equal(datasetKinds(data).length, 1, id);
+        const search = new URLSearchParams({q: data.name});
+        await page.goto(base + "/datasets/?" + search, {waitUntil: "domcontentloaded"});
+        const card = page.locator(".dataset-card").filter({has: page.getByRole("heading", {name: data.name, exact: true})});
+        const quantity = card.getByText(zh ? "模态" : "Modalities", {exact: true}).locator("..").locator("dd");
+        await quantity.waitFor();
+        assert.equal(await quantity.innerText(), "1", id);
+        search.set("view", "table");
+        await page.goto(base + "/datasets/?" + search, {waitUntil: "domcontentloaded"});
+        const row = page.locator(".dataset-table tbody tr").filter({has: page.getByRole("link", {name: data.name, exact: true})});
+        const cell = row.getByRole("cell").nth(1);
+        await cell.waitFor();
+        assert.equal((await cell.innerText()).toLowerCase(), kind, id);
+        await checkDetail(page, data, lang);
+      }
+
+      for (const id of ["bamspecies", "uci_wisdm"]) {
+        const data = byId.get(id);
+        await checkDetail(page, data, lang);
+        const preview = page.locator("[data-section=preview]");
+        assert.equal(await preview.locator("article").count(), 0);
+        const structure = preview.getByRole("link", {name: zh ? "查看数据结构" : "View dataset structure"});
+        assert.equal(await structure.getAttribute("href"), "#structure");
+        await structure.click();
+        assert.equal(new URL(page.url()).hash, "#structure");
+        assert(await page.locator("#structure[data-section=structure] tbody tr").count() > 0);
+        const first = page.locator("[data-task-id]").first();
+        await first.locator("summary").click();
+        await first.getByText(zh ? "输入" : "Inputs", { exact: true }).waitFor();
+      }
+    }, { viewport: { width: 390, height: 844 } }, lang);
+  }
+
+  for (const lang of ["zh", "en"]) {
+    await run(async page => {
       await checkDetail(page, datasets.find(x => x.id === "fourmula_tiny"), lang);
-      await page.locator("[data-section=preview] .detail-note").first().waitFor();
-      assert.equal(await page.locator(".catalog-preview-grid article").count(), 0);
+      await page.locator('[data-preview-item="lyrics"] pre').waitFor();
+      await page.locator('[data-preview-item="mel_spectrogram"]').waitFor();
+      assert.equal(await page.locator(".catalog-preview-grid article").count(), 2);
       await checkDetail(page, datasets.find(x => x.id === "algolabel"), lang);
       await page.locator("[data-section=preview] pre").first().waitFor();
       assert.equal(await page.locator(".catalog-preview-grid article").count(), 2);

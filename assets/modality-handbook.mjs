@@ -1,12 +1,12 @@
 import {illustration} from './atlas.mjs?v=16';
 import {readings, examples, methods} from './reading-zh.mjs?v=18';
-import { notes } from './field-notes.mjs?v=10';
-import { catalog } from './guide-catalog.mjs';
-import { modalityGroups } from './modalities-v5.mjs?v=498e50d';
+import { notes } from './field-notes.mjs?v=19';
+import { guideCatalog } from './guide-catalog.mjs?v=19';
+import { modalityGroups } from './modalities-v5.mjs?v=19';
 import { modalitySlug } from './modality-details.mjs';
-import { articles } from './modality-articles.mjs?v=498e50d';
+import { articles } from './modality-articles.mjs?v=19';
 import { renderDiagram } from './modality-diagrams.mjs?v=6';
-import { figures, plates } from './modality-figures.mjs?v=16';
+import { figures, plates } from './modality-figures.mjs?v=19';
 
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
@@ -33,7 +33,8 @@ const panels = {
   'elevation-raster-dem': [0, .329, .66, 1]
 }
 
-export function createModalityGuide(React, h, useLanguage, Link) {
+export function createModalityGuide(React, h, useLanguage, Link, index) {
+  const catalog = guideCatalog(index);
   const link = (to, props, children) => h(Link, { to, ...props }, children);
   function GuideBody({slug,zh,id,index}) {
     const [example,setExample]=React.useState(null)
@@ -133,7 +134,11 @@ export function createModalityGuide(React, h, useLanguage, Link) {
         'charge-density-field':['Materials Project','https://docs.materialsproject.org/','A crystal entry gives the lattice and atoms. To inspect density, look for a separate volumetric charge-density grid.','以 Materials Project 为例，晶体结构条目给出晶格和原子位置。要查看电子在空间中的分布，还需查找单独的电荷密度网格。','Crystal cell','晶胞'],
         'antibody-hashing-measurement':['Cell Hashing','https://doi.org/10.1186/s13059-018-1603-1','A hashing study pairs tag counts with gene expression using cell barcodes. The tags identify sample origin.','Cell Hashing 研究用细胞条码连接标签计数和基因表达。标签帮助追溯样本来源，可在汇总表达谱之前检查是否混入其他样本。','RNA profile','RNA 表达谱']
       }[slug]
-      return fragment(extra,p(t(pair[2],pair[3])),diagram(rep,t(pair[4],pair[5])),h('p',null,t('External example, outside the current input catalogue. ','当前目录没有将该模态列为任务输入。站外参考资料见 '),h('a',{href:pair[1]},pair[0])))
+      const empty = t('No current benchmark task lists this modality as an input.', '当前没有评测任务使用此模态。')
+      return pair
+        ? fragment(extra, p(empty), p(t(pair[2],pair[3])), diagram(rep,t(pair[4],pair[5])),
+          h('a',{href:pair[1]},pair[0]))
+        : fragment(extra, p(empty))
     }
     const partners=entries.map(e=>[zh?e.name:e.label,rows.filter(r=>r[2].includes(e.label)&&e.label!==label).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)
     return fragment(extra,p(t(rows.length+' of the '+catalog.length+' datasets list '+label+' as an input. Each dataset is counted once across tasks.','在 '+catalog.length+' 个数据集中，有 '+rows.length+' 个把'+bySlug[slug].name+'列为任务输入。同一数据集有多个任务，也只计一次。')),
@@ -144,7 +149,11 @@ export function createModalityGuide(React, h, useLanguage, Link) {
           h('text',{x:202+270*num/partners[0][1],y:21,fontSize:14,fill:'var(--md-fg)'},num)))),
         h('figcaption',null,t('Other inputs listed in the same datasets, up to five. A dataset can contribute to several bars.','同一数据集还列出的其他模态，最多展示五种。一个数据集可出现在多根柱中。'))):diagram(rep,rows[0][1]),
       h('table',null,h('thead',null,h('tr',null,h('th',null,t('Dataset','数据集')),h('th',null,t('Other inputs','其他输入模态')))),
-        h('tbody',null,rows.map(([key,name,terms])=>h('tr',{key},h('td',null,link('/datasets/'+key,{},name)),h('td',null,entries.filter(e=>e.label!==label&&terms.includes(e.label)).map(e=>zh?e.name:e.label).join(zh?'、':', ')||'—'))))))
+        h('tbody',null,rows.map(([key,name,terms,datasets])=>h('tr',{key},
+          h('td',null,datasets.length===1 ? link('/datasets/'+datasets[0].id+'/',{},name) :
+            h(React.Fragment,null,name,h('ul',null,datasets.map(dataset=>
+              h('li',{key:dataset.id},link('/datasets/'+dataset.id+'/',{},dataset.name)))))),
+          h('td',null,entries.filter(e=>e.label!==label&&terms.includes(e.label)).map(e=>zh?e.name:e.label).join(zh?'、':', ')||'—'))))))
   }
   return function ModalityGuide({ path = root }) {
     const { language } = useLanguage();

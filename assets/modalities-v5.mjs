@@ -14,7 +14,8 @@ export const modalityGroups = [
     ['antibody hashing measurement', '抗体条形码测量', 'Measures antibody-linked sample barcodes on individual cells. These tags help identify each cell’s sample of origin, rather than measuring protein abundance.', '读取单细胞上与抗体相连的样本条形码，用于判断细胞来自哪个样本，不等同于蛋白丰度测量。'],
     ['copy-number variation', '拷贝数变异', 'Records gains or losses of copies of genomic segments relative to a reference or baseline.', '记录基因组片段相对于参考或基线的拷贝数增加或减少。'],
   ]],
-  ['Image', '图像', [
+  ['Images and Spatial Data', '图像与空间数据', [
+    ['3D point cloud', '三维点云', 'A set of sampled positions in three-dimensional space, often recorded by LiDAR. Each point has an XYZ coordinate, and may also carry a measured attribute.', '在三维空间中采样的一组位置，常由激光雷达获取。每个点包含 XYZ 坐标，有时还附带测量属性。'],
     ['RGB image', 'RGB 图像', 'A 2D raster with red, green, and blue channels. It includes ordinary color photos and three-channel false-color composites.', '由红、绿、蓝三个通道构成的二维图像，包括普通彩照和已经合成为三通道的假彩色图像。'],
     ['elevation raster (DEM)', '高程栅格（DEM）', 'A grid whose cells store elevation values, describing the height of terrain or a surface across a geographic area.', '用规则网格记录地理区域内地表或地物表面的高程。像素值表示高度，不是颜色。'],
     ['multispectral image', '多光谱图像', 'Several selected wavelength bands measured across the same scene, often including near infrared.', '在同一片区域记录多个选定波段的影像，常包含可见光和近红外。'],

@@ -1,3 +1,5 @@
+import { inputKinds } from "./catalog-view.mjs?v=19";
+
 // The only dataset detail template. Data and preview presentation are selected
 // through the public catalogue, never through the current page URL.
 const base = new URL("../catalog-data/v1/", import.meta.url);
@@ -50,7 +52,7 @@ export function createDatasetDetail({
   }
 
   function Section({ title, icon: Icon, extra = null, children, id }) {
-    return hs("section", { className: "detail-section", "data-section": id, children: [
+    return hs("section", { className: "detail-section", id, "data-section": id, children: [
       hs("div", { className: "section-heading", children: [
         hs("h2", { children: [Icon ? h(Icon, { size: 18 }) : null, " ", title] }), extra,
       ] }), children,
@@ -77,32 +79,48 @@ export function createDatasetDetail({
     ] });
   }
 
+  const countUnitsZh = {
+    "paired tree crowns": "条配对树冠记录", "60 m forest patches": "个 60 米林地样区",
+    "activity segments": "个活动片段", "radio sources": "个射电源", "synchronized windows": "个同步时间窗",
+    "gas exposures": "次气体暴露记录", "hourly forecasts": "次逐小时预测", "hourly observations": "条每小时观测",
+    "ten-minute observations": "条十分钟观测", "ten-second windows": "个十秒时间窗", "drug–target pairs": "个药物与靶点配对",
+    "product descriptions": "条商品描述", "articles": "篇文章", "reviews": "条评价", "product listings": "条商品记录",
+    "question–answer records": "条问答记录", "book listings": "条图书记录", "job postings": "条招聘信息",
+    "wine reviews": "条葡萄酒评论", "campaigns": "个众筹项目", "listings": "条房源记录",
+  };
+
   function Overview({ data }) {
     const { language, t } = useLanguage();
     const zh = language === "zh";
     const local = (en, cn) => zh ? cn : en;
-    // One row per declared input. Inputs sharing a kind are still distinct modalities
-    // (for example X-ray catalogue measurements and optical/infrared catalogue features).
-    const modalityRows = data.inputs.map((input, index) => {
-      const title = t(input.kind);
-      const formatted = formatInput(input, t);
+    // Several declared input fields can share the same source modality.
+    const inputRows = data.inputs.map((input, index) => {
+      const title = inputKinds(input).map(t).join(local(" / ", "／"));
+      const formatted = formatInput({ ...input, notes: null }, t);
       const name = input.name ? t(input.name) : "";
       let value = formatted && formatted !== title ? formatted : "";
       if (!value && name && name.toLowerCase() !== title.toLowerCase()) value = name;
       if (value.startsWith(title + " (") && value.endsWith(")")) value = value.slice(title.length + 2, -1);
-      return [local("Modality " + (index + 1), "模态" + (index + 1)),
+      return [local("Input " + (index + 1), "输入" + (index + 1)),
         value ? title + local(" (", "（") + value + local(")", "）") : title];
     });
     // Keep the label and stable position even when the catalogue has no value.
+    const license = data.license?.replace(/^cc-(by(?:-nc)?(?:-nd|-sa)?)-(\d\.\d)$/i,
+      (_, kind, version) => "CC " + kind.toUpperCase() + " " + version);
     const rows = [
       [local("Domain", "领域"), t(data.domain)],
       [local("Task", "任务"), (data.tasks?.length ? data.tasks : [data.task]).filter(Boolean).map(t).join(" / ") || local("Not confirmed", "未确认")],
-      [local("Record count", "记录数量"), t(formatCount(data, language))],
-      ...modalityRows,
+      [local("Record count", "记录数量"), zh && Number.isFinite(data.count) && countUnitsZh[data.unit]
+        ? data.count.toLocaleString("zh-CN") + " " + countUnitsZh[data.unit] : t(formatCount(data, language))],
+      ...inputRows,
       [local("Dataset ID", "数据集 ID"), h("code", { children: data.id })],
       [local("Main metric", "主指标"), data.metric ?? t("Not configured")],
-      [local("License", "许可证"), data.license ? h(Link, {
-        className: "detail-link", to: "/licenses/" + licenseSlug(data.license), children: t(data.license),
+      [local("License", "许可证"), license === "Verify source terms before redistribution"
+        ? local(license, "再分发前请核查原始数据的许可条款")
+        : license ? h(Link, {
+        className: "detail-link", to: "/licenses/" + licenseSlug(license), children:
+          zh && license === "Benchmark derivative CC BY-NC-SA 4.0; check upstream separately"
+            ? "基准衍生版本采用 CC BY-NC-SA 4.0，原始数据许可请另行核查" : t(license),
       }) : t("Not confirmed")],
     ];
     return h("section", { className: "detail-section", "data-section": "overview",
@@ -198,13 +216,18 @@ export function createDatasetDetail({
         const lines = text.trim().split(/\r?\n/).filter(Boolean);
         if (lines.length < 2) throw new Error("not a series");
         const header = lines[0].split(',').map(x => x.trim());
-        const rows = lines.slice(1).map(line => line.split(',').map(x => x.trim()));
+        const parseValue = cell => {
+          const value = cell.trim();
+          const number = Number(value);
+          return value && Number.isFinite(number) ? number : null;
+        };
+        const rows = lines.slice(1).map(line => line.split(",").map(parseValue));
         const numeric = header.map((_, i) =>
-          rows.filter(r => r[i] !== "" && Number.isFinite(Number(r[i]))).length >= Math.max(2, rows.length * 0.5));
-        const cols = header.map((h, i) => i).filter(i => numeric[i]).slice(0, 6);
+          rows.filter(row => Number.isFinite(row[i])).length >= Math.max(2, rows.length * 0.5));
+        const cols = header.map((_, i) => i).filter(i => numeric[i]).slice(0, 6);
         if (!cols.length) throw new Error("no numeric columns");
-        const points = rows.map((r, x) => ({ x, values: cols.map(i => r[i] === "" ? null : Number(r[i])) }))
-          .filter(p => p.values.some(v => v !== null));
+        const points = rows.map((row, x) => ({ x, values: cols.map(i => row[i] ?? null) }))
+          .filter(point => point.values.some(Number.isFinite));
         return { labels: cols.map(i => header[i]), points };
       };
       const parseArray = data => {
@@ -230,10 +253,13 @@ export function createDatasetDetail({
       ? series.points.filter((_, i) => i % Math.ceil(series.points.length / maxPoints) === 0)
       : series.points;
     const n = points.length;
-    const values = points.flatMap(p => p.values).filter(v => v !== null);
+    const values = points.flatMap(point => point.values).filter(Number.isFinite);
+    if (!values.length) return h(MediaPreview, { m: modality });
     const lo = Math.min(...values), hi = Math.max(...values);
+    const scale = Math.max(Math.abs(lo), Math.abs(hi)) || 1;
+    const upper = hi / scale, span = upper - lo / scale;
     const x = i => 44 + 306 * (n <= 1 ? 0 : i / (n - 1));
-    const y = v => 18 + 139 * (hi === lo ? 0.5 : (hi - v) / (hi - lo));
+    const y = value => 18 + 139 * (span ? (upper - value / scale) / span : 0.5);
     const colors = ["#357edd", "#d64545", "#2f9e44", "#9c36b5", "#e67700", "#0b7285"];
     return hs(Fragment, { children: [
       h("h3", { children: modality.previewTitle || (zh ? "时间序列" : "Time series") }),
@@ -241,7 +267,7 @@ export function createDatasetDetail({
         "aria-label": zh ? "时间序列预览" : "Time series preview", children: [
           h("path", { d: "M44 18V157H350", fill: "none", stroke: "currentColor", opacity: .45 }),
           ...series.labels.map((label, c) => {
-            const coords = points.map((p, i) => p.values[c] === null ? null : [x(i), y(p.values[c])]).filter(Boolean);
+            const coords = points.flatMap((point, i) => Number.isFinite(point.values[c]) ? [[x(i), y(point.values[c])]] : []);
             if (coords.length < 2) return null;
             return h("polyline", { points: coords.map(([cx, cy]) => cx.toFixed(1) + "," + cy.toFixed(1)).join(" "),
               fill: "none", stroke: colors[c % colors.length], strokeWidth: 1.25 });
@@ -273,32 +299,109 @@ export function createDatasetDetail({
           onClick: () => setIndex(x => x + 1), children: h(NextIcon, { size: 16 }) }),
       ] }),
     ] }) : null;
-    const matchInput = modality => data.inputs.find(input => input.field === modality.name);
+    const matchInput = modality => (data.previewInputs ?? data.inputs).find(input => input.field === modality.name);
     const tiles = sample ? h("div", { className: "sample-grid catalog-preview-grid", children: sample.modalities.map((value, i) =>
       h("article", { className: "real-modality", "data-preview-item": value.name, children:
         value.renderer === "series" ? h(Series, { modality: value })
           : value.renderer && value.url ? h(Curve, { modality: value, input: matchInput(value) })
           : h(MediaPreview, { m: value, displayName: matchInput(value)?.name }),
       }, `${index}:${i}`)) }) : null;
-    const unavailable = (preview.kind === "unavailable" ? null : preview.reason[language]) ??
-      (zh ? "暂无可公开预览的样本。" : "No public sample preview is available.");
+    const unavailable = preview.reason?.[language] ??
+      (zh ? "暂无公开样本预览。" : "Public sample preview unavailable.");
+    const structureLink = h("a", { href: "#structure", className: "detail-link",
+      children: zh ? "查看数据结构" : "View dataset structure" });
     return h(Section, { id: "preview", title: zh ? "数据预览" : "Data Preview", icon: PreviewIcon, extra: controls,
       children: h("div", { className: "catalog-preview-body", children: tiles
         ? hs(Fragment, { children: [
           preview.kind === "unpaired" ? h("p", { className: "detail-note", children: unavailable }) : null, tiles,
         ] })
         : ["local", "unpaired"].includes(preview.kind) && !result.data ? h(Status, { result })
-        : h("p", { className: "detail-note", children: unavailable }),
+        : hs("p", { className: "detail-note", children: [unavailable, " ", structureLink] }),
       }),
     });
+  }
+
+  function TaskDetails({ data }) {
+    const { language, t } = useLanguage();
+    const zh = language === "zh";
+    const local = (en, cn) => zh ? cn : en;
+    const tasks = data.taskDetails ?? [];
+    if (!tasks.length) return null;
+    const show = value => Array.isArray(value) ? value.join(" / ") : value;
+    const types = {
+      classification: local("Classification", "分类"),
+      binary_classification: local("Binary classification", "二分类"),
+      multiclass_classification: local("Multiclass classification", "多类别单标签分类"),
+      multilabel_classification: local("Multilabel classification", "多标签分类"),
+      regression: local("Regression", "回归"),
+    };
+    const protocolName = protocol => protocol.id === protocol.defaultProtocol
+      ? protocol.id + local(" (default)", "（默认）") : protocol.id;
+    return hs("div", { className: "catalog-task-details", children: [
+      h("h3", { children: local("Benchmark tasks", "评测任务") }),
+      ...tasks.map(task => {
+        const inputLabel = field => {
+          const input = data.inputs.find(item => item.field === field);
+          return input ? field + " · " + inputKinds(input).map(t).join(local(" / ", "／")) : field;
+        };
+        const protocols = task.protocols ?? [];
+        const properties = [
+          [local("Task type", "任务类型"), types[task.type] ?? t(task.type)],
+          [local("Inputs", "输入"), show((task.inputFields ?? []).map(inputLabel))],
+          [local("Target", "预测目标"), show(task.target)],
+          [local("Metric", "指标"), show(task.metric)],
+          [local("Default protocol", "默认协议"), task.defaultProtocol],
+        ].filter(([, value]) => value);
+        return hs("details", { "data-task-id": task.id, children: [
+          h("summary", { children: h("code", { children: task.id }) }),
+          h("dl", { children: properties.map(([label, value]) =>
+            hs(Fragment, { children: [h("dt", { children: label }), h("dd", { children: String(value) })] }, label)) }),
+          protocols.length ? h("ul", { children: protocols.map(protocol => {
+            const description = zh ? protocol.descriptionZh ?? protocol.description : protocol.description;
+            const scope = zh ? protocol.evaluationScopeZh ?? protocol.evaluationScope : protocol.evaluationScope;
+            return hs("li", { children: [
+              h("code", { children: protocolName({ ...protocol, defaultProtocol: task.defaultProtocol }) }),
+              description ? h("p", { children: description }) : null,
+              scope ? h("p", { children: local("Evaluation scope", "评估范围") + " · " + scope }) : null,
+            ] }, protocol.id);
+          }) }) : null,
+        ] }, task.id);
+      }),
+    ] });
+  }
+
+  function AuditDetails({ data }) {
+    const { language } = useLanguage();
+    const zh = language === "zh";
+    const local = (en, cn) => zh ? cn : en;
+    const audit = data.evaluation ?? data.auditDetails;
+    if (!audit) return null;
+    const counts = audit.counts ?? data.splitCounts;
+    const roles = [
+      ["train", local("Train", "训练集")],
+      ["val", local("Validation", "验证集")],
+      ["test", local("Test", "测试集")],
+    ];
+    const split = zh ? audit.summaryZh ?? audit.splitZh : audit.summaryEn ?? audit.splitEn;
+    const limits = zh ? audit.notesZh ?? audit.limitsZh : audit.notesEn ?? audit.limitsEn;
+    if (!counts && !split && !limits) return null;
+    return hs("div", { className: "catalog-task-details", "data-audit-details": true, children: [
+      h("h3", { children: local("Evaluation data", "评测数据") }),
+      counts ? h("dl", { children: roles.map(([key, label]) => hs(Fragment, { children: [
+        h("dt", { children: label }),
+        h("dd", { children: counts[key] == null ? "—" : counts[key].toLocaleString(zh ? "zh-CN" : "en-US") }),
+      ] }, key)) }) : null,
+      split ? h("p", { children: split }) : null,
+      limits ? h("p", { children: limits }) : null,
+    ] });
   }
 
   function Structure({ data }) {
     const { language, t } = useLanguage();
     const zh = language === "zh";
-    const declared = data.structure.length === 0;
+    const declared = !data.structure?.length;
     const fields = declared ? data.inputs.map(input => ({
-      field: input.field, type: t(input.kind), description: input.name,
+      field: input.field, type: input.inputStructure ?? input.input_structure ?? inputKinds(input).map(t).join(" / "), description: input.name,
     })) : data.structure;
     return hs(Section, { id: "structure", title: zh ? "数据结构" : "Dataset Structure", icon: StructureIcon, children: [
       declared && h("p", { className: "detail-note", children: zh
@@ -313,6 +416,8 @@ export function createDatasetDetail({
           h("td", { children: zh && field.descriptionZh ? field.descriptionZh : t(field.description ?? "—") }),
         ] }, i)) }),
       ] }) }),
+      h(TaskDetails, { data }),
+      h(AuditDetails, { data }),
     ] });
   }
 
