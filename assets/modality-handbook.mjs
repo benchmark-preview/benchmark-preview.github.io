@@ -215,9 +215,6 @@ export function createModalityGuide(React, h, useLanguage, Link) {
               navigate(root, {}, tr('Back to the modality guide', '返回模态手册')))
             : h(React.Fragment, null,
               h('h1', null, tr('Modality Guide', '模态手册')),
-              h('p', { className: 'md-lead' },
-                tr('39 input modalities across eight groups. Each article covers the modality, its data representation, common applications, feature extraction and related datasets.',
-                  '8 类 39 种输入模态。每篇介绍一种模态的基本概念、数据表示、常见应用、特征提取与相关数据集。')),
               h('div', { className: 'md-search', role: 'search', 'aria-label': tr('Search modalities', '搜索模态') },
                 h('label', { htmlFor: 'modality-search' }, tr('Search modalities', '搜索模态')),
                 h('input', { type: 'search', id: 'modality-search', value: query,
