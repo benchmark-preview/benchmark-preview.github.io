@@ -16,7 +16,7 @@ export const modalityGroups = [
   ['Point Cloud', '点云', [
     ['3D point cloud', '三维点云', 'A set of sampled positions in three-dimensional space, often recorded by LiDAR. Each point has an XYZ coordinate, and may also carry a measured attribute.', '在三维空间中采样的一组位置，常由激光雷达获取。每个点包含 XYZ 坐标，有时还附带测量属性。'],
   ]],
-  ['Images and Spatial Data', '图像与空间数据', [
+  ['Images', '图像', [
     ['RGB image', 'RGB 图像', 'A 2D raster with red, green, and blue channels. It includes ordinary color photos and three-channel false-color composites.', '由红、绿、蓝三个通道构成的二维图像，包括普通彩照和已经合成为三通道的假彩色图像。'],
     ['elevation raster (DEM)', '高程栅格（DEM）', 'A grid whose cells store elevation values, describing the height of terrain or a surface across a geographic area.', '用规则网格记录地理区域内地表或地物表面的高程。像素值表示高度，不是颜色。'],
     ['multispectral image', '多光谱图像', 'Several selected wavelength bands measured across the same scene, often including near infrared.', '在同一片区域记录多个选定波段的影像，常包含可见光和近红外。'],
