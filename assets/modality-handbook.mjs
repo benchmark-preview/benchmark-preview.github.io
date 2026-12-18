@@ -1,12 +1,12 @@
 import {illustration} from './atlas.mjs?v=16';
-import {readings, examples, methods} from './reading-zh.mjs?v=18';
-import { notes } from './field-notes.mjs?v=19';
+import {readings, examples, methods} from './reading-zh.mjs?v=21';
+import { notes } from './field-notes.mjs?v=21';
 import { guideCatalog } from './guide-catalog.mjs?v=19';
-import { modalityGroups } from './modalities-v5.mjs?v=19';
+import { modalityGroups } from './modalities-v5.mjs?v=21';
 import { modalitySlug } from './modality-details.mjs';
-import { articles } from './modality-articles.mjs?v=19';
-import { renderDiagram } from './modality-diagrams.mjs?v=6';
-import { figures, plates } from './modality-figures.mjs?v=19';
+import { articles } from './modality-articles.mjs?v=21';
+import { renderDiagram } from './modality-diagrams.mjs?v=21';
+import { figures, plates } from './modality-figures.mjs?v=21';
 
 const root = '/modalities/';
 const entries = modalityGroups.flatMap(([group, groupZh, terms]) =>
@@ -43,7 +43,7 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
     React.useEffect(()=>{
       if(!demo) return
       let current=true
-      const module=slug==='speech'?import('./speech-example.mjs?v=15'):import('./rgb-image-example.mjs?v=15')
+      const module=slug==='speech'?import('./speech-example.mjs?v=15'):import('./rgb-image-example.mjs?v=21')
       module.then(value=>{if(current)setExample(value)})
       return ()=>{current=false}
     },[demo,slug])
@@ -91,6 +91,8 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
     const draw=()=>{
       if(slug==='radio-astronomical-image'&&index===1)return null
       const plate=plates[slug+'/'+index]
+      if(!plate && ['ecg','emg','eog','meg','fnirs','eeg','inertial-signal','general-time-series'].includes(slug))
+        return renderDiagram(h,data.diagram,zh,index>=2,slug)
       if(!plate)return illustration(h,slug,index,zh)
       const title=t(plate.en,plate.zh)
       const images=plate.photos.map(f=>preview(f,plate.photos.length>1?f.title:title))
@@ -100,6 +102,9 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
     }
     const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
     if(index===0){
+      if (!pic && slug !== 'multispectral-image') {
+        return fragment(p(data.overview[+zh]),extra,renderDiagram(h,data.diagram,zh,false,slug))
+      }
       const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:[pic]
       if(slug==='radio-astronomical-image'){
         const companion=plates[slug+'/1']

@@ -9,12 +9,25 @@ assert(response.ok);
 const datasets = await response.json();
 const byId = new Map(datasets.map(dataset => [dataset.id, dataset]));
 const groups = catalogGroups(datasets);
-assert.equal(groups.length, 128);
-assert.equal(taskCount(datasets), 187);
-assert.equal(new Set(datasets.flatMap(datasetKinds)).size, 37);
-for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_ucla"]) {
+assert.equal(groups.length, 126);
+assert.equal(taskCount(datasets), 177);
+assert.equal(new Set(datasets.flatMap(datasetKinds)).size, 39);
+for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_ucla", "crysmtm", "freesolv"]) {
   assert(!byId.has(id), id + " remains in the published index");
   assert.equal((await fetch(base + "/datasets/" + id + "/")).status, 404, id + " remains routable");
+}
+const tcga = byId.get("tcga_six_omics");
+assert.deepEqual(tcga.inputs.map(input => input.field), ["cnv", "methylation", "mirna", "rnaseq", "rppa"]);
+const tcgaSamples = await (await fetch(base + "/catalog-data/v1/samples/tcga_six_omics.json")).json();
+for (const sample of tcgaSamples) {
+  assert.deepEqual(sample.modalities.map(input => input.name), tcga.inputs.map(input => input.field));
+}
+for (const [id, field, modality] of [
+  ["bidmc", "ecg", "ECG"],
+  ["hhar", "accelerometer", "Inertial Signal"],
+  ["cy_bench", "weather", "General Time Series"],
+]) {
+  assert.equal(byId.get(id).inputs.find(input => input.field === field).source_modality, modality);
 }
 const hashing = byId.get("gse175702");
 assert.deepEqual(hashing.inputs.map(input => input.field), ["rna", "protein"]);
@@ -177,7 +190,7 @@ try {
       await page.getByRole("link", { name: /Kickstarter/i }).waitFor();
 
       for (const [id, kind, inputCount] of [
-        ["uci_gas_sensor_drift", zh ? "时间序列" : "time series", 16],
+        ["uci_gas_sensor_drift", zh ? "通用时间序列" : "general time series", 16],
         ["uci_air_quality", zh ? "属性字段" : "attributes", 2],
       ]) {
         const data = byId.get(id);

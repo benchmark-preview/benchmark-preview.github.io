@@ -44,9 +44,9 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
       ...[19,33,47,61].map(y=>line(13,y,134,y,edge)),
       ...Array.from({length:17},(_,i)=>circle(16+(i*29+seed)%114,19+14*((i*7+Math.floor(i/3))%4),3.2,i%2?mint:accent))];
     if (kind==='graph') {
-      const points=slug==='skeleton'?[[70,10],[70,27],[48,35],[92,35],[35,53],[107,53],[70,49],[54,66],[86,66]]
+      const points=slug==='skeletal-motion'?[[70,10],[70,27],[48,35],[92,35],[35,53],[107,53],[70,49],[54,66],[86,66]]
         : [[24,35],[46,19],[72,27],[98,14],[112,39],[79,53],[52,55],[126,62],[18,64]];
-      const edges=slug==='skeleton'?[[0,1],[1,2],[1,3],[2,4],[3,5],[1,6],[6,7],[6,8]]
+      const edges=slug==='skeletal-motion'?[[0,1],[1,2],[1,3],[2,4],[3,5],[1,6],[6,7],[6,8]]
         : [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,0],[4,7],[0,8]];
       return [...edges.map(([a,b])=>line(...points[a],...points[b],accent)),...points.map(([x,y],i)=>circle(x,y,4.8,i%3?mint:accent))];
     }
@@ -59,7 +59,7 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
       : [rect(12,12,120,52,tint),line(25,25,119,25,accent,3),line(25,38,99,38,mint,3),line(25,51,108,51,accent,3)];
   };
   const rightType = ['elevation-raster-dem','sar-image','rgb-image','depth-map','microscopy-image','oct-volume'].includes(slug)?'map'
-    : ['earth-climate-time-series','time-series'].includes(slug)?'signal'
+    : slug==='general-time-series'?'signal'
     : ['text','source-code','smiles','protein-sequence'].includes(slug)?'tokens':'result-label';
   const [leftLabel,rightLabel]=usage?[representation,purpose]:[source,representation];
   const labelSize=(v)=>zh?(v.length>11?14:17):(v.length>24?14:v.length>20?15:17);

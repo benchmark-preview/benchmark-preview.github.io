@@ -210,7 +210,17 @@ export const figures = {
     "zh": "能连续记录场景深度的 Kinect 设备",
     "en": "A Kinect depth capture device"
   },
-  "time-series": {
+  "inertial-signal": {
+    "url": "/assets/handbook-media/time-series-1.png",
+    "source": "https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones",
+    "title": "UCI HAR",
+    "author": "Davide Anguita et al.",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "zh": "步行时的三轴加速度",
+    "en": "Three axes of acceleration while walking"
+  },
+  "ecg": {
     "url": "/assets/handbook-media/time-series.webp",
     "source": "https://commons.wikimedia.org/wiki/File:12_lead_ECG_of_a_26_year_old_male.jpg",
     "title": "12 lead ECG of a 26 year old male.jpg",
@@ -230,7 +240,7 @@ export const figures = {
     "zh": "语音波形与对应的声谱图",
     "en": "Speech waveform and spectrogram"
   },
-  "general-audio": {
+  "non-speech-audio": {
     "url": "/assets/handbook-media/general-audio.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Parus_major_sonagram.jpg",
     "title": "Parus major sonagram.jpg",
@@ -240,7 +250,7 @@ export const figures = {
     "zh": "大山雀鸣声的频率轨迹",
     "en": "Great tit song on a sonagram"
   },
-  "earth-climate-time-series": {
+  "general-time-series": {
     "url": "/assets/handbook-media/earth-climate-time-series.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Automatic_Rain_gauge(Interior).JPG",
     "title": "Automatic Rain gauge(Interior).JPG",
@@ -250,7 +260,7 @@ export const figures = {
     "zh": "自动雨量计记录降水随时间的变化",
     "en": "An automatic rain gauge"
   },
-  "spectrum": {
+  "spectral-signal": {
     "url": "/assets/handbook-media/spectrum.webp",
     "source": "https://commons.wikimedia.org/wiki/File:11_(Na_I)_NIST_ASD_emission_spectrum.png",
     "title": "11 (Na I) NIST ASD emission spectrum.png",
@@ -260,7 +270,7 @@ export const figures = {
     "zh": "钠原子的发射谱线",
     "en": "Atomic emission lines of sodium"
   },
-  "neural-signal": {
+  "eeg": {
     "url": "/assets/handbook-media/neural-signal.webp",
     "source": "https://commons.wikimedia.org/wiki/File:EEG_Experiment.jpg",
     "title": "EEG Experiment.jpg",
@@ -270,7 +280,7 @@ export const figures = {
     "zh": "采集多通道脑电的实验场景",
     "en": "Recording a multichannel EEG"
   },
-  "skeleton": {
+  "skeletal-motion": {
     "url": "/assets/handbook-media/skeleton.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Body_Motion_Capture.jpg",
     "title": "Body Motion Capture.jpg",
@@ -280,7 +290,7 @@ export const figures = {
     "zh": "动作捕捉现场及屏幕上的骨架",
     "en": "Motion capture and the tracked skeleton"
   },
-  "light-curve": {
+  "astronomical-light-curve": {
     "url": "/assets/handbook-media/light-curve.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Delta_Cephei_lightcurve.jpg",
     "title": "Delta Cephei lightcurve.jpg",
@@ -1317,7 +1327,7 @@ export const plates = {
       }
     ]
   },
-  "time-series/1": {
+  "inertial-signal/1": {
     "zh": "步行时手机三个轴的总加速度，每个窗口包含 128 个采样点",
     "en": "Three axes of total acceleration while walking",
     "photos": [
@@ -1333,7 +1343,7 @@ export const plates = {
       }
     ]
   },
-  "time-series/2": {
+  "inertial-signal/2": {
     "zh": "上楼时的三轴角速度，峰值出现的先后顺序反映手机的转动",
     "en": "Angular velocity while climbing stairs",
     "photos": [
@@ -1349,7 +1359,7 @@ export const plates = {
       }
     ]
   },
-  "time-series/3": {
+  "inertial-signal/3": {
     "zh": "站立时重力主要落在一个轴上。逐窗去均值会消除这部分姿态信息",
     "en": "Gravity dominates one axis while standing",
     "photos": [
@@ -1365,7 +1375,7 @@ export const plates = {
       }
     ]
   },
-  "general-audio/1": {
+  "non-speech-audio/1": {
     "zh": "小提琴声的频谱，横向延伸的亮带显示持续的频率成分",
     "en": "Sustained frequencies in a violin spectrogram",
     "photos": [
@@ -1381,7 +1391,7 @@ export const plates = {
       }
     ]
   },
-  "general-audio/2": {
+  "non-speech-audio/2": {
     "zh": "雷尼尔山的声景记录，鸟鸣、昆虫和飞机声出现在不同频带",
     "en": "Birds, insects and aircraft in a Mount Rainier soundscape",
     "photos": [
@@ -1397,7 +1407,7 @@ export const plates = {
       }
     ]
   },
-  "general-audio/3": {
+  "non-speech-audio/3": {
     "zh": "海豚发声的时频图，短促的脉冲和连续的哨声具有不同轮廓",
     "en": "Dolphin clicks and whistles in a spectrogram",
     "photos": [
@@ -1413,7 +1423,7 @@ export const plates = {
       }
     ]
   },
-  "earth-climate-time-series/1": {
+  "general-time-series/1": {
     "zh": "翻斗式雨量计的记录纸，曲线每上升一格代表一次固定的降雨增量",
     "en": "Rainfall recorded by a tipping-bucket gauge",
     "photos": [
@@ -1429,7 +1439,7 @@ export const plates = {
       }
     ]
   },
-  "earth-climate-time-series/2": {
+  "general-time-series/2": {
     "zh": "农田产量的空间分布，比较年度变化时需保留地块边界",
     "en": "Field yield variation across a farm",
     "photos": [
@@ -1445,7 +1455,7 @@ export const plates = {
       }
     ]
   },
-  "earth-climate-time-series/3": {
+  "general-time-series/3": {
     "zh": "翻斗机构每次翻转对应一定水量，按时间窗统计次数即可汇总降雨",
     "en": "A tipping mechanism records discrete rainfall increments",
     "photos": [
@@ -1461,7 +1471,7 @@ export const plates = {
       }
     ]
   },
-  "earth-climate-time-series/4": {
+  "general-time-series/4": {
     "zh": "雨量计的观测位置决定它与哪片遥感区域对应",
     "en": "A rain gauge measures precipitation at one location",
     "photos": [
@@ -1477,7 +1487,7 @@ export const plates = {
       }
     ]
   },
-  "neural-signal/1": {
+  "eeg/1": {
     "zh": "可见明显 α 节律的多通道脑电记录",
     "en": "Multichannel EEG with prominent alpha rhythm",
     "photos": [
@@ -1493,7 +1503,7 @@ export const plates = {
       }
     ]
   },
-  "neural-signal/2": {
+  "eeg/2": {
     "zh": "电极帽上的不同位置对应不同记录通道",
     "en": "Electrode positions on an EEG cap",
     "photos": [
@@ -1509,7 +1519,7 @@ export const plates = {
       }
     ]
   },
-  "neural-signal/3": {
+  "eeg/3": {
     "zh": "脑电中的伪迹可能同时影响多个通道",
     "en": "Artefacts in a human EEG recording",
     "photos": [
@@ -1525,7 +1535,7 @@ export const plates = {
       }
     ]
   },
-  "skeleton/1": {
+  "skeletal-motion/1": {
     "zh": "面部动作捕捉的标记点，点的编号决定后续轨迹的对应关系",
     "en": "Facial motion capture markers",
     "photos": [
@@ -1541,7 +1551,7 @@ export const plates = {
       }
     ]
   },
-  "skeleton/2": {
+  "skeletal-motion/2": {
     "zh": "竞走中的手臂摆动和腿部支撑，关节点可用来比较步态",
     "en": "Arm swing and stance in race walking",
     "photos": [
@@ -1557,7 +1567,7 @@ export const plates = {
       }
     ]
   },
-  "skeleton/4": {
+  "skeletal-motion/4": {
     "zh": "动作捕捉现场，多个相机需要共享空间参照",
     "en": "A motion capture setup",
     "photos": [
@@ -1573,7 +1583,7 @@ export const plates = {
       }
     ]
   },
-  "light-curve/1": {
+  "astronomical-light-curve/1": {
     "zh": "小行星 Penelope 的测光记录，离散观测点随时间起伏",
     "en": "Photometry of asteroid 201 Penelope",
     "photos": [
@@ -1589,7 +1599,7 @@ export const plates = {
       }
     ]
   },
-  "light-curve/2": {
+  "astronomical-light-curve/2": {
     "zh": "小行星掩星造成的短暂亮度下降",
     "en": "A short dip caused by an asteroid occultation",
     "photos": [
@@ -1605,7 +1615,7 @@ export const plates = {
       }
     ]
   },
-  "light-curve/3": {
+  "astronomical-light-curve/3": {
     "zh": "WASP-77Ab 凌星前后的亮度变化与拟合曲线",
     "en": "Transit light curve of WASP-77Ab",
     "photos": [
@@ -1621,7 +1631,7 @@ export const plates = {
       }
     ]
   },
-  "light-curve/4": {
+  "astronomical-light-curve/4": {
     "zh": "船底座 η 的长期测光记录，颜色区分不同观测序列",
     "en": "Long-term photometry of Eta Carinae",
     "photos": [

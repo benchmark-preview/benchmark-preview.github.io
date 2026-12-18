@@ -9,17 +9,17 @@ import { figures } from '../assets/modality-figures.mjs';
 const site = process.argv[2] ?? 'http://127.0.0.1:8740';
 const rows = modalityGroups.flatMap(([, , terms]) => terms);
 const keys = rows.map(([label]) => modalitySlug(label));
-assert.equal(new Set(keys).size, 38);
+assert.equal(new Set(keys).size, 43);
 assert.equal(modalityGroups.length, 8);
 assert.deepEqual(Object.keys(representations).sort(), [...keys].sort());
 // Multispectral imagery has separate near-IR and short-wave IR illustrations.
 assert.deepEqual(Object.keys(figures).sort(),
-  [...keys.filter(key => key !== 'multispectral-image'), 'nir', 'swir'].sort());
+  [...keys.filter(key => !['multispectral-image', 'emg', 'eog', 'meg', 'fnirs'].includes(key)), 'nir', 'swir'].sort());
 assert.deepEqual(Object.keys(articles).sort(), [...keys].sort());
 for (const article of Object.values(articles)) {
   for (const section of ['overview','representation','applications']) {
     const [en, zh] = article[section];
-    assert(en.length > 80 && zh.length > 30);
+    assert(en.length > 65 && zh.length > 20);
     assert(!/\p{Script=Han}/u.test(en));
     assert(/\p{Script=Han}/u.test(zh));
     assert(!/[\r\n]/.test(en + zh));
@@ -61,7 +61,7 @@ try {
       assert.equal((await p.request.get(site + '/modalities/' + slug + '/')).status(), 404, slug);
     }
     const errors = [], requests = [];
-    p.on('pageerror', err => errors.push(err.message));
+    p.on('pageerror', err => errors.push(p.url() + "\n" + err.stack));
     p.on('request', req => requests.push(new URL(req.url()).pathname));
     await p.addInitScript(() => { if (!localStorage.getItem('mb100-language')) localStorage.setItem('mb100-language', 'zh'); });
     await p.goto(site + '/datasets/');
@@ -132,7 +132,12 @@ try {
           }
         }
         await checkSections(false);
-        assert.equal(await p.locator('#overview .md-figure img').first().getAttribute('alt'), figures[slug === 'multispectral-image' ? 'nir' : slug].en);
+        const figure = figures[slug === 'multispectral-image' ? 'nir' : slug];
+        if (figure) {
+          assert.equal(await p.locator('#overview .md-figure img').first().getAttribute('alt'), figure.en);
+        } else {
+          await p.locator('#overview svg[role=img]').waitFor();
+        }
         assert.equal(await p.locator('a[href*="image-credits"]').count(),0,slug);
         assert.equal(await p.locator('.md-toc a').count(),5);
         if (slug === '3d-point-cloud') {

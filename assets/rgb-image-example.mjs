@@ -2,7 +2,7 @@ export const sections = ["<p>RGB 图像（RGB Image）用红（Red）、绿（Gr
 export function activate(root){const byId=id=>root.querySelector('#'+id);
 const photo=new Image();photo.src=byId('bird').getAttribute('href');
 async function bindProbe(){
- await photo.decode(); if (!root.isConnected) return;
+ await photo.decode(); if (!root.isConnected || !byId('coords')) return;
  const canvas=document.createElement('canvas');
  canvas.width=photo.naturalWidth;
  canvas.height=photo.naturalHeight;

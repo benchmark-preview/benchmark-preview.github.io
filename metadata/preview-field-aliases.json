@@ -66,10 +66,6 @@
       "three-phase motor current": "current",
       "triaxial motor-drive-end vibration": "vibration"
     },
-    "freesolv": {
-      "chemical structure": "structure",
-      "molecular structure (SMILES)": "smiles"
-    },
     "photoswitch": {
       "molecular structure (SMILES)": "smiles"
     }

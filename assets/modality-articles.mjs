@@ -525,28 +525,153 @@ export const articles = {
       ]
     }
   },
-  "time-series": {
+  "inertial-signal": {
     "overview": [
-      "A time series records one or more variables in temporal order. It can come from sensors or other repeated observations; ordering, spacing and interruptions are all part of the data.",
-      "时间序列有序记录一个或多个变量。它可来自传感器或其他重复观测，时间顺序、采样间隔和观测中断都是数据的一部分。"
+      "Motion measurements centred on acceleration and angular velocity, sometimes accompanied by magnetometer, compass or orientation channels.",
+      "以加速度和角速度为核心的运动测量，可附带磁力计、罗盘或姿态通道。"
     ],
     "representation": [
-      "A representation often contains timestamps and a time-by-channel array. Irregular intervals, missing observations and differences in channel units should remain distinguishable.",
-      "常见表示包括时间戳和时间与通道组成的阵列。不规则间隔、缺失观测和不同通道的单位应当能够区分。"
+      "Samples usually carry axis names, units, the sampling rate and the sensor placement or coordinate frame.",
+      "样本通常附带轴名、单位、采样率以及传感器安装位置或坐标系。"
     ],
     "applications": [
-      "Time series are used for forecasting, activity recognition and anomaly detection. Multiple channels can show that two signals change together or that one leads the other.",
-      "时间序列用于预测、活动识别和异常检测。多通道观测可以揭示信号是同步变化，还是一个信号领先另一个。"
+      "Inertial traces capture short movements and support activity recognition across devices and users.",
+      "惯性曲线能记录短时动作，可用于跨设备和跨用户的活动识别。"
     ],
     "diagram": {
       "shape": "signal",
       "labels": [
-        "Timed observations",
-        "Channel traces",
-        "Sequence forecasting",
-        "带时间的观测",
-        "多通道曲线",
-        "序列预测"
+        "Motion sensors",
+        "Axis traces",
+        "Activity recognition",
+        "运动传感器",
+        "轴向曲线",
+        "活动识别"
+      ]
+    }
+  },
+  "ecg": {
+    "overview": [
+      "Electrode measurements of the electrical activity of the heart over time, with one or more leads.",
+      "用一个或多个导联记录心脏电活动随时间的变化。"
+    ],
+    "representation": [
+      "Each lead is a voltage sequence with a known sampling rate and lead identity. Lead geometry affects the waveform.",
+      "每个导联都是带采样率和导联标识的电压序列。电极与导联的空间关系会影响波形。"
+    ],
+    "applications": [
+      "Heart rhythm and beat morphology provide cues for cardiac monitoring and multimodal physiological studies.",
+      "心律和心搏形态为心脏活动监测及多模态生理研究提供信息。"
+    ],
+    "diagram": {
+      "shape": "signal",
+      "labels": [
+        "ECG leads",
+        "Voltage traces",
+        "Rhythm analysis",
+        "心电导联",
+        "电压曲线",
+        "节律分析"
+      ]
+    }
+  },
+  "emg": {
+    "overview": [
+      "Electrical activity associated with muscle activation, recorded by surface or intramuscular electrodes.",
+      "由表面或肌内电极记录与肌肉激活相关的电活动。"
+    ],
+    "representation": [
+      "Voltage traces have electrode or muscle identifiers and sampling information. Some releases supply a derived envelope.",
+      "电压曲线附带电极或肌肉标识与采样信息。有些发布版本提供派生的包络。"
+    ],
+    "applications": [
+      "Activation timing and strength support sleep staging, motion studies and comparisons with synchronized movement.",
+      "肌肉激活时刻及强弱可用于睡眠分期、动作研究及与同步运动记录进行比较。"
+    ],
+    "diagram": {
+      "shape": "signal",
+      "labels": [
+        "Muscle electrodes",
+        "EMG channels",
+        "Activation patterns",
+        "肌肉电极",
+        "肌电通道",
+        "激活模式"
+      ]
+    }
+  },
+  "eog": {
+    "overview": [
+      "Electrical potential differences measured near the eyes that vary with eye movement and blinks.",
+      "在眼睛周围测得的电位差，会随眼球运动和眨眼而变化。"
+    ],
+    "representation": [
+      "One or more channels track potential differences with the acquisition montage, units and sampling rate.",
+      "一个或多个通道记录电位差，同时保留采集电极布局、单位和采样率。"
+    ],
+    "applications": [
+      "Eye movements provide timing cues for sleep staging and for aligning ocular events with brain recordings.",
+      "眼球运动为睡眠分期提供时间线索，也可用于将眼部事件与脑活动记录对齐。"
+    ],
+    "diagram": {
+      "shape": "signal",
+      "labels": [
+        "Periocular electrodes",
+        "EOG channels",
+        "Eye-movement timing",
+        "眼周电极",
+        "眼电通道",
+        "眼球运动时序"
+      ]
+    }
+  },
+  "meg": {
+    "overview": [
+      "Measurements of magnetic fields associated with neural activity, captured by a sensor array over time.",
+      "用传感器阵列连续测量与神经活动相关的磁场。"
+    ],
+    "representation": [
+      "Channel traces are tied to the sensor array geometry, sensor types, measurement units and timing information.",
+      "各通道曲线与传感器阵列几何结构、传感器类型、测量单位及时间信息对应。"
+    ],
+    "applications": [
+      "MEG supports temporal decoding of neural responses and comparison with synchronized stimuli and behaviour.",
+      "脑磁可用于解码神经反应的时间过程，也可与同步刺激和行为记录比较。"
+    ],
+    "diagram": {
+      "shape": "signal",
+      "labels": [
+        "Magnetic sensors",
+        "Sensor traces",
+        "Response decoding",
+        "磁场传感器",
+        "传感器曲线",
+        "反应解码"
+      ]
+    }
+  },
+  "fnirs": {
+    "overview": [
+      "Near-infrared optical measurements of haemodynamic changes, often represented by oxygenated and deoxygenated haemoglobin traces.",
+      "通过近红外光学测量血流动力学变化，常用氧合和脱氧血红蛋白曲线表示。"
+    ],
+    "representation": [
+      "Channels identify source–detector pairs, wavelengths or derived haemoglobin species, units and sample timing.",
+      "通道记录光源和探测器的配对、波长或派生血红蛋白种类，以及测量单位和采样时间。"
+    ],
+    "applications": [
+      "Delayed haemodynamic responses can describe changes across task conditions when aligned to the experimental events.",
+      "把信号与实验事件对齐后，可以利用有时间延迟的血流动力学响应描述不同任务条件。"
+    ],
+    "diagram": {
+      "shape": "signal",
+      "labels": [
+        "Optical channels",
+        "Haemoglobin traces",
+        "Task responses",
+        "光学通道",
+        "血红蛋白曲线",
+        "任务响应"
       ]
     }
   },
@@ -575,10 +700,10 @@ export const articles = {
       ]
     }
   },
-  "general-audio": {
+  "non-speech-audio": {
     "overview": [
-      "General audio covers sound such as environmental events, music and machinery. The recording describes acoustic variation over time whether or not speech is present.",
-      "通用音频涵盖环境声、音乐和机器声等。无论有无言语，它都记录声音随时间的变化。"
+      "Non-speech audio captures environmental events, music, animal calls and machinery. An incidental voice can appear in an environmental recording.",
+      "非语音音频可记录环境事件、音乐、动物鸣叫和机器声。环境录音中也可能偶尔出现人声。"
     ],
     "representation": [
       "A waveform or features derived from music or environmental sounds; the representation alone does not determine the modality. Audio is stored as sampled waveforms, possibly across several channels, or transformed into a spectrogram whose time and frequency axes are explicit.",
@@ -586,7 +711,7 @@ export const articles = {
     ],
     "applications": [
       "Applications include sound-event classification, music tagging and machine monitoring. Combined with video, sound can identify events beyond the camera’s view.",
-      "通用音频用于声音事件分类、音乐标注和设备监测。与视频联合时，声音还能提示镜头之外发生的事件。"
+      "非语音音频用于声音事件分类、音乐标注和设备监测。与视频联合时，声音还能提示镜头之外发生的事件。"
     ],
     "diagram": {
       "shape": "signal",
@@ -600,32 +725,32 @@ export const articles = {
       ]
     }
   },
-  "earth-climate-time-series": {
+  "general-time-series": {
     "overview": [
-      "Observations of Earth or its environment collected over time, such as weather, soil moisture, or satellite vegetation indices. Earth and climate series track variables such as precipitation, temperature or soil moisture for a place or region across time. Seasonality and geographic coverage are central to their interpretation.",
-      "随时间记录的地球与环境观测数据，例如气象、土壤湿度和卫星植被指数。地球与气候时序记录地点或区域内降水、气温、土壤水分等变量的时间变化。季节性和空间覆盖决定了数据如何解释。"
+      "Time-indexed measurements such as weather, financial prices, energy demand, traffic, and industrial process readings. Also includes joint multichannel inputs with heterogeneous sensors.",
+      "按时间记录的气象、金融价格、能源负荷、交通流量和工业过程量等，也包括不同传感器联合输入的多通道时序。"
     ],
     "representation": [
-      "Observations may be indexed by station, region or grid cell and aggregated over days, months or growing seasons. Time zone, aggregation and units affect comparability.",
-      "观测可按站点、区域或栅格编号，并按日、月或生长季汇总。时区、汇总口径和单位会影响可比性。"
+      "Retain timestamps, units and missing values. Depending on the task, a record may have multiple rates or a location or device identifier.",
+      "保留时间戳、单位及缺测标记。根据任务需要，也可记录通道采样率、地点或设备标识。"
     ],
     "applications": [
-      "Such series support drought assessment, climate monitoring and crop-yield prediction. Weather histories provide temporal context for an optical image or static soil map.",
-      "这类数据用于干旱评估、气候监测和作物产量预测。历史天气能为某一时刻的光学影像或静态土壤图补充时间背景。"
+      "Forecasting, anomaly detection and fusion can use earlier observations to explain a later outcome when the task permits it.",
+      "在任务允许的观测截止时刻内，可以利用历史观测做预测、异常检测或与其他模态融合。"
     ],
     "diagram": {
       "shape": "signal",
       "labels": [
-        "Weather measurements",
-        "Regional time series",
-        "Yield prediction",
-        "气象测量",
-        "区域时间序列",
-        "产量预测"
+        "Timed observations",
+        "Channel traces",
+        "Forecasting",
+        "带时间的观测",
+        "多通道曲线",
+        "序列预测"
       ]
     }
   },
-  "spectrum": {
+  "spectral-signal": {
     "overview": [
       "A spectrum measures signal strength across a physical axis such as wavelength, frequency or mass-to-charge ratio. It is not a time series unless the axis actually represents time.",
       "光谱或质谱等谱数据记录信号随波长、频率或质荷比等物理量的变化；如果横轴不是时间，就不能把它当成时间序列。"
@@ -650,32 +775,32 @@ export const articles = {
       ]
     }
   },
-  "neural-signal": {
+  "eeg": {
     "overview": [
-      "Time-varying recordings of brain activity or its physiological correlates, such as EEG, intracortical signals, or fNIRS. Neural signals track activity associated with the nervous system. A recording can describe voltage or another observable related to neural activity, depending on the instrument.",
-      "记录脑活动或其生理相关变化的信号，例如脑电、皮层内信号和功能性近红外信号。神经信号随时间记录与神经系统活动有关的观测。仪器不同，记录的可以是电位，也可以是反映神经活动的其他物理量。"
+      "Scalp electrode recordings of brain electrical activity, described by channel, reference and sampling rate.",
+      "通过头皮电极记录脑部电活动，通道、参考方式和采样率是信号的一部分。"
     ],
     "representation": [
-      "A recording with named channels, sampling times, and measured values or event counts. A sampled recording typically includes a time axis and named sensor channels. Referencing, sampling rates and event markers determine which periods and spatial channels can be compared.",
-      "常见形式包含通道名称、采样时间、测量值或事件计数。采样记录通常包含时间轴和有名称的传感器通道。参考方式、采样率和事件标记决定哪些时段和通道可以比较。"
+      "Channel voltages, sampling rate, electrode identifiers and reference information define an EEG recording.",
+      "脑电记录包含各通道电压、采样率、电极编号和参考方式。"
     ],
     "applications": [
-      "Neural recordings support sleep-stage classification and decoding of task-related responses. Pairing signals with stimulus timing or behaviour helps tie measured changes to an experimental event.",
-      "神经记录用于睡眠分期和任务相关反应的解码。与刺激时刻或行为记录对齐，有助于把信号变化与实验事件联系起来。"
+      "Sleep staging and decoding of event-related responses use the timing and frequency of changes across channels.",
+      "睡眠分期和事件相关反应解码利用各通道变化的时序和频率。"
     ],
     "diagram": {
       "shape": "signal",
       "labels": [
-        "Recorded channels",
-        "Neural time series",
-        "Sleep-stage classification",
-        "记录通道",
-        "神经时间序列",
+        "Scalp electrodes",
+        "Channel voltages",
+        "Sleep staging",
+        "头皮电极",
+        "通道电压",
         "睡眠分期"
       ]
     }
   },
-  "skeleton": {
+  "skeletal-motion": {
     "overview": [
       "A sequence of tracked joint coordinates that represents body pose and motion without storing full video frames. A skeleton represents a body by joint positions and their anatomical connections. It summarizes pose without retaining most information about appearance or surrounding objects.",
       "由按时间排列的关节坐标组成，记录人体姿态和动作，不需要保留完整视频帧。骨架用关节位置及其连接来表示身体。它保留姿态信息，但不保留大部分外观细节和周围物体的信息。"
@@ -700,7 +825,7 @@ export const articles = {
       ]
     }
   },
-  "light-curve": {
+  "astronomical-light-curve": {
     "overview": [
       "A light curve follows the brightness of an astronomical object over time. Periodic variation, sudden brightening and gradual fading reflect different kinds of sources and events.",
       "光变曲线记录天体亮度随时间的变化。周期性起伏、突然变亮和逐渐衰减可反映不同的天体及事件。"

@@ -41,13 +41,6 @@
     "note": "Repository LICENSE may cover code only; dataset-specific terms were not verified.",
     "noteZh": "仓库LICENSE可能仅覆盖代码；未核实数据集专属条款。"
   },
-  "crysmtm": {
-    "name": "Dataset terms not stated",
-    "url": "https://github.com/KurbanIntelligenceLab/CrysMTM",
-    "status": "unknown",
-    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
-    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
-  },
   "kiba": {
     "name": "Upstream assay license not declared",
     "url": "https://zenodo.org/records/5105698",

@@ -29,6 +29,11 @@ UNPAIRED = {
         "en": "The star IDs in the photometry file headers do not match the catalogue sample IDs. These standalone light curves are not labelled or presented as paired multimodal samples.",
     },
 }
+SERIES_STRUCTURES = frozenset({
+    "sensor_time_series", "earth_climate_time_series", "multi_rate_sensor_time_series",
+    "electroencephalography", "magnetoencephalography",
+    "functional_near_infrared_spectroscopy",
+})
 RENDERERS = {("astrom3", "photometry"): "light-curve", ("astrom3", "spectrum"): "paired-array"}
 
 
@@ -167,11 +172,11 @@ def sample_records(row):
                 yield {"modalities": modalities}
         else:
 
-            kinds = {item["field"]: item["kind"] for item in row["inputs"]}
+            structures = {item["field"]: item["inputStructure"] for item in row["inputs"]}
             modalities = []
             for modality in sample["modalities"]:
                 preview = sample_modality(slug, modality)
-                if kinds.get(modality.get("name")) in {"Time Series", "time series"} and not preview.get("renderer") \
+                if structures.get(modality.get("name")) in SERIES_STRUCTURES and not preview.get("renderer") \
                         and (preview.get("content") or preview.get("url")):
                     preview["renderer"] = "series"
                 modalities.append(preview)
@@ -240,6 +245,8 @@ def build(check, config_root):
     if not check:
         for path in sorted(unexpected):
             path.unlink()
+            if path.suffix == ".html" and not any(path.parent.iterdir()):
+                path.parent.rmdir()
     for path, payload in files.items():
         if check:
             if not path.exists() or path.read_text(encoding="utf-8") != payload:
