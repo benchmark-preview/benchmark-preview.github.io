@@ -31,7 +31,8 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
       return [x,Math.round(y)];
     });
     return [line(12,65,134,65,edge),line(12,65,12,8,edge),
-      poly(wave.map(p=>p.join(',')).join(' ')),...(kind==='spectrum'?wave.filter((_,i)=>i%3===1).map(([x,y])=>circle(x,y,2.8)):[])];
+      poly(wave.map(p=>p.join(',')).join(' ')),
+      text(72,81,kind==='spectrum'?(zh?'波长':'Wavelength'):(zh?'时间':'Time'),11),...(kind==='spectrum'?wave.filter((_,i)=>i%3===1).map(([x,y])=>circle(x,y,2.8)):[])];
   };
   const glyph = (kind) => {
     if (kind==='matrix' || kind==='terrain' || kind==='map' || kind==='image') return grid(kind);
@@ -65,7 +66,7 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
   const labelSize=(v)=>zh?(v.length>11?14:17):(v.length>24?14:v.length>20?15:17);
   const card=(x,kind,label)=>
     s('g',{transform:'translate('+x+' 14)'},rect(0,0,240,117,'transparent'),
-      s('g',{transform:'translate(50 8)'},...glyph(kind)),text(120,99,label,labelSize(label)));
+      s('g',{transform:'translate(50 8)'},...glyph(kind)),text(120,107,label,labelSize(label)));
   const inputType=usage?shape:({matrix:'tokens',cube:'image',terrain:'image',frames:'image',tokens:'tokens'}[shape]??shape);
   return s('figure',{className:'md-figure md-schematic'},
     s('svg',{viewBox:'0 0 544 145',role:'img','aria-label':leftLabel+' → '+rightLabel,xmlns:'http://www.w3.org/2000/svg'},

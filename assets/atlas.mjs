@@ -1,6 +1,6 @@
 // A retained figure belongs to one section only. All values below are illustrative.
 const section = new Map([
-  ['radio-astronomical-image',3], ['spectrum',2], ['charge-density-field',2],
+  ['radio-astronomical-image',3], ['spectral-signal',2], ['charge-density-field',2],
   ['oct-volume',3]
 ])
 
@@ -30,7 +30,7 @@ export function illustration(h,slug,index,zh) {
  }).join('')+'Z',i>=6?'#ffe9a5':'#85d7fd',i>=6?'#ffb742ca':'#409cd331',1))),
  path('M231 72h12m-6 -6v12',W,'none',1.5))
   }
-  if(slug==='spectrum'){
+  if(slug==='spectral-signal'){
     // A constant redshift stretches both wavelengths and line spacings.
     const x=nm=>25+(nm-380)*1.28
     const lines=[410.2,434.0,486.1,656.3]

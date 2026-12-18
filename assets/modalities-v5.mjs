@@ -13,8 +13,10 @@ export const modalityGroups = [
     ['miRNA expression', '微小 RNA 表达', 'Measures the abundance of microRNAs, short RNA molecules involved in regulating gene expression.', '测量参与基因表达调控的短 RNA 分子（miRNA）的丰度。'],
     ['copy-number variation', '拷贝数变异', 'Records gains or losses of copies of genomic segments relative to a reference or baseline.', '记录基因组片段相对于参考或基线的拷贝数增加或减少。'],
   ]],
-  ['Images and Spatial Data', '图像与空间数据', [
+  ['Point Cloud', '点云', [
     ['3D point cloud', '三维点云', 'A set of sampled positions in three-dimensional space, often recorded by LiDAR. Each point has an XYZ coordinate, and may also carry a measured attribute.', '在三维空间中采样的一组位置，常由激光雷达获取。每个点包含 XYZ 坐标，有时还附带测量属性。'],
+  ]],
+  ['Images and Spatial Data', '图像与空间数据', [
     ['RGB image', 'RGB 图像', 'A 2D raster with red, green, and blue channels. It includes ordinary color photos and three-channel false-color composites.', '由红、绿、蓝三个通道构成的二维图像，包括普通彩照和已经合成为三通道的假彩色图像。'],
     ['elevation raster (DEM)', '高程栅格（DEM）', 'A grid whose cells store elevation values, describing the height of terrain or a surface across a geographic area.', '用规则网格记录地理区域内地表或地物表面的高程。像素值表示高度，不是颜色。'],
     ['multispectral image', '多光谱图像', 'Several selected wavelength bands measured across the same scene, often including near infrared.', '在同一片区域记录多个选定波段的影像，常包含可见光和近红外。'],
@@ -39,11 +41,10 @@ export const modalityGroups = [
     ["ECG", "心电信号", "Electrode measurements of the electrical activity of the heart over time, with one or more leads.", "用一个或多个导联记录心脏电活动随时间的变化。"],
     ["EMG", "肌电信号", "Electrical activity associated with muscle activation, recorded by surface or intramuscular electrodes.", "由表面或肌内电极记录与肌肉激活相关的电活动。"],
     ["EOG", "眼电信号", "Electrical potential differences measured near the eyes that vary with eye movement and blinks.", "在眼睛周围测得的电位差，会随眼球运动和眨眼而变化。"],
-    ["MEG", "脑磁信号", "Measurements of magnetic fields associated with neural activity, captured by a sensor array over time.", "用传感器阵列连续测量与神经活动相关的磁场。"],
     ["fNIRS", "功能性近红外信号", "Near-infrared optical measurements of haemodynamic changes, often represented by oxygenated and deoxygenated haemoglobin traces.", "通过近红外光学测量血流动力学变化，常用氧合和脱氧血红蛋白曲线表示。"],
     ["Speech", "语音", "Audio whose primary content is human speech, including timing, emphasis and intonation.", "以人类讲话为主的声音信号，保留节奏、重音和语调。"],
     ["Non-speech Audio", "非语音音频", "Sound recordings or derived features primarily describing music, environmental events, machinery or impacts.", "主要描述音乐、环境事件、设备声或物体撞击声的录音及派生特征。"],
-    ["Spectral Signal", "谱信号", "Measurements on a physical axis such as wavelength, frequency, energy or mass-to-charge ratio.", "沿波长、频率、能量或质荷比等物理坐标进行的测量。"],
+    ["Spectral Signal", "谱信号", "Measurements ordered by wavelength, frequency, energy or mass-to-charge ratio. These are non-temporal axes.", "按波长、频率、能量或质荷比等物理坐标排列的测量值，谱轴为非时间轴。"],
     ["Skeletal Motion", "骨架动作", "A sequence of joint coordinates with a defined topology that captures body pose and motion.", "按时序排列、具有明确关节连接关系的人体姿态和动作坐标。"],
     ["Astronomical Light Curve", "天文光变曲线", "Brightness measurements of an astronomical object over time, often across filters and at irregular intervals.", "测量天体的亮度随时间的变化，常包含多个滤光波段且观测间隔不固定。"],
   ]],

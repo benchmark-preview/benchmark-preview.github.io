@@ -9,12 +9,15 @@ import { figures } from '../assets/modality-figures.mjs';
 const site = process.argv[2] ?? 'http://127.0.0.1:8740';
 const rows = modalityGroups.flatMap(([, , terms]) => terms);
 const keys = rows.map(([label]) => modalitySlug(label));
-assert.equal(new Set(keys).size, 43);
-assert.equal(modalityGroups.length, 8);
+assert.equal(new Set(keys).size, 42);
+assert.equal(modalityGroups.length, 9);
+assert.deepEqual(modalityGroups.find(([name]) => name === 'Point Cloud')[2].map(([label]) => label), ['3D point cloud']);
+assert(modalityGroups.find(([name]) => name === 'Sequential Signal')[2].some(([label]) => label === 'Spectral Signal'));
+assert(!keys.includes('meg'));
 assert.deepEqual(Object.keys(representations).sort(), [...keys].sort());
 // Multispectral imagery has separate near-IR and short-wave IR illustrations.
 assert.deepEqual(Object.keys(figures).sort(),
-  [...keys.filter(key => !['multispectral-image', 'emg', 'eog', 'meg', 'fnirs'].includes(key)), 'nir', 'swir'].sort());
+  [...keys.filter(key => !['multispectral-image', 'emg', 'eog', 'fnirs'].includes(key)), 'nir', 'swir'].sort());
 assert.deepEqual(Object.keys(articles).sort(), [...keys].sort());
 for (const article of Object.values(articles)) {
   for (const section of ['overview','representation','applications']) {
@@ -72,6 +75,10 @@ try {
     await p.getByRole('link', {name:'模态介绍',exact:true}).click();
     await p.getByRole('heading', {name:'模态手册',level:1}).waitFor();
     assert.equal(await p.locator('main [data-modality]').count(), rows.length);
+    assert.equal(await p.locator('main .md-group').count(), 9);
+    assert.equal(await p.locator('#group-point-cloud [data-modality]').count(), 1);
+    assert.match(await p.locator('#group-sequential-signal > p').innerText(), /谱信号沿波长/);
+    assert.match(await (await p.request.get(site + '/modalities/meg/')).text(), /url=\/modalities\//);
     assert.equal(await p.locator('.md-kicker, a[href*="image-credits"]').count(),0);
     assert(!/REFERENCE · V5|参考手册 · V5/.test(await p.locator('main').innerText()));
     assert(!requests.some(x => /^\/assets\/(modality-figures|handbook-media)\//.test(x)), 'index must not load any guide images');
@@ -140,6 +147,10 @@ try {
         }
         assert.equal(await p.locator('a[href*="image-credits"]').count(),0,slug);
         assert.equal(await p.locator('.md-toc a').count(),5);
+        if (slug === 'spectral-signal') {
+          await p.locator('#overview').getByText(/non-temporal axis/).waitFor();
+          await p.locator('#applications svg[role=img]').filter({hasText:'nm'}).waitFor();
+        }
         if (slug === '3d-point-cloud') {
           await p.locator('#datasets').getByRole('link', {name: 'BAMspecies', exact:true}).waitFor();
         }

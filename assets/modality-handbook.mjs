@@ -1,11 +1,11 @@
-import {illustration} from './atlas.mjs?v=16';
-import {readings, examples, methods} from './reading-zh.mjs?v=21';
-import { notes } from './field-notes.mjs?v=21';
+import {illustration} from './atlas.mjs?v=22';
+import {readings, examples, methods} from './reading-zh.mjs?v=22';
+import { notes } from './field-notes.mjs?v=22';
 import { guideCatalog } from './guide-catalog.mjs?v=19';
-import { modalityGroups } from './modalities-v5.mjs?v=21';
+import { modalityGroups } from './modalities-v5.mjs?v=22';
 import { modalitySlug } from './modality-details.mjs';
-import { articles } from './modality-articles.mjs?v=21';
-import { renderDiagram } from './modality-diagrams.mjs?v=21';
+import { articles } from './modality-articles.mjs?v=22';
+import { renderDiagram } from './modality-diagrams.mjs?v=22';
 import { figures, plates } from './modality-figures.mjs?v=21';
 
 const root = '/modalities/';
@@ -91,7 +91,7 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
     const draw=()=>{
       if(slug==='radio-astronomical-image'&&index===1)return null
       const plate=plates[slug+'/'+index]
-      if(!plate && ['ecg','emg','eog','meg','fnirs','eeg','inertial-signal','general-time-series'].includes(slug))
+      if(!plate && ['ecg','emg','eog','fnirs','eeg','inertial-signal','general-time-series'].includes(slug))
         return renderDiagram(h,data.diagram,zh,index>=2,slug)
       if(!plate)return illustration(h,slug,index,zh)
       const title=t(plate.en,plate.zh)
@@ -235,7 +235,11 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
                 h('p', { role: 'status' }, tr(`Showing ${count} of ${entries.length} modalities`, `显示 ${count} / ${entries.length} 种模态`))),
               !count && h('p', null, tr('No results. Try another keyword.', '没有匹配的模态，试试其他关键词。')),
               visible.map(([en, cn, terms]) => h('section', { key: en, id: 'group-' + modalitySlug(en), className: 'md-group' },
-                h('h2', null, tr(en, cn)), h('ul', null, terms.map(v => h('li', { key: v.slug, 'data-modality': v.label },
+                h('h2', null, tr(en, cn)),
+                  en === 'Sequential Signal' && h('p', null, tr(
+                    'Signal values follow an ordered axis. Waveforms and sensor readings usually follow time. Spectral signals follow physical coordinates such as wavelength or mass-to-charge ratio.',
+                    '信号值沿有序坐标排列。波形和传感器读数通常按时间排列，谱信号沿波长或质荷比等物理坐标排列。')),
+                  h('ul', null, terms.map(v => h('li', { key: v.slug, 'data-modality': v.label },
                   navigate(pathFor(v), {}, nameOf(v)), zh && h('span', { lang: 'en' }, v.label)))))),
           ),
         ),

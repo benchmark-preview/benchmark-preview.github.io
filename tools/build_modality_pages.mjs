@@ -14,6 +14,7 @@ const redirects = new Map([
   ['earth-climate-time-series', 'general-time-series'],
   ['general-audio', 'non-speech-audio'],
   ['neural-signal', ''],
+  ['meg', ''],
   ['spectrum', 'spectral-signal'],
   ['skeleton', 'skeletal-motion'],
   ['light-curve', 'astronomical-light-curve'],

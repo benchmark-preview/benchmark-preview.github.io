@@ -19,7 +19,7 @@ INPUT = ("kind name nameZh field notes source_modality sourceModalities input_st
 STRUCTURE = "field type description descriptionZh shape".split()
 PREVIEW_SAMPLE = "id task split label targets displayLabel notes labelNoteZh labelNoteEn".split()
 PREVIEW_MODALITY = """name status url extension content reason reasonZh reasonEn
-dimensionLabelEn dimensionLabelZh renderer""".split()
+dimensionLabelEn dimensionLabelZh renderer sampleStepSeconds""".split()
 # The source files currently served for AstroM3 have different ASAS-SN star IDs
 # from all three manifest rows. Expose only the independently identifiable
 # photometry files. Never attach the manifest label or imply modal alignment.

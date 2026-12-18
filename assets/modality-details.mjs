@@ -26,7 +26,6 @@ export const representations = {
   'ecg': ["Each lead is a voltage sequence with a known sampling rate and lead identity. Lead geometry affects the waveform.", "每个导联都是带采样率和导联标识的电压序列。电极与导联的空间关系会影响波形。"],
   'emg': ["Voltage traces have electrode or muscle identifiers and sampling information. Some releases supply a derived envelope.", "电压曲线附带电极或肌肉标识与采样信息。有些发布版本提供派生的包络。"],
   'eog': ["One or more channels track potential differences with the acquisition montage, units and sampling rate.", "一个或多个通道记录电位差，同时保留采集电极布局、单位和采样率。"],
-  'meg': ["Channel traces are tied to the sensor array geometry, sensor types, measurement units and timing information.", "各通道曲线与传感器阵列几何结构、传感器类型、测量单位及时间信息对应。"],
   'fnirs': ["Channels identify source–detector pairs, wavelengths or derived haemoglobin species, units and sample timing.", "通道记录光源和探测器的配对、波长或派生血红蛋白种类，以及测量单位和采样时间。"],
   'inertial-signal': ['Timestamped acceleration and angular velocity with named axes and units, sometimes with magnetic-field or orientation channels.', '带时间戳的加速度和角速度记录，注明轴和单位，也可包含磁场或姿态通道。'],
   'speech': ['An audio waveform or features derived from speech, such as a spectrogram. A transcript belongs to text.', '可以是语音波形，也可以是语音提取的频谱特征；转写后的文字归文本模态。'],

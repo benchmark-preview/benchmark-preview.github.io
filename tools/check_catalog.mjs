@@ -16,6 +16,40 @@ for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_uc
   assert(!byId.has(id), id + " remains in the published index");
   assert.equal((await fetch(base + "/datasets/" + id + "/")).status, 404, id + " remains routable");
 }
+const wesad = byId.get("wesad");
+const wesadFields = [
+  ["chest_acc", "Inertial Signal", 3, 280, 1 / 140],
+  ["chest_ecg", "ECG", 1, 280, 1 / 140],
+  ["chest_eda", "General Time Series", 1, 280, 1 / 140],
+  ["chest_emg", "EMG", 1, 280, 1 / 140],
+  ["chest_resp", "General Time Series", 1, 280, 1 / 140],
+  ["chest_temp", "General Time Series", 1, 280, 1 / 140],
+  ["wrist_acc", "Inertial Signal", 3, 64, 1 / 32],
+  ["wrist_bvp", "General Time Series", 1, 128, 1 / 64],
+  ["wrist_eda", "General Time Series", 1, 8, 1 / 4],
+  ["wrist_temp", "General Time Series", 1, 8, 1 / 4],
+];
+assert.deepEqual(wesad.inputs.map(input => [input.field, input.source_modality]),
+  wesadFields.map(([field, kind]) => [field, kind]));
+assert.deepEqual(wesad.taskDetails[0].inputFields, wesadFields.map(([field]) => field));
+const wesadDetail = await (await fetch(base + "/catalog-data/v1/details/wesad.json")).json();
+assert.deepEqual(wesadDetail.evaluation.counts, { train: 539, val: 50, test: 152 });
+const wesadSamples = await (await fetch(base + "/catalog-data/v1/samples/wesad.json")).json();
+assert.deepEqual(wesadSamples.map(sample => sample.split), ["train", "val", "test"]);
+assert.deepEqual(wesadSamples.map(sample => sample.label), ["baseline", "stress", "amusement"]);
+for (const sample of wesadSamples) {
+  assert.equal(sample.targets.condition, sample.label);
+  assert.deepEqual(sample.modalities.map(input => input.name), wesadFields.map(([field]) => field));
+  for (const [field, , channels, points, timeStep] of wesadFields) {
+    const tile = sample.modalities.find(input => input.name === field);
+    assert.equal(tile.renderer, "series", field);
+    assert.equal(tile.sampleStepSeconds, timeStep, field);
+    const [header, ...lines] = tile.content.split("\n").map(line => line.split(","));
+    assert.equal(header.length, channels, field);
+    assert.equal(lines.length, points, field);
+    assert(lines.every(line => line.length === channels && line.every(value => value && Number.isFinite(Number(value)))), field);
+  }
+}
 const tcga = byId.get("tcga_six_omics");
 const tcgaFields = ["cnv", "methylation", "mirna", "rnaseq", "rppa", "cell_composition"];
 assert.deepEqual(tcga.inputs.map(input => input.field), tcgaFields);
@@ -187,6 +221,23 @@ try {
           name: language === "zh" ? /细胞组成（RNA 测序去卷积）/ : /Cell composition.*RNA-seq deconvolution/,
         }).waitFor();
         if (index < tcgaSamples.length - 1) await view.locator(".segmented button").last().click();
+      }
+    }, { viewport: { width: 390, height: 844 } }, language);
+  }
+
+  for (const language of ["zh", "en"]) {
+    await run(async page => {
+      await checkDetail(page, wesad, language);
+      const zh = language === "zh";
+      const view = page.locator("[data-section=preview]");
+      for (const [index, sample] of wesadSamples.entries()) {
+        await view.getByText(zh ? sample.labelNoteZh : sample.labelNoteEn, {exact: true}).waitFor();
+        for (const [field, , channels] of wesadFields) {
+          const chart = view.locator('article[data-input-field="' + field + '"] svg.catalog-curve');
+          await chart.getByText(zh ? "相对时间（秒）" : "Elapsed time (s)", {exact: true}).waitFor();
+          assert.equal(await chart.locator("polyline").count(), channels, field);
+        }
+        if (index < wesadSamples.length - 1) await view.locator(".segmented button").last().click();
       }
     }, { viewport: { width: 390, height: 844 } }, language);
   }

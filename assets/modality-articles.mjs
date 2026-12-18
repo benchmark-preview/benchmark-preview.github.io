@@ -625,31 +625,6 @@ export const articles = {
       ]
     }
   },
-  "meg": {
-    "overview": [
-      "Measurements of magnetic fields associated with neural activity, captured by a sensor array over time.",
-      "用传感器阵列连续测量与神经活动相关的磁场。"
-    ],
-    "representation": [
-      "Channel traces are tied to the sensor array geometry, sensor types, measurement units and timing information.",
-      "各通道曲线与传感器阵列几何结构、传感器类型、测量单位及时间信息对应。"
-    ],
-    "applications": [
-      "MEG supports temporal decoding of neural responses and comparison with synchronized stimuli and behaviour.",
-      "脑磁可用于解码神经反应的时间过程，也可与同步刺激和行为记录比较。"
-    ],
-    "diagram": {
-      "shape": "signal",
-      "labels": [
-        "Magnetic sensors",
-        "Sensor traces",
-        "Response decoding",
-        "磁场传感器",
-        "传感器曲线",
-        "反应解码"
-      ]
-    }
-  },
   "fnirs": {
     "overview": [
       "Near-infrared optical measurements of haemodynamic changes, often represented by oxygenated and deoxygenated haemoglobin traces.",
@@ -752,8 +727,8 @@ export const articles = {
   },
   "spectral-signal": {
     "overview": [
-      "A spectrum measures signal strength across a physical axis such as wavelength, frequency or mass-to-charge ratio. It is not a time series unless the axis actually represents time.",
-      "光谱或质谱等谱数据记录信号随波长、频率或质荷比等物理量的变化；如果横轴不是时间，就不能把它当成时间序列。"
+      "A spectrum orders signal strengths along a non-temporal axis such as wavelength, frequency, energy or mass-to-charge ratio. Each position identifies a physical coordinate, such as a wavelength measured in nanometres.",
+      "光谱或质谱等谱数据沿波长、频率、能量或质荷比等非时间轴排列。每个测量值对应一个物理坐标，例如以纳米为单位的波长。"
     ],
     "representation": [
       "Pairs of coordinates and measurements, such as wavelength–reflectance or energy–intensity. The signal may be a dense array on a calibrated grid or a sparse list of peak positions and intensities. Axis units and resolution are needed to compare spectra.",

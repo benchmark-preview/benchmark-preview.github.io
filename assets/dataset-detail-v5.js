@@ -279,6 +279,9 @@ export function createDatasetDetail({
       ? series.points.filter((_, i) => i % Math.ceil(series.points.length / maxPoints) === 0)
       : series.points;
     const n = points.length;
+    const timeStep = modality.sampleStepSeconds;
+    const timed = Number.isFinite(timeStep) && timeStep > 0;
+    const formatTime = point => Number((point.x * timeStep).toFixed(3));
     const values = points.flatMap(point => point.values).filter(Number.isFinite);
     if (!values.length) return h(MediaPreview, { m: modality, displayName: title, exactTitle: true });
     const lo = Math.min(...values), hi = Math.max(...values);
@@ -290,7 +293,7 @@ export function createDatasetDetail({
     return hs(Fragment, { children: [
       h("h3", { children: title }),
       hs("svg", { viewBox: "0 0 365 197", className: "catalog-curve", role: "img",
-        "aria-label": zh ? "时间序列预览" : "Time series preview", children: [
+        "aria-label": zh ? "序列信号预览" : "Sequential signal preview", children: [
           h("path", { d: "M44 18V157H350", fill: "none", stroke: "currentColor", opacity: .45 }),
           ...series.labels.map((label, c) => {
             const coords = points.flatMap((point, i) => Number.isFinite(point.values[c]) ? [[x(i), y(point.values[c])]] : []);
@@ -301,8 +304,8 @@ export function createDatasetDetail({
           h("text", { x: 40, y: 13, textAnchor: "end", children: Number(hi).toPrecision(4) }),
           h("text", { x: 40, y: 156, textAnchor: "end", children: Number(lo).toPrecision(4) }),
           h("text", { x: 44, y: 173, children: "0" }),
-          h("text", { x: 351, y: 173, textAnchor: "end", children: String(n - 1) }),
-          h("text", { x: 196, y: 192, textAnchor: "middle", children: zh ? "样本点" : "sample" }),
+          h("text", { x: 351, y: 173, textAnchor: "end", children: timed ? formatTime(points[n - 1]) : String(n - 1) }),
+          h("text", { x: 196, y: 192, textAnchor: "middle", children: timed ? (zh ? "相对时间（秒）" : "Elapsed time (s)") : (zh ? "样本点" : "sample") }),
         ] }),
       h("small", { children: series.labels.slice(0, 6).join(" · ") }),
     ] });
@@ -336,6 +339,7 @@ export function createDatasetDetail({
       return h("article", { className: "real-modality", "data-preview-item": value.name,
         "data-input-field": field, children: previewContent }, `${index}:${i}`);
     }) }) : null;
+    const sampleNote = zh ? sample?.labelNoteZh : sample?.labelNoteEn;
     const unavailable = preview.reason?.[language] ??
       (zh ? "暂无公开样本预览。" : "Public sample preview unavailable.");
     const structureLink = h("a", { href: "#structure", className: "detail-link",
@@ -343,7 +347,9 @@ export function createDatasetDetail({
     return h(Section, { id: "preview", title: zh ? "数据预览" : "Data Preview", icon: PreviewIcon, extra: controls,
       children: h("div", { className: "catalog-preview-body", children: tiles
         ? hs(Fragment, { children: [
-          preview.kind === "unpaired" ? h("p", { className: "detail-note", children: unavailable }) : null, tiles,
+          preview.kind === "unpaired" ? h("p", { className: "detail-note", children: unavailable }) : null,
+          sampleNote ? h("p", { className: "detail-note", children: sampleNote }) : null,
+          tiles,
         ] })
         : ["local", "unpaired"].includes(preview.kind) && !result.data ? h(Status, { result })
         : hs("p", { className: "detail-note", children: [unavailable, " ", structureLink] }),

@@ -314,7 +314,12 @@ def main():
         raise ValueError("Evidence and site additions differ")
     previews = [build_one(slug, item, rows[slug], benchmark) for slug, item in evidence.items()]
 
+    write_previews(previews)
+
+
+def write_previews(previews):
     # Keep existing entries and their serialized formatting untouched.
+    replaced = {entry["id"] for entry in previews}
     path = ROOT / "metadata/previews.json"
     source = path.read_text(encoding="utf-8")
     lines = source.splitlines(keepends=True)
@@ -323,7 +328,7 @@ def main():
     existing = []
     for line in lines[1:-1]:
         entry = json.loads(line.strip().removesuffix(","))
-        if entry["id"] not in additions:
+        if entry["id"] not in replaced:
             existing.append(line.strip().removesuffix(","))
     new = [json.dumps(entry, ensure_ascii=False, allow_nan=False) for entry in previews]
     result = "[\n" + ",\n".join(existing + new) + "\n]\n"

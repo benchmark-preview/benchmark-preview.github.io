@@ -22,7 +22,7 @@ the catalogue without access to the internal server. **This is a demo, not a rel
 
 ## Known limits of this preview
 
-- Entries may have complete, partial or unavailable previews. Time-series previews render as
+- Entries may have complete, partial or unavailable previews. Sequential signal previews render as
   inline SVG line charts. Image, audio and video previews use static files. Pre-rendered array
   and video-frame files support static hosting.
 - Preview media for third-party datasets is redistributed here for review purposes only. Several
@@ -64,6 +64,7 @@ protocols are documented.
 
 - BigCloneBench loads up to three complete code pairs directly from the upstream CodeXGLUE Hugging Face dataset API and renders them in the standard sample cards. The upstream code is not copied into this repository.
 - The short sensor excerpts are sampled from [UCI HAR (Anguita et al.)](https://archive.ics.uci.edu/dataset/240/human+activity+recognition+using+smartphones), [HHAR (Stisen et al.)](https://archive.ics.uci.edu/dataset/344/heterogeneity+activity+recognition), and [OPPORTUNITY (Roggen et al.)](https://archive.ics.uci.edu/dataset/226/opportunity+activity+recognition). Sources are CC BY 4.0. UCI HAR shows bounded source windows; HHAR shows paired windows from the recipe's shared 20 Hz time grid; OPPORTUNITY shows finite readings for a subset of channels in the same window.
+- WESAD shows synchronized 2-second excerpts from three verified 60-second windows, one from each split. Recover the previews with \`python tools/build_wesad_previews.py <split-report.json>\` using a checkout with the source archive and the split report’s prepared sample manifest. The preview shows every fifth chest reading and every wrist reading. The detail page records the sensors’ native rates.
 - The PLAsTiCC snippets use observations and photometric redshift from the same objects in the [MultimodalUniverse train parquet release](https://huggingface.co/datasets/MultimodalUniverse/plasticc) (CC BY 4.0; Kessler et al., 2019, DOI 10.1088/1538-3873/ab26f1).
 - TCGA previews use one patient per seeded split from the [IntegrAO LUAD release](https://zenodo.org/records/13989262). The six tables and clinical Death labels are matched by patient ID. Previews show up to 128 source columns per input, including all eight BayesPrism cell-type fractions inferred from bulk RNA sequencing.
 - Run the layout checks with `node tools/check_catalog.mjs <site-root>` and the sample-by-sample check with `node tools/check_previews.mjs <site-root>`. These distinguish missing previews from samples that load and render.

@@ -21,8 +21,8 @@ export function createModalityGuide(React, h, useLanguage) {
         h('span', { className: 'modality-guide-tag' }, zh ? '模态分类 · v5' : 'Modality taxonomy · v5'),
         h('h1', null, zh ? '模态介绍' : 'Modality Guide'),
         h('p', null, zh
-          ? `查阅 MultiBench100 的 8 类 ${total} 种输入模态。英文名称是数据集配置使用的规范名。`
-          : `Explore the ${total} input modalities in eight groups. The English labels are the canonical names used in dataset configurations.`),
+          ? `查阅 MultiBench100 的 ${modalityGroups.length} 类 ${total} 种输入模态。英文名称是数据集配置使用的规范名。`
+          : `Explore the ${total} input modalities in ${modalityGroups.length} groups. The English labels are the canonical names used in dataset configurations.`),
       ),
       h('div', { className: 'modality-guide-controls', role: 'search', 'aria-label': zh ? '搜索模态' : 'Search modalities' },
         h('label', { htmlFor: 'modality-search' }, zh ? '搜索模态' : 'Search modalities'),

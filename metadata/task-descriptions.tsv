@@ -3,7 +3,7 @@ sarcasm_classification	Detects sarcasm in an utterance from dialogue and its vid
 genres	Predicts the genres associated with a film from its plot description and poster.	根据剧情简介和海报预测电影所属的一个或多个类型。
 emotion	Predicts which emotion is expressed in the recording.	识别录制片段中表达的情绪。
 ravdess/emotion_classification	Recognizes the emotion portrayed in an acted speech or song recording.	识别表演者在朗读或演唱录音中表达的情绪。
-wesad/condition_classification	Distinguishes baseline, stress, and amusement conditions from physiological signals.	从生理信号区分基线、压力和愉悦状态。
+wesad/condition_classification	Classifies baseline, stress, amusement and meditation from wearable physiological and motion signals.	根据可穿戴设备记录的生理和运动信号区分基线、压力、愉悦和冥想四种实验条件。
 action_classification	Recognizes the performed human action in a synchronized recording.	识别同步录制片段中发生的人体动作。
 anti_cd27_treatment_response_classification	Identifies the anti-CD27 experimental treatment condition from single-cell profiles.	根据单细胞测量数据判断抗 CD27 实验处理组。
 cell_type	Assigns the source cell-type label from the available molecular measurements.	根据可用的分子测量值预测来源数据标注的细胞类型。
