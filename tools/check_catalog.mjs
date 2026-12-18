@@ -11,10 +11,27 @@ const byId = new Map(datasets.map(dataset => [dataset.id, dataset]));
 const groups = catalogGroups(datasets);
 assert.equal(groups.length, 128);
 assert.equal(taskCount(datasets), 187);
-assert.equal(new Set(datasets.flatMap(datasetKinds)).size, 38);
+assert.equal(new Set(datasets.flatMap(datasetKinds)).size, 37);
 for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_ucla"]) {
   assert(!byId.has(id), id + " remains in the published index");
   assert.equal((await fetch(base + "/datasets/" + id + "/")).status, 404, id + " remains routable");
+}
+const hashing = byId.get("gse175702");
+assert.deepEqual(hashing.inputs.map(input => input.field), ["rna", "protein"]);
+const hashingSamples = await (await fetch(base + "/catalog-data/v1/samples/gse175702.json")).json();
+for (const sample of hashingSamples) {
+  assert.deepEqual(sample.modalities.map(input => input.name).sort(), ["protein", "rna"]);
+}
+for (const id of ["gdsc2", "ctrp_v2", "ccle_prism_topdr"]) {
+  const dataset = byId.get(id);
+  const fingerprint = dataset.inputs.find(input => input.field === "fingerprint");
+  assert.deepEqual(fingerprint.sourceModalities, ["SMILES"], id);
+  assert.equal(fingerprint.inputStructure, "pre_extracted_vector", id);
+  assert(fingerprint.preExtracted && fingerprint.name.includes("881") && fingerprint.nameZh.includes("881"), id);
+  const detail = await (await fetch(base + "/catalog-data/v1/details/" + id + ".json")).json();
+  const preview = detail.previewInputs.find(input => input.field === "fingerprint");
+  assert.equal(preview.name, fingerprint.name, id);
+  assert.equal(preview.nameZh, fingerprint.nameZh, id);
 }
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,

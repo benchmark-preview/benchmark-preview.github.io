@@ -60,7 +60,7 @@ export function renderDiagram(h, { shape, labels }, zh, usage, slug) {
   };
   const rightType = ['elevation-raster-dem','sar-image','rgb-image','depth-map','microscopy-image','oct-volume'].includes(slug)?'map'
     : ['earth-climate-time-series','time-series'].includes(slug)?'signal'
-    : ['text','source-code','smiles','protein-sequence','molecular-fingerprint'].includes(slug)?'tokens':'result-label';
+    : ['text','source-code','smiles','protein-sequence'].includes(slug)?'tokens':'result-label';
   const [leftLabel,rightLabel]=usage?[representation,purpose]:[source,representation];
   const labelSize=(v)=>zh?(v.length>11?14:17):(v.length>24?14:v.length>20?15:17);
   const card=(x,kind,label)=>

@@ -8,7 +8,6 @@ export const representations = {
   'chromatin-accessibility-measurement': ['A cell-by-region matrix, where the regions are often genomic peaks.', '常见形式是细胞 × 基因组区域矩阵，区域通常由开放染色质峰定义。'],
   'dna-methylation': ['A sample-by-site matrix, often containing fractions or estimates of methylation at CpG sites.', '常见形式是样本 × 位点矩阵，例如记录 CpG 位点的甲基化比例或估计值。'],
   'mirna-expression': ['A sample-by-miRNA matrix of read counts or normalized abundance.', '通常是样本 × miRNA 矩阵，以读段计数或归一化后的丰度表示。'],
-  'antibody-hashing-measurement': ['A cell-by-tag count matrix. Sample identity can be inferred from the dominant tags.', '常见形式是细胞 × 样本标签计数矩阵，用于区分混合测序时细胞的样本来源。'],
   'copy-number-variation': ['Genomic intervals with copy-number estimates, or values summarized by region or gene.', '可以是带拷贝数估计值的基因组区段，也可以是汇总到区域或基因的矩阵。'],
   'rgb-image': ['A height-by-width-by-three grid. Three-band composites use the same format even when their bands are not visible light.', '通常是高 × 宽 × 3 的阵列。假彩色图也可以采用同样的格式，但通道不一定来自可见光。'],
   'elevation-raster-dem': ['A georeferenced, single-band grid, commonly with elevations in metres.', '通常是带地理坐标的单波段栅格，像元的高程常以米为单位。'],
@@ -35,9 +34,8 @@ export const representations = {
   'attributes': ['A row of named fields per sample, mixing numerical and categorical values where needed.', '一般每个样本对应一行定长字段，可同时包含数值型和类别型属性。'],
   'auditory-spike-stream': ['A sparse list of events such as (time, auditory channel); no fixed-rate amplitude samples are needed.', '通常是（时间、听觉通道）这样的稀疏事件列表，不必按固定频率记录振幅。'],
   'visual-event-stream': ['A sparse event list, typically (time, x, y, polarity), rather than a stack of video frames.', '通常是（时间、横坐标、纵坐标、极性）的稀疏事件列表，而不是堆叠的视频帧。'],
-  'smiles': ['A string such as CCO. The string describes chemical connectivity rather than an observed 3D conformation.', '例如 CCO 这样的字符串。它描述原子的连接关系，不等同于某次测得的三维构象。'],
+  'smiles': ['A string such as CCO. The string describes chemical connectivity. A processed release may supply fixed-length molecular fingerprints as inputs.', '例如 CCO 这样的字符串。字符串描述原子的连接关系。处理版数据也可能提供定长分子指纹作为输入。'],
   'protein-sequence': ['An ordered string of residue symbols, often stored in FASTA; coordinates are not part of the primary sequence.', '由氨基酸符号按顺序组成，常存为 FASTA；序列本身不含空间坐标。'],
-  'molecular-fingerprint': ['A fixed-length vector of bits or counts. Its positions refer to features defined by a fingerprint algorithm.', '固定长度的位向量或计数向量，每个位置对应指纹算法定义的特征。'],
   '3d-molecular-structure': ['A list of atoms with x, y, and z coordinates, often with bonds. One molecule can have multiple conformations.', '原子列表附带三维坐标，常包含键连接信息。同一分子可以有不同空间构象。'],
   'crystal-structure': ['Lattice vectors and fractional coordinates within a repeating cell, often stored in a CIF file.', '常见形式是晶格矢量和重复晶胞内的分数坐标，例如 CIF 文件中的表示。'],
 };

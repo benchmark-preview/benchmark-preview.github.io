@@ -175,31 +175,6 @@ export const articles = {
       ]
     }
   },
-  "antibody-hashing-measurement": {
-    "overview": [
-      "Measures antibody-linked sample barcodes on individual cells. These tags help identify each cell’s sample of origin, rather than measuring protein abundance. Antibody hashing attaches oligonucleotide tags to cells from different source samples. The tag profile is primarily a record of sample identity, not a broad profile of protein expression.",
-      "读取单细胞上与抗体相连的样本条形码，用于判断细胞来自哪个样本，不等同于蛋白丰度测量。抗体哈希用带有寡核苷酸标签的抗体标记不同来源样本的细胞。标签谱主要记录样本来源，并不是广义的蛋白表达谱。"
-    ],
-    "representation": [
-      "A cell-by-tag count matrix. Sample identity can be inferred from the dominant tags. A cell-by-tag count matrix usually has few columns. Strong signals for two different tags can suggest a mixed capture, while weak signals may leave assignment uncertain.",
-      "常见形式是细胞 × 样本标签计数矩阵，用于区分混合测序时细胞的样本来源。细胞与标签的计数矩阵通常只有少量列。两个不同标签同时很强可能提示混合捕获，信号过弱则可能无法可靠确定来源。"
-    ],
-    "applications": [
-      "The measurement enables sample demultiplexing in pooled single-cell experiments and helps flag ambiguous cells before downstream analysis.",
-      "这种测量用于拆分混合测序中的样本来源，也有助于在下游分析前标记归属不明确的细胞。"
-    ],
-    "diagram": {
-      "shape": "matrix",
-      "labels": [
-        "Sample tags",
-        "Cell–tag matrix",
-        "Sample assignment",
-        "样本标签",
-        "细胞与标签矩阵",
-        "样本归属判定"
-      ]
-    }
-  },
   "copy-number-variation": {
     "overview": [
       "Records gains or losses of copies of genomic segments relative to a reference or baseline. Copy-number variation records genomic regions that are present in more or fewer copies than a reference. It represents dosage over regions, not the sequence of individual nucleotide substitutions.",
@@ -831,8 +806,8 @@ export const articles = {
       "用一行符号表示分子的原子和化学键，也可显式标注立体化学信息。SMILES 用紧凑的字符串编码分子的连接关系。元素符号、分支标记和环编号共同描述一个图，而不是自然语言句子。"
     ],
     "representation": [
-      "A string such as CCO. The string describes chemical connectivity rather than an observed 3D conformation. One molecule may have several valid strings; a canonicalization scheme chooses one consistently. Stereochemical information is included only when specified by the notation.",
-      "例如 CCO 这样的字符串。它描述原子的连接关系，不等同于某次测得的三维构象。同一个分子可以有多种合法字符串，规范化方法用于一致地选取其中一种。只有字符串显式标注时，立体化学信息才会包含在内。"
+      "A string such as CCO. The string describes chemical connectivity rather than an observed 3D conformation. One molecule may have several valid strings; a canonicalization scheme chooses one consistently. Stereochemical information is included only when specified by the notation. TopDr reports SMILES as the upstream molecular representation for GDSC2, CTRP v2 and CCLE–PRISM. The benchmark uses the publisher-supplied 881-dimensional molecular fingerprints as inputs.",
+      "例如 CCO 这样的字符串。它描述原子的连接关系，不等同于某次测得的三维构象。同一个分子可以有多种合法字符串，规范化方法用于一致地选取其中一种。只有字符串显式标注时，立体化学信息才会包含在内。TopDr 报告 GDSC2、CTRP v2 和 CCLE–PRISM 的上游分子表示为 SMILES。基准实际使用发布方提供的 881 维分子指纹作为输入。"
     ],
     "applications": [
       "SMILES is used for molecular property prediction, similarity search and generative modelling. The representation is convenient for sequence models, while a molecular graph can expose adjacency explicitly.",
@@ -872,31 +847,6 @@ export const articles = {
         "氨基酸",
         "残基序列",
         "功能分类"
-      ]
-    }
-  },
-  "molecular-fingerprint": {
-    "overview": [
-      "A fixed-length bit or count vector encoding structural patterns such as chemical substructures. A molecular fingerprint is a derived representation of chemical structure. It summarizes the presence or frequency of selected features and is not a complete reconstruction of the molecule.",
-      "以固定长度的位向量或计数向量编码分子的结构模式，例如所含化学子结构。分子指纹是从化学结构派生的表示，用来概括某些结构特征是否存在或出现多少次，不能完整还原原分子。"
-    ],
-    "representation": [
-      "It usually stores a fixed-length bit or count vector. The fingerprint algorithm, vector length and feature settings must match for a meaningful comparison.",
-      "通常使用定长位向量或计数向量。比较时要使用一致的指纹算法、向量长度和特征参数。"
-    ],
-    "applications": [
-      "Fingerprints enable rapid chemical similarity search and lightweight property-prediction baselines. Different structures can share some or even all fingerprint features, so matches are not proof of identity.",
-      "分子指纹适用于快速化学相似性检索和轻量性质预测。不同结构可能共享部分甚至全部指纹特征，因此匹配不等于分子完全相同。"
-    ],
-    "diagram": {
-      "shape": "matrix",
-      "labels": [
-        "Structural motifs",
-        "Bit or count vector",
-        "Similarity search",
-        "结构片段",
-        "位或计数向量",
-        "相似性检索"
       ]
     }
   },

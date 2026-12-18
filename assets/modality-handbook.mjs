@@ -19,11 +19,11 @@ const previews = {
   text:[1.55,35], 'text-2':[1.25,100], 'sar-image':[1.25,48],
   'earth-climate-time-series':[1.25,65], 'neural-signal':[1.2,60],
   attributes:[1.35,10], 'attributes-1':[1.35,12],
-  'antibody-hashing-measurement-2':[1,56], 'elevation-raster-dem-2':[1.45,50],
+  'elevation-raster-dem-2':[1.45,50],
   'hyperspectral-image-1':[1,42], 'multispectral-image-2':[1.35,42],
   'sar-image-4':[1.25,82], 'infrared-image-2':[1.25,50], 'neural-signal-2':[1.25,0],
   'smiles-1':[1,45], 'charge-density-field':[1,50],
-  'visual-event-stream':[1,'contain'], smiles:[1,'contain'], alanine:[1,'contain'],
+  'visual-event-stream':[1,'contain'], smiles:[1,'contain'],
   'crystal-structure':[1,'contain'], 'radio-astronomical-image':[1,'contain'],
   'radio-astronomical-image-1':[1,'contain']
 }
@@ -100,12 +100,12 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
     }
     const diagram=(a,b,usage=false)=>slug!=='rgb-image'?draw():renderDiagram(h,{...data.diagram,labels:[a,b,b,a,b,b]},zh,usage,slug)
     if(index===0){
-      const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:slug==='molecular-fingerprint'?[pic,figures.alanine]:[pic]
+      const photos=slug==='multispectral-image'?[figures.nir,figures.swir]:[pic]
       if(slug==='radio-astronomical-image'){
         const companion=plates[slug+'/1']
         photos.push({...companion.photos[0],zh:companion.zh,en:companion.en})
       }
-      const pictures=photos.map(f=>preview(f,t(f.en,f.zh),slug==='molecular-fingerprint'))
+      const pictures=photos.map(f=>preview(f,t(f.en,f.zh)))
       return fragment(p(data.overview[+zh]),p(n[+!zh]),extra,
         h('figure',{className:'md-figure'},photos.length===1?pictures[0]:h('div',{className:slug==='multispectral-image'?'landsat':'md-pair'},...pictures),
           h('figcaption',null,photos.map(f=>t(f.en,f.zh)).join(' / '))))
@@ -132,7 +132,6 @@ export function createModalityGuide(React, h, useLanguage, Link, index) {
       const pair={
         'multispectral-image':['EuroSAT','https://github.com/phelber/EuroSAT','Compare the full Sentinel-2 bands with the RGB subset. Only the former preserves the extra wavelengths.','以 EuroSAT 为例，同一任务提供 RGB 版和保留多波段的版本。若想比较近红外带来的信息，需要使用后者。','Land cover','地表覆盖'],
         'charge-density-field':['Materials Project','https://docs.materialsproject.org/','A crystal entry gives the lattice and atoms. To inspect density, look for a separate volumetric charge-density grid.','以 Materials Project 为例，晶体结构条目给出晶格和原子位置。要查看电子在空间中的分布，还需查找单独的电荷密度网格。','Crystal cell','晶胞'],
-        'antibody-hashing-measurement':['Cell Hashing','https://doi.org/10.1186/s13059-018-1603-1','A hashing study pairs tag counts with gene expression using cell barcodes. The tags identify sample origin.','Cell Hashing 研究用细胞条码连接标签计数和基因表达。标签帮助追溯样本来源，可在汇总表达谱之前检查是否混入其他样本。','RNA profile','RNA 表达谱']
       }[slug]
       const empty = t('No current benchmark task lists this modality as an input.', '当前没有评测任务使用此模态。')
       return pair

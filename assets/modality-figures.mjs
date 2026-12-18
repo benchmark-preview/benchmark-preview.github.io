@@ -80,16 +80,6 @@ export const figures = {
     "zh": "转运蛋白与微小 RNA 前体组成的复合物",
     "en": "Exportin complex with a microRNA precursor"
   },
-  "antibody-hashing-measurement": {
-    "url": "/assets/handbook-media/antibody-hashing-measurement.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Antibody_IgG1_structure.png",
-    "title": "Antibody IgG1 structure.png",
-    "author": "Tokenzero",
-    "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-    "zh": "用来识别细胞表面分子的抗体结构，未画出标签",
-    "en": "IgG structure before tagging"
-  },
   "copy-number-variation": {
     "url": "/assets/handbook-media/copy-number-variation.webp",
     "source": "https://commons.wikimedia.org/wiki/File:Amy1_gene_in_apes.png",
@@ -349,26 +339,6 @@ export const figures = {
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
     "zh": "胰岛素样生长因子的折叠结构",
     "en": "Folded structure of an insulin-like growth factor"
-  },
-  "molecular-fingerprint": {
-    "url": "/assets/handbook-media/molecular-fingerprint.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:Glycine-3D-balls.png",
-    "title": "Glycine-3D-balls.png",
-    "author": "Benjah-bmm27",
-    "license": "Public domain",
-    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Glycine-3D-balls.png",
-    "zh": "甘氨酸的局部结构",
-    "en": "Glycine"
-  },
-  "alanine": {
-    "url": "/assets/handbook-media/alanine.webp",
-    "source": "https://commons.wikimedia.org/wiki/File:L-alanine-3D-balls.png",
-    "title": "L-alanine-3D-balls.png",
-    "author": "Benjah-bmm27",
-    "license": "Public domain",
-    "licenseUrl": "https://commons.wikimedia.org/wiki/File:L-alanine-3D-balls.png",
-    "zh": "丙氨酸多出一个甲基",
-    "en": "Alanine with its additional methyl group"
   },
   "3d-molecular-structure": {
     "url": "/assets/handbook-media/3d-molecular-structure.webp",
@@ -662,38 +632,6 @@ export const plates = {
         "width": 960,
         "height": 747,
         "title": "Illumina HiSeq 2500.jpg"
-      }
-    ]
-  },
-  "antibody-hashing-measurement/2": {
-    "zh": "流式分析样本管。混样前的物理分隔在混样后需要用标签恢复",
-    "en": "Separate sample tubes before pooling",
-    "photos": [
-      {
-        "url": "/assets/handbook-media/antibody-hashing-measurement-2.webp",
-        "source": "https://commons.wikimedia.org/wiki/File:FACS-buisje.JPG",
-        "author": "Biol",
-        "license": "Public domain",
-        "licenseUrl": "https://commons.wikimedia.org/wiki/File:FACS-buisje.JPG",
-        "width": 600,
-        "height": 800,
-        "title": "FACS-buisje.JPG"
-      }
-    ]
-  },
-  "antibody-hashing-measurement/3": {
-    "zh": "流式检测中用强度分布区分两群事件的例子。标签计数的界限也要根据背景确定",
-    "en": "Intensity populations in a flow assay, an analogy for background separation",
-    "photos": [
-      {
-        "url": "/assets/handbook-media/antibody-hashing-measurement-3.webp",
-        "source": "https://commons.wikimedia.org/wiki/File:Flow_cytometric_viability_by_7-AAD.png",
-        "author": "Mikael Häggström",
-        "license": "CC0",
-        "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-        "width": 960,
-        "height": 425,
-        "title": "Flow cytometric viability by 7-AAD.png"
       }
     ]
   },

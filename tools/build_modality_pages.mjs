@@ -21,4 +21,13 @@ for (const [slug, title, description] of pages) {
     fs.writeFileSync(file,html);
   }
 }
+if (check) {
+  const slugs = new Set(pages.map(([slug]) => slug));
+  const directory = path.join(repo, 'modalities');
+  for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+    if (entry.isDirectory() && !slugs.has(entry.name) && fs.existsSync(path.join(directory, entry.name, 'index.html'))) {
+      throw new Error('Obsolete modality page: ' + entry.name);
+    }
+  }
+}
 console.log(pages.length + ' static modality routes ' + (check ? 'verified' : 'generated'));

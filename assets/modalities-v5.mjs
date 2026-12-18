@@ -11,7 +11,6 @@ export const modalityGroups = [
     ['chromatin accessibility measurement', '染色质可及性测量', 'Measures how accessible regions of the genome are, for example through ATAC-seq signals.', '衡量基因组各区域的染色质开放程度，例如通过 ATAC-seq 获得的信号。'],
     ['DNA methylation', 'DNA 甲基化', 'Records the presence or level of methylation at DNA sites or regions, often at CpG sites.', '记录 DNA 位点或区域的甲基化状态或程度，常见单位是 CpG 位点。'],
     ['miRNA expression', '微小 RNA 表达', 'Measures the abundance of microRNAs, short RNA molecules involved in regulating gene expression.', '测量参与基因表达调控的短 RNA 分子（miRNA）的丰度。'],
-    ['antibody hashing measurement', '抗体条形码测量', 'Measures antibody-linked sample barcodes on individual cells. These tags help identify each cell’s sample of origin, rather than measuring protein abundance.', '读取单细胞上与抗体相连的样本条形码，用于判断细胞来自哪个样本，不等同于蛋白丰度测量。'],
     ['copy-number variation', '拷贝数变异', 'Records gains or losses of copies of genomic segments relative to a reference or baseline.', '记录基因组片段相对于参考或基线的拷贝数增加或减少。'],
   ]],
   ['Images and Spatial Data', '图像与空间数据', [
@@ -53,7 +52,6 @@ export const modalityGroups = [
   ['Molecular', '分子与晶体', [
     ['SMILES', 'SMILES 分子表示', 'A line notation that uses symbols to describe a molecule’s atoms and bonds, including stereochemistry when specified.', '用一行符号表示分子的原子和化学键，也可显式标注立体化学信息。'],
     ['protein sequence', '蛋白质序列', 'The ordered amino-acid residues of a protein, commonly written as one-letter symbols.', '按顺序排列的蛋白质氨基酸残基，通常用单字母符号表示。'],
-    ['molecular fingerprint', '分子指纹', 'A fixed-length bit or count vector encoding structural patterns such as chemical substructures.', '以固定长度的位向量或计数向量编码分子的结构模式，例如所含化学子结构。'],
     ['3D molecular structure', '分子三维结构', 'The three-dimensional arrangement of a molecule’s atoms, typically expressed as coordinates for one conformation.', '分子原子在三维空间的排列，通常用某个构象下的原子坐标表示。'],
     ['crystal structure', '晶体结构', 'A periodic arrangement of atoms, described by a repeating unit cell and atomic positions within it.', '原子在空间中的周期性排列，由重复的晶胞及晶胞内的原子位置描述。'],
   ]],

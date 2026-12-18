@@ -9,12 +9,12 @@ import { figures } from '../assets/modality-figures.mjs';
 const site = process.argv[2] ?? 'http://127.0.0.1:8740';
 const rows = modalityGroups.flatMap(([, , terms]) => terms);
 const keys = rows.map(([label]) => modalitySlug(label));
-assert.equal(new Set(keys).size, 40);
+assert.equal(new Set(keys).size, 38);
 assert.equal(modalityGroups.length, 8);
 assert.deepEqual(Object.keys(representations).sort(), [...keys].sort());
 // Multispectral imagery has separate near-IR and short-wave IR illustrations.
 assert.deepEqual(Object.keys(figures).sort(),
-  [...keys.filter(key => key !== 'multispectral-image'), 'alanine', 'nir', 'swir'].sort());
+  [...keys.filter(key => key !== 'multispectral-image'), 'nir', 'swir'].sort());
 assert.deepEqual(Object.keys(articles).sort(), [...keys].sort());
 for (const article of Object.values(articles)) {
   for (const section of ['overview','representation','applications']) {
@@ -57,7 +57,9 @@ try {
   for (const width of [390, 1440]) {
     const p = await browser.newPage({ viewport: {width, height: 960} });
     p.setDefaultTimeout(8000);
-    assert.equal((await p.request.get(site + '/modalities/image-credits/')).status(),404);
+    for (const slug of ['image-credits', 'antibody-hashing-measurement', 'molecular-fingerprint']) {
+      assert.equal((await p.request.get(site + '/modalities/' + slug + '/')).status(), 404, slug);
+    }
     const errors = [], requests = [];
     p.on('pageerror', err => errors.push(err.message));
     p.on('request', req => requests.push(new URL(req.url()).pathname));
