@@ -1,0 +1,275 @@
+{
+  "mm_imdb": {
+    "name": "Dataset terms not stated",
+    "url": "https://huggingface.co/datasets/pranavmr/MM-IMDb",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "reap_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE100501",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "share_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE140203",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "snare_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE126074",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "sci_car": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE117089",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "multimat": {
+    "name": "Repository LICENSE; dataset terms unverified",
+    "url": "https://github.com/vmoro1/multimat",
+    "status": "unknown",
+    "note": "Repository LICENSE may cover code only; dataset-specific terms were not verified.",
+    "noteZh": "仓库LICENSE可能仅覆盖代码；未核实数据集专属条款。"
+  },
+  "crysmtm": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/KurbanIntelligenceLab/CrysMTM",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "kiba": {
+    "name": "Upstream assay license not declared",
+    "url": "https://zenodo.org/records/5105698",
+    "status": "unknown",
+    "note": "The examined TDC/Zenodo snapshot does not separately declare the upstream assay data license. Repository/software terms are not automatically data terms.",
+    "noteZh": "核查的TDC/Zenodo快照未单独声明上游实验数据许可；仓库或软件条款不自动适用于数据。"
+  },
+  "wustl_ehms_2020": {
+    "name": "Dataset terms not stated",
+    "url": "https://www.cs.wustl.edu/~jain/ehms/index.html",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "cbmc_cite_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE100866",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "mouse_naive_brain_cite_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE148127",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "xclass": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/yichaolin-astro/4XMM-DR13-XCLASS",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "incite_seq": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163480",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "gse163120": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163120",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "gse149544": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149544",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "gse150599": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE150599",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "gse201402": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE201402",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "nygc_wbc": {
+    "name": "Submitter terms; no blanket license",
+    "url": "https://atlas.fredhutch.org/nygc/multimodal-pbmc/",
+    "status": "unknown",
+    "note": "NCBI GEO provides access to submitter-contributed records; the general GEO access page does not grant a blanket license for underlying data. Check each accession's submitter terms.",
+    "noteZh": "NCBI GEO提供提交者贡献记录的访问；GEO通用页面不构成底层数据的统一许可。需逐个核对accession提交者条款。"
+  },
+  "met_meme_en": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/liaolianfoka/MET-Meme-A-Multi-modal-Meme-Dataset-Rich-in-Metaphors",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "met_meme_zh": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/liaolianfoka/MET-Meme-A-Multi-modal-Meme-Dataset-Rich-in-Metaphors",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "sun_rgbd": {
+    "name": "Dataset terms not stated",
+    "url": "https://rgbd.cs.princeton.edu/",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "muldic": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/chang26/MulDIC",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "trento": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/tyust-dayu/Trento",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "mvsa_single": {
+    "name": "Dataset terms not stated",
+    "url": "https://mcrlab.net/research/mvsa-sentiment-analysis-on-multi-view-social-data/",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "memotion": {
+    "name": "Dataset terms not stated",
+    "url": "https://competitions.codalab.org/competitions/20629",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "mami": {
+    "name": "Research use only; request required",
+    "url": "https://competitions.codalab.org/competitions/34175",
+    "status": "restricted",
+    "note": "Official SemEval instructions restrict access to participants/requesters and academic use. This applies to dataset content, not repository code.",
+    "noteZh": "SemEval官方说明数据须申请且限学术用途；该限制针对数据内容，不代表代码许可。"
+  },
+  "upmc_food101": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/YiLunLee/missing_aware_prompts/blob/main/DATA.md",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "twitter2015": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/jefferyYu/TomBERT",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "ch_simsv2": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/thuiar/CH-SIMS-v2",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "berlin": {
+    "name": "Dataset terms not stated",
+    "url": "https://github.com/oucailab/DCMNet",
+    "status": "unknown",
+    "note": "The official/publisher source cited by the catalog does not clearly declare dataset-specific license or redistribution terms. Public availability or code licenses do not by themselves grant data redistribution rights.",
+    "noteZh": "目录引用的官方/发布方来源未明确声明数据集专属许可或再分发条款。公开可访问或代码许可本身不代表数据可再分发。"
+  },
+  "biosnap": {
+    "name": "Not stated at official source",
+    "url": "https://github.com/kexinhuang12345/MolTrans",
+    "status": "unknown",
+    "note": "The website uses the MolTrans BioSNAP DrugBank–Gene version. The MolTrans repository identifies the data source; Stanford BioSNAP collection page provides dataset context but no dataset license was found. Do not transfer code license to data.",
+    "noteZh": "网站使用MolTrans中的BioSNAP DrugBank–Gene版本。MolTrans仓库标明数据来源；Stanford BioSNAP页面提供数据说明，但未找到数据许可。不可将代码许可移用于数据。"
+  },
+  "uci_air_quality": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/360/air+quality",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0; no legacy research-only conflict found in the reviewed official record.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0；本次核查的官方记录未发现旧版“仅限研究”冲突。"
+  },
+  "uci_appliances_energy": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  },
+  "uci_beijing_pm25": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/381/beijing+pm2+5+data",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  },
+  "uci_daily_sports": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/256/daily+and+sports+activities",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  },
+  "uci_gas_sensor_drift": {
+    "name": "CC BY 4.0; research-use restriction",
+    "url": "https://archive.ics.uci.edu/dataset/224/gas+sensor+array+drift+dataset",
+    "status": "restricted",
+    "note": "UCI page displays CC BY 4.0 and also states the dataset is for research use exclusively. Preserve both source statements; clarify the additional restriction before non-research use.",
+    "noteZh": "UCI页面同时列出CC BY 4.0并声明数据仅供研究使用。保留两项来源声明；非研究用途前应澄清附加限制。"
+  },
+  "uci_mex": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/500/mex",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  },
+  "uci_realdisp": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/305/realistic+activity+recognition",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  },
+  "uci_wisdm": {
+    "name": "CC BY 4.0",
+    "url": "https://archive.ics.uci.edu/dataset/507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset",
+    "status": "confirmed",
+    "note": "UCI dataset page explicitly licenses this dataset CC BY 4.0.",
+    "noteZh": "UCI数据集页面明确标注CC BY 4.0。"
+  }
+}

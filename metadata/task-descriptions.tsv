@@ -1,0 +1,149 @@
+task	description	descriptionZh
+sarcasm_classification	Detects sarcasm in an utterance from dialogue and its video context.	根据对话及视频上下文判断话语是否带有讽刺。
+genres	Predicts the genres associated with a film from its plot description and poster.	根据剧情简介和海报预测电影所属的一个或多个类型。
+emotion	Predicts which emotion is expressed in the recording.	识别录制片段中表达的情绪。
+ravdess/emotion_classification	Recognizes the emotion portrayed in an acted speech or song recording.	识别表演者在朗读或演唱录音中表达的情绪。
+wesad/condition_classification	Distinguishes baseline, stress, and amusement conditions from physiological signals.	从生理信号区分基线、压力和愉悦状态。
+action_classification	Recognizes the performed human action in a synchronized recording.	识别同步录制片段中发生的人体动作。
+anti_cd27_treatment_response_classification	Identifies the anti-CD27 experimental treatment condition from single-cell profiles.	根据单细胞测量数据判断抗 CD27 实验处理组。
+cell_type	Assigns the source cell-type label from the available molecular measurements.	根据可用的分子测量值预测来源数据标注的细胞类型。
+AdBrainCortex_cell_type_inferred	Predicts the inferred cell type in the adult mouse brain cortex subset.	预测成年小鼠大脑皮层子集中的推断细胞类型。
+P0_BrainCortex_cell_type_inferred	Predicts the inferred cell type in the newborn mouse brain cortex subset.	预测出生当天的小鼠大脑皮层子集中的推断细胞类型。
+CellLineMixture_cell_type_inferred	Predicts the inferred cell type in the cell-line mixture subset.	预测细胞系混合子集中的推断细胞类型。
+source_cell_line_classification	Identifies the original cell line from the measured cellular profile.	根据细胞测量数据识别来源细胞系。
+dex_treatment_time_prediction	Predicts the dexamethasone treatment time from the cellular profile.	根据细胞测量数据预测地塞米松处理时长。
+atac_dex_treatment_group_classification	Identifies the dexamethasone treatment group from chromatin accessibility.	根据染色质可及性判断地塞米松处理组。
+kidney_cell_type_classification	Identifies the type of cell measured in the kidney subset.	识别肾脏子集中测量的细胞类型。
+bulk_modulus_regression	Predicts the material's bulk modulus, which describes resistance to compression.	预测材料的体积模量，用于衡量其抵抗压缩的能力。
+shear_modulus_regression	Predicts the material's shear modulus, which describes resistance to shear deformation.	预测材料的剪切模量，用于衡量其抵抗剪切形变的能力。
+binary_image_eds_classification	Predicts the released binary label from the microscopy image and EDS measurements.	结合显微图像和能谱测量预测来源数据提供的二分类标签。
+crysmtm_Ef	Predicts the crystal's formation-energy value.	预测晶体的形成能。
+crysmtm_Eg	Predicts the energy gap recorded for the crystal.	预测晶体数据中记录的能隙。
+crysmtm_Et	Predicts the value of the crystal's Et energy property.	预测晶体属性 Et 的能量值。
+crysmtm_Eta	Predicts the value of the crystal's Eta property.	预测晶体属性 Eta 的数值。
+crysmtm_HOMO	Predicts the energy of the highest occupied molecular orbital.	预测最高占据分子轨道的能量。
+crysmtm_LUMO	Predicts the energy of the lowest unoccupied molecular orbital.	预测最低未占据分子轨道的能量。
+crysmtm_bond	Predicts the crystal property recorded in the bond field.	预测晶体数据中 bond 字段记录的成键属性。
+crysmtm_disp	Predicts the crystal property recorded in the dispersion field.	预测晶体数据中 disp 字段记录的色散属性。
+crysmtm_vol	Predicts the volume property recorded for the crystal.	预测晶体数据中记录的体积属性。
+affinity_regression	Predicts drug–target binding affinity from the compound and protein sequence.	根据化合物及蛋白质序列预测药物与靶点的结合亲和力。
+drug_target_affinity	Predicts the KIBA score for a drug–target pair.	预测药物与靶点配对的 KIBA 亲和力评分。
+ki_regression	Predicts pKi for the ligand–protein pair.	预测配体和蛋白质配对的 pKi。
+variable_star_classification	Distinguishes classes of variable stars from their astronomical observations.	根据天文观测数据区分不同类别的变星。
+12_class_activity	Identifies one of 12 physical activities from body-worn sensor recordings.	根据身体佩戴传感器的记录识别 12 种身体活动之一。
+locomotion	Recognizes standing, walking, sitting, and lying from the body-worn sensor window.	根据身体佩戴传感器的时间窗识别站立、步行、坐姿和躺姿。
+intent_classification	Identifies the intent expressed in an utterance using text, video, and audio.	根据文本、视频和音频识别话语表达的意图。
+intent_classification_closed_set	Assigns an utterance to one of the supported intent classes.	将话语归入已知意图类别之一。
+out_of_scope_detection	Determines whether the utterance falls outside the supported intent classes.	判断话语是否超出已知意图类别的范围。
+attack_category_classification	Identifies the attack category from the network and health-monitoring record.	根据网络与健康监测记录判断攻击类别。
+intrusion_binary_classification	Determines whether the record is associated with an intrusion.	判断该记录是否与入侵有关。
+sonreb_core	Estimates concrete core compressive strength in MPa.	预测混凝土芯样抗压强度，单位为 MPa。
+sonreb_cyl	Estimates concrete cylinder compressive strength in MPa.	预测混凝土圆柱试样抗压强度，单位为 MPa。
+sonreb_ref	Estimates reference concrete compressive strength in MPa.	预测参考混凝土抗压强度，单位为 MPa。
+malware_category_classification	Predicts the malware category from static and runtime features.	根据静态与运行时特征预测恶意软件类别。
+malware_class_classification	Predicts the source malware class label from static and runtime features.	根据静态与运行时特征预测来源数据标注的恶意软件类。
+malware_family_classification	Identifies the malware family from static and runtime features.	根据静态与运行时特征识别恶意软件家族。
+drug_response_cell_line_holdout	Predicts drug response for held-out cell lines using molecular and compound measurements.	根据分子测量数据与化合物特征预测留出细胞系的药物响应。
+xray_source_classification	Identifies the category of an astronomical X-ray source using catalogue measurements.	根据星表测量值识别天文 X 射线源的类别。
+xclass_v2_source_classification	Identifies the category of an astronomical X-ray source in the XCLASS v2 catalogue.	识别 XCLASS v2 星表中天文 X 射线源的类别。
+cd8_sort_gate_classification	Predicts the source CD8 sorting-gate label from RNA expression.	根据 RNA 表达预测来源数据标注的 CD8 分选门类别。
+experimental_condition_classification	Identifies the experimental condition from paired single-cell measurements.	根据配对的单细胞测量值识别实验条件。
+cell_type_classification	Predicts the annotated cell type from paired measurements of the same cell.	根据同一个细胞的配对测量值预测标注的细胞类型。
+source_assignment_classification	Predicts the source assignment recorded for the measured cell.	预测该细胞在来源数据中的归属标注。
+eeg_fnirs_stroop/condition_classification	Recognizes the Stroop experiment condition from fNIRS signals.	根据功能性近红外信号识别斯特鲁普实验条件。
+hate_classification	Predicts the released hate-speech label from the available post content.	根据帖子内容预测来源数据标注的仇恨类别。
+mmhs150k/hate_classification	Identifies the hate-speech category annotated for the social-media post.	识别社交媒体帖子被标注的仇恨言论类别。
+harmfulness	Detects harmful content from the meme image and text.	根据梗图图像和文字识别有害内容。
+target_category	Identifies the category of the subject targeted by the meme.	识别梗图针对的对象类别。
+target_classification	Identifies the person or group targeted by the meme.	识别梗图所针对的个人或群体类别。
+abuse_classification	Determines whether the Bengali meme is labelled abusive.	判断孟加拉语梗图是否被标注为辱骂。
+bully_classification	Determines whether the post contains bullying content.	判断帖子是否含有霸凌内容。
+sentiment_classification	Predicts the sentiment expressed by the post.	预测帖子表达的情感倾向。
+emotion_classification	Predicts the emotion expressed in the content.	预测内容所表达的情绪。
+stance_classification	Predicts the stance expressed in the meme.	预测梗图表达的立场。
+humour_classification	Predicts the annotated humour category of the meme.	预测梗图的幽默类别标注。
+primary_category_classification	Predicts the first content category listed in the original meme annotation.	预测原始梗图标注中列出的首个内容类别。
+harmful_classification	Determines whether the meme is labelled harmful.	判断该梗图是否标注为有害内容。
+hate_video_classification	Detects hate content in a video using footage, speech, and transcript.	根据视频画面、语音和转写文本识别仇恨内容。
+respiratory_rate	Estimates the bedside monitor's respiratory rate in breaths per minute from ECG and PPG.	根据心电和光电容积脉搏波估计床旁监护仪的呼吸频率，单位为次每分钟。
+phase	Classifies the steel microstructure phase shown in a microscopy image.	识别显微图像中的钢材显微组织相。
+source_cluster	Predicts the source cluster assignment for the measured cell.	预测来源数据中该细胞的聚类归属。
+singler_short	Predicts the shortened SingleR cell-type annotation.	预测 SingleR 生成的简化细胞类型标签。
+material	Identifies the material of the observed object or specimen.	识别观测对象或样本的材料类别。
+cell_type_l2	Predicts the level-two cell-type annotation from the single-cell measurements.	根据单细胞测量值预测第二级细胞类型标注。
+diagnosis	Identifies the recorded skin-lesion diagnosis from the available inputs.	根据可用输入预测记录中的皮肤病灶诊断。
+broad_category	Identifies the coarse object category in the robot's observation.	识别机器人观测对象的粗粒度类别。
+polymer	Identifies the polymer type from the optical measurements.	根据光学测量值识别聚合物类型。
+plastic_fraction	Estimates the percentage of plastic in the observed sample.	估计观测样本中的塑料百分比。
+source_full_clustering	Predicts the cell cluster in the source release's full clustering.	预测该细胞在来源数据完整聚类结果中的归属。
+patient_outcome	Predicts the patient-level clinical outcome from molecular measurements.	根据分子测量值预测患者层面的临床结局。
+sleep_stage	Assigns a sleep stage to each physiological recording epoch.	为每个生理信号时间窗预测睡眠阶段。
+land_cover	Identifies the land-cover class associated with a geospatial sample.	识别地理空间样本所属的土地覆盖类别。
+sentiment	Predicts the annotated sentiment expressed in the content.	预测内容被标注的情感倾向。
+intention	Predicts the communicative intention annotated for the meme.	预测梗图被标注的表达意图。
+offensiveness	Determines the offensiveness label of the meme.	判断梗图的冒犯性标注。
+metaphor_occurrence	Determines whether the meme uses a metaphor.	判断梗图是否使用隐喻。
+metaphor_category	Identifies the category of the metaphor used in the meme.	识别梗图所用隐喻的类别。
+source_modality	Identifies the modality expressing the metaphor's source concept.	识别表达隐喻源概念的模态。
+target_modality	Identifies the modality expressing the metaphor's target concept.	识别表达隐喻目标概念的模态。
+scene_classification	Identifies the type of scene captured in the sample.	识别样本所记录的场景类别。
+potential_concepts	Predicts the set of concepts marked as potentially present in a photograph.	预测照片中被标注为可能出现的概念集合。
+relevant_concepts	Predicts the set of concepts marked as relevant to a photograph.	预测照片中被标注为相关的概念集合。
+issue_classification	Identifies the category of a software issue from text, code, and a screenshot.	根据文本、代码和截图识别软件问题的类别。
+glaucoma_grading	Predicts the glaucoma grade from fundus images and OCT data.	根据眼底图像与 OCT 数据预测青光眼分级。
+digit_classification	Recognizes the digit represented by the paired recordings.	识别配对记录所表示的数字。
+algorithm_classification	Assigns algorithm tags to a programming problem and its solution.	为编程题与解答预测一个或多个算法标签。
+melanoma	Determines whether the photographed lesion is labelled melanoma.	判断照片中的皮肤病灶是否标注为黑色素瘤。
+rosmap_mogonet/classification	Predicts the recorded diagnostic class from ROSMAP multi-omics measurements.	根据 ROSMAP 多组学测量预测记录中的诊断类别。
+query_code_matching	Determines whether the Python code matches the intent of the natural-language query.	判断 Python 代码是否符合自然语言查询的意图。
+death_status_classification	Predicts the source vital-status label from the tumour multi-omics profile.	根据肿瘤多组学数据预测来源记录中的生存状态标签。
+mvsa_single/text_sentiment	Predicts the sentiment label assigned to the tweet text.	预测推文文字被标注的情感倾向。
+mvsa_single/image_sentiment	Predicts the sentiment label assigned to the tweet image.	预测推文图片被标注的情感倾向。
+misogyny	Detects whether a meme is labelled misogynistic.	判断梗图是否被标注为厌女内容。
+misogyny_type	Identifies the annotated misogyny subtypes expressed in the meme.	识别梗图被标注的一个或多个厌女内容子类。
+food_category	Recognizes the food category from the photograph and recipe title.	根据照片与食谱标题识别食物类别。
+target_sentiment	Predicts the sentiment expressed toward the specified target in the tweet.	预测推文对指定对象表达的情感倾向。
+multimodal_sentiment	Predicts the combined sentiment score of a Chinese utterance.	预测中文话语的综合情感分数。
+ch_simsv2/text_sentiment	Predicts the sentiment score annotated for the transcript.	预测针对转写文字标注的情感分数。
+audio_sentiment	Predicts the sentiment score annotated for the speech audio.	预测针对语音标注的情感分数。
+visual_sentiment	Predicts the sentiment score annotated for the video frames.	预测针对视频画面标注的情感分数。
+correctness	Predicts whether a submitted program solves the stated problem correctly.	判断提交的程序是否正确解决题目要求。
+region_level_merged_label_classification	Identifies the forest-loss driver using the merged regional label set.	按区域合并后的标签识别森林损失成因。
+health_state_classification	Identifies the date palm's health state from RGB and thermal measurements.	根据 RGB 图像和热成像识别椰枣树的健康状态。
+fault_classification	Predicts the equipment's fault class from the sensor recordings.	根据传感器记录预测设备故障类别。
+crop_binary	Determines whether the sampled land is used for crops.	判断采样地块是否种植农作物。
+hydration_free_energy	Predicts molecular hydration free energy in kcal/mol.	预测分子的水合自由能，单位为千卡每摩尔。
+e_iso_pi_nm	Predicts the E-isomer π→π* transition wavelength in nanometres.	预测 E 异构体 π→π* 跃迁的波长，单位为纳米。
+e_iso_n_nm	Predicts the E-isomer n→π* transition wavelength in nanometres.	预测 E 异构体 n→π* 跃迁的波长，单位为纳米。
+z_iso_pi_nm	Predicts the Z-isomer π→π* transition wavelength in nanometres.	预测 Z 异构体 π→π* 跃迁的波长，单位为纳米。
+z_iso_n_nm	Predicts the Z-isomer n→π* transition wavelength in nanometres.	预测 Z 异构体 n→π* 跃迁的波长，单位为纳米。
+propaganda	Detects whether the meme contains propaganda.	判断梗图是否包含宣传内容。
+genre_classification	Predicts the genre labels associated with the media item.	预测该媒体条目的一个或多个类型标签。
+14_class_object_type	Identifies one of 14 simulated astronomical object types from photometry and redshift.	根据测光数据与红移识别 14 种模拟天体类型之一。
+clone_detection	Determines whether the two Java functions are labelled code clones.	判断两个 Java 函数是否被标注为代码克隆。
+activity	Recognizes the physical activity recorded in the sensor window.	识别传感器时间窗所记录的身体活动。
+pamap2/activity	Recognizes activity in the broader PAMAP2 label set.	识别 PAMAP2 扩展标签集中的身体活动。
+activity_protocol_12	Recognizes one of the 12 standard PAMAP2 protocol activities.	识别 PAMAP2 标准协议中的 12 种身体活动之一。
+genre	Predicts the genre of a song from its lyrics and audio representation.	根据歌词与音频表示预测歌曲类型。
+crop_type	Identifies crop type from aligned satellite and ground observations.	根据配对的卫星与地面观测识别作物类型。
+crop_yield	Predicts crop yield from the declared seasonal covariates.	根据配方列出的季节协变量预测作物产量。
+crop_yield_asof	Predicts crop yield using observations available by the forecast cutoff.	仅使用预报截点前可获得的观测预测作物产量。
+quality_grade	Identifies the wild rice kernel's quality grade from its image and reflectance.	根据籽粒图像与反射光谱识别野生稻米的品质等级。
+price_category	Predicts the Airbnb listing's price bracket.	预测 Airbnb 房源的价格区间。
+price	Predicts the listed price of the book.	预测书籍的挂牌价格。
+rating	Predicts the rating associated with a clothing review.	预测服装评价对应的评分。
+fraudulent	Identifies potentially fraudulent job postings using the dataset's fraud label.	根据数据集的欺诈标注识别虚假招聘信息。
+reason_explanation	Determines whether the answer addresses a request for a reason or explanation.	判断回答是否对应要求说明原因或解释的问题。
+sale_price	Predicts the listed sale price of the product.	预测商品记录中的销售价格。
+funding_success	Predicts the final funding outcome of a crowdfunding campaign.	预测众筹项目的最终融资结果。
+log_shares	Predicts the log-transformed share count of an article.	预测文章分享次数经对数变换后的值。
+variety	Identifies the wine grape variety from the review and accompanying attributes.	根据评论内容和相关属性识别酿酒葡萄品种。
+species	Identifies the species associated with paired tree-crown observations.	根据同一树冠的配对观测识别树种。
+interaction	Determines whether the drug and protein are labelled as interacting.	判断药物与蛋白质是否被标注为存在相互作用。
+radio_multilabel_tagging	Predicts the set of tags assigned to each radio item.	预测每条广播记录对应的标签集合。
+genus_multilabel	Predicts which tree genera are present in the sampled forest patch.	预测采样林地中存在的树木属。
+co_concentration	Estimates carbon monoxide concentration from the available sensor fields.	根据可用的传感器字段估计一氧化碳浓度。
+appliance_energy	Predicts household appliance energy use from weather and indoor measurements.	根据天气与室内测量值预测家用电器耗能。
+next_hour_pm25	Forecasts the PM2.5 concentration one hour ahead from pollution and weather records.	根据污染与气象记录预测下一小时的 PM2.5 浓度。
+gas	Identifies the gas from the sensor-array response.	根据传感器阵列的响应识别气体类别。
+exercise	Identifies the exercise performed during a motion-sensor segment.	识别运动传感器片段中完成的锻炼动作。

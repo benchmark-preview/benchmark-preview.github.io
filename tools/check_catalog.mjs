@@ -21,7 +21,7 @@ const browser = await chromium.launch({
   args: ["--no-sandbox"],
 });
 const url = slug => base + "/datasets/" + slug + "/";
-const ids = ["overview", "preview", "structure", "resources"];
+const ids = ["overview", "preview", "structure", "tasks", "resources"];
 
 async function run(work, opts = {}, language = "zh") {
   const context = await browser.newContext(opts);
@@ -49,6 +49,17 @@ async function checkDetail(page, data, language = "zh") {
     sections: [...el.querySelectorAll("h2")].map(n => n.textContent.trim()),
     rows: [...el.querySelectorAll("[data-section=overview] tbody th")].map(n => n.textContent.trim()),
     structure: [...el.querySelectorAll("[data-section=structure] thead th")].length,
+    observedMetrics: [...el.querySelectorAll("[data-task-metric]")].map(n => n.dataset.taskMetric),
+    visibleMetrics: [...el.querySelectorAll("[data-task-metric]")].map(n => n.textContent),
+    overviewMetric: [...el.querySelectorAll("[data-section=overview] tbody tr")].at(-2).lastElementChild.textContent,
+    resources: [...el.querySelectorAll("[data-resource-kind]")].map(n => [n.dataset.resourceKind, n.href]),
+    bibtexAfterResources: [...el.querySelector("#resources").children].findIndex(el => el.matches(".catalog-bibtex")) >
+      [...el.querySelector("#resources").children].findIndex(el => el.matches(".catalog-resource-cards")),
+    inputLabels: Object.fromEntries([...el.querySelectorAll("[data-section=overview] [data-input-field]")]
+      .map(n => [n.dataset.inputField, n.textContent])),
+    previewLabels: [...el.querySelectorAll("[data-section=preview] article[data-input-field]")]
+      .filter(n => n.dataset.inputField === n.dataset.previewItem && n.querySelector("h3"))
+      .map(n => [n.dataset.inputField, n.querySelector("h3").firstChild.textContent]),
     extraHeadings: el.querySelectorAll("[data-section=resources] h3, .target-box, .catalog-evaluation, .full-name").length,
     width: document.documentElement.scrollWidth,
     viewport: innerWidth,
@@ -60,11 +71,25 @@ async function checkDetail(page, data, language = "zh") {
   assert.deepEqual(v.blocks, ["HEADER", ...ids], data.id);
   assert.equal(v.name, data.name);
   assert.equal(v.introduction, (zh ? data.descriptionZh : data.description) || data.description);
-  assert.deepEqual(v.sections, zh ? ["数据预览", "数据结构", "引用与资源"]
-    : ["Data Preview", "Dataset Structure", "Citation & Resources"], data.id);
+  assert.deepEqual(v.sections, zh ? ["数据预览", "数据结构", "评测任务", "引用与资源"]
+    : ["Data Preview", "Dataset Structure", "Benchmark Tasks", "Citation & Resources"], data.id);
   assert.deepEqual(v.rows, zh ? ["领域", "任务", "记录数量", ...inputs, "数据集 ID", "主指标", "许可证"]
     : ["Domain", "Task", "Record count", ...inputs, "Dataset ID", "Main metric", "License"], data.id);
   assert.equal(v.structure, 3, data.id);
+  assert.equal(await page.locator("#tasks thead th").count(), 5, data.id);
+  assert.deepEqual(v.observedMetrics, data.taskDetails.map(task => task.metric ?? ""), data.id);
+  assert(v.visibleMetrics.every(Boolean), data.id);
+  assert(v.observedMetrics.every(Boolean), data.id + " has a task without a primary metric");
+  if (data.metric) {
+    assert.equal(v.overviewMetric, data.metric, data.id);
+    assert.equal(v.visibleMetrics[data.taskDetails.findIndex(task => task.id === data.defaultTask)], data.metric, data.id);
+  }
+  assert(v.resources.length <= 5, data.id);
+  assert.equal(new Set(v.resources.map(([, href]) => href)).size, v.resources.length, data.id);
+  for (const kind of ["book", "code", "database"]) assert(v.resources.filter(([key]) => key === kind).length <= 2, data.id);
+  if (await page.locator("#resources .catalog-bibtex").count()) assert(v.bibtexAfterResources, data.id);
+  for (const [field, label] of v.previewLabels) assert.equal(label, v.inputLabels[field], data.id + "/" + field);
+
   assert.deepEqual(await page.locator("[data-task-id]").evaluateAll(nodes => nodes.map(node => node.dataset.taskId)),
     (data.taskDetails ?? []).map(task => task.id), data.id);
   assert.equal(v.extraHeadings, 0, data.id);
@@ -160,16 +185,25 @@ try {
         const data = byId.get(id);
         await checkDetail(page, data, lang);
         const preview = page.locator("[data-section=preview]");
-        assert.equal(await preview.locator("article").count(), 0);
-        const structure = preview.getByRole("link", {name: zh ? "查看数据结构" : "View dataset structure"});
-        assert.equal(await structure.getAttribute("href"), "#structure");
-        await structure.click();
-        assert.equal(new URL(page.url()).hash, "#structure");
-        assert(await page.locator("#structure[data-section=structure] tbody tr").count() > 0);
+        await preview.locator("article").first().waitFor();
+        assert.equal(await preview.locator("article[data-input-field]").count(), data.inputs.length);
         const first = page.locator("[data-task-id]").first();
-        await first.locator("summary").click();
-        await first.getByText(zh ? "输入" : "Inputs", { exact: true }).waitFor();
+        await first.getByText(data.taskDetails[0].inputFields[0], { exact: true }).first().waitFor();
       }
+
+      await page.route("**/details/uci_wisdm.json", async route => {
+        const detail = await (await route.fetch()).json();
+        detail.preview.kind = "unavailable";
+        await route.fulfill({ json: detail });
+      });
+      await checkDetail(page, byId.get("uci_wisdm"), lang);
+      const preview = page.locator("[data-section=preview]");
+      assert.equal(await preview.locator("article").count(), 0);
+      const structure = preview.getByRole("link", {name: zh ? "查看数据结构" : "View dataset structure"});
+      assert.equal(await structure.getAttribute("href"), "#structure");
+      await structure.click();
+      assert.equal(new URL(page.url()).hash, "#structure");
+      assert(await page.locator("#structure[data-section=structure] tbody tr").count() > 0);
     }, { viewport: { width: 390, height: 844 } }, lang);
   }
 
@@ -196,11 +230,12 @@ try {
     });
     await checkDetail(page, datasets.find(x => x.id === "algolabel"));
     const view = page.locator("[data-section=resources]");
-    assert.equal(await view.locator("pre,table").count(), 0);
+    const bibtex = await view.locator(".catalog-bibtex pre").textContent();
+    assert.match(bibtex, /iacob2020algolabel/);
     const clipboard = view.getByRole("button", {name: "复制引用"});
     await clipboard.click();
     await view.getByRole("button", {name: "引用已复制"}).waitFor();
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /iacob2020algolabel/);
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), bibtex);
   }, {viewport:{width: 390,height:844}, permissions:["clipboard-read","clipboard-write"]});
 
   let next = 0;

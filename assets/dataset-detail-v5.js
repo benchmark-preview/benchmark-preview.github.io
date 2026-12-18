@@ -1,9 +1,13 @@
+import { modalityGroups } from "./modalities-v5.mjs?v=19";
 import { inputKinds } from "./catalog-view.mjs?v=19";
 
 // The only dataset detail template. Data and preview presentation are selected
 // through the public catalogue, never through the current page URL.
 const base = new URL("../catalog-data/v1/", import.meta.url);
 const requests = new Map();
+const modalityNamesZh = new Map(modalityGroups.flatMap(([, , rows]) =>
+  rows.map(([name, nameZh]) => [name, nameZh])));
+
 
 export function catalogJSON(path) {
   if (!requests.has(path)) {
@@ -21,7 +25,7 @@ export function createDatasetDetail({
   jsx: h, jsxs: hs, Fragment, useState, useEffect, useLanguage,
   Link, domainIcons, DomainIcon,
   PreviewIcon, StructureIcon, PrevIcon, NextIcon, licenseSlug,
-  formatCount, formatInput, MediaPreview,
+  formatCount, MediaPreview,
 }) {
   function useJSON(path) {
     const [result, setResult] = useState({});
@@ -93,20 +97,10 @@ export function createDatasetDetail({
     const { language, t } = useLanguage();
     const zh = language === "zh";
     const local = (en, cn) => zh ? cn : en;
-    // Several declared input fields can share the same source modality.
-    const inputRows = data.inputs.map((input, index) => {
-      const title = inputKinds(input).map(t).join(local(" / ", "／"));
-      const formatted = formatInput({ ...input, notes: null }, t);
-      const name = input.name ? t(input.name) : "";
-      let value = formatted && formatted !== title ? formatted : "";
-      if (!value && name && name.toLowerCase() !== title.toLowerCase()) value = name;
-      if (value.startsWith(title + " (") && value.endsWith(")")) value = value.slice(title.length + 2, -1);
-      return [local("Input " + (index + 1), "输入" + (index + 1)),
-        value ? title + local(" (", "（") + value + local(")", "）") : title];
-    });
-    // Keep the label and stable position even when the catalogue has no value.
-    const license = data.license?.replace(/^cc-(by(?:-nc)?(?:-nd|-sa)?)-(\d\.\d)$/i,
-      (_, kind, version) => "CC " + kind.toUpperCase() + " " + version);
+    const inputRows = data.inputs.map((input, index) => [
+      local("Input " + (index + 1), "输入" + (index + 1)),
+      h("span", { "data-input-field": input.field, children: inputTitle(input, zh, t) }),
+    ]);
     const rows = [
       [local("Domain", "领域"), t(data.domain)],
       [local("Task", "任务"), (data.tasks?.length ? data.tasks : [data.task]).filter(Boolean).map(t).join(" / ") || local("Not confirmed", "未确认")],
@@ -115,19 +109,51 @@ export function createDatasetDetail({
       ...inputRows,
       [local("Dataset ID", "数据集 ID"), h("code", { children: data.id })],
       [local("Main metric", "主指标"), data.metric ?? t("Not configured")],
-      [local("License", "许可证"), license === "Verify source terms before redistribution"
-        ? local(license, "再分发前请核查原始数据的许可条款")
-        : license ? h(Link, {
-        className: "detail-link", to: "/licenses/" + licenseSlug(license), children:
-          zh && license === "Benchmark derivative CC BY-NC-SA 4.0; check upstream separately"
-            ? "基准衍生版本采用 CC BY-NC-SA 4.0，原始数据许可请另行核查" : t(license),
-      }) : t("Not confirmed")],
+      [local("License", "许可证"), h(LicenseReview, { review: data.licenseReview, declared: data.license })],
     ];
     return h("section", { className: "detail-section", "data-section": "overview",
       "aria-label": local("Dataset information", "数据集信息"), children: h(Rows, { items: rows }) });
   }
 
-  function Curve({ modality, input }) {
+  function LicenseReview({ review, declared }) {
+    const { language, t } = useLanguage();
+    const zh = language === "zh";
+    if (!review && declared && declared !== "Verify source terms before redistribution") {
+      const name = declared.replace(/^cc-(by(?:-nc)?(?:-nd|-sa)?)-(\d\.\d)$/i,
+        (_, kind, version) => "CC " + kind.toUpperCase() + " " + version);
+      return h(Link, { className: "detail-link", to: "/licenses/" + licenseSlug(name), children: t(name) });
+    }
+    const states = {
+      confirmed: zh ? "已确认" : "Confirmed",
+      restricted: zh ? "受限" : "Restricted",
+      unknown: zh ? "未确认" : "Unconfirmed",
+    };
+    const status = review?.status ?? "unknown";
+    const note = zh ? review?.noteZh ?? review?.note : review?.note;
+    return hs("div", { className: "catalog-license-review", "data-license-status": status, children: [
+      review?.url ? h("a", { className: "detail-link", href: review.url, target: "_blank",
+        rel: "noopener noreferrer", children: review.name }) : review?.name,
+      h("span", { children: states[status] }),
+      note ? h("small", { children: note }) : null,
+    ] });
+  }
+
+  function inputTitle(input, zh, t, component) {
+    const kinds = inputKinds(input);
+    const title = kinds.map(kind => zh ? modalityNamesZh.get(kind) ?? kind : kind).join(zh ? "／" : " / ");
+    const name = component?.name ?? input.name;
+    const localized = zh ? component?.nameZh ?? input.nameZh ?? t(name) : name;
+    const folded = value => value.toLowerCase().replace(/[_\s-]+/g, " ").trim();
+    const annotation = formattedAnnotation(localized, title, kinds, folded);
+    return annotation ? title + (zh ? "（" + annotation + "）" : " (" + annotation + ")") : title;
+  }
+
+  function formattedAnnotation(name, title, kinds, folded) {
+    if (!name || [title, ...kinds].some(kind => folded(kind) === folded(name))) return "";
+    return name.replace(/\s*[(（]dataset-specific acquisition[)）]/i, "").replaceAll("_", " ");
+  }
+
+  function Curve({ modality, title }) {
     const { language } = useLanguage();
     const zh = language === "zh";
     const paired = modality.renderer === "paired-array";
@@ -152,8 +178,7 @@ export function createDatasetDetail({
       }).catch(() => { if (!controller.signal.aborted) setFailed(true); });
       return () => controller.abort();
     }, [url, paired]);
-    if (failed) return h(MediaPreview, { m: modality, displayName: input?.name });
-    const title = paired ? (zh ? "恒星光谱" : "Stellar spectrum") : (zh ? "光变曲线" : "Light curve");
+    if (failed) return h(MediaPreview, { m: modality, displayName: title, exactTitle: true });
     if (!points) return hs(Fragment, { children: [h("h3", { children: title }), h(Status, { result: {} })] });
     const x0 = points[0][0], x1 = points.at(-1)[0];
     const lo = Math.min(...points.map(pair => pair[1])), hi = Math.max(...points.map(pair => pair[1]));
@@ -162,7 +187,8 @@ export function createDatasetDetail({
     const axis = paired ? (zh ? "波长" : "Wavelength") : (zh ? "观测时间（HJD）" : "Time (HJD)");
     const range = (n) => n.toLocaleString(undefined, { maximumFractionDigits: 1 });
     return hs(Fragment, { children: [
-      h("h3", { children: modality.previewTitle ? title + " · " + modality.previewTitle : title }),
+      h("h3", { children: title }),
+      modality.previewTitle ? h("small", { children: modality.previewTitle }) : null,
       hs("svg", { viewBox: "0 0 365 197", className: "catalog-curve", role: "img", "aria-label": title,
         children: [
           h("path", { d: "M44 18V157H350", fill: "none", stroke: "currentColor", opacity: .45 }),
@@ -205,7 +231,7 @@ export function createDatasetDetail({
   }
 
 
-  function Series({ modality }) {
+  function Series({ modality, title }) {
     const { language } = useLanguage();
     const zh = language === "zh";
     const [series, setSeries] = useState(null);
@@ -246,15 +272,15 @@ export function createDatasetDetail({
       load().then(value => { if (active) setSeries(value); }, () => { if (active) setError(true); });
       return () => { active = false; };
     }, [modality]);
-    if (error) return h(MediaPreview, { m: modality });
-    if (!series) return hs(Fragment, { children: [h("h3", { children: zh ? "时间序列" : "Time series" }), h(Status, { result: {} })] });
+    if (error) return h(MediaPreview, { m: modality, displayName: title, exactTitle: true });
+    if (!series) return hs(Fragment, { children: [h("h3", { children: title }), h(Status, { result: {} })] });
     const maxPoints = 300;
     const points = series.points.length > maxPoints
       ? series.points.filter((_, i) => i % Math.ceil(series.points.length / maxPoints) === 0)
       : series.points;
     const n = points.length;
     const values = points.flatMap(point => point.values).filter(Number.isFinite);
-    if (!values.length) return h(MediaPreview, { m: modality });
+    if (!values.length) return h(MediaPreview, { m: modality, displayName: title, exactTitle: true });
     const lo = Math.min(...values), hi = Math.max(...values);
     const scale = Math.max(Math.abs(lo), Math.abs(hi)) || 1;
     const upper = hi / scale, span = upper - lo / scale;
@@ -262,7 +288,7 @@ export function createDatasetDetail({
     const y = value => 18 + 139 * (span ? (upper - value / scale) / span : 0.5);
     const colors = ["#357edd", "#d64545", "#2f9e44", "#9c36b5", "#e67700", "#0b7285"];
     return hs(Fragment, { children: [
-      h("h3", { children: modality.previewTitle || (zh ? "时间序列" : "Time series") }),
+      h("h3", { children: title }),
       hs("svg", { viewBox: "0 0 365 197", className: "catalog-curve", role: "img",
         "aria-label": zh ? "时间序列预览" : "Time series preview", children: [
           h("path", { d: "M44 18V157H350", fill: "none", stroke: "currentColor", opacity: .45 }),
@@ -299,13 +325,17 @@ export function createDatasetDetail({
           onClick: () => setIndex(x => x + 1), children: h(NextIcon, { size: 16 }) }),
       ] }),
     ] }) : null;
-    const matchInput = modality => (data.previewInputs ?? data.inputs).find(input => input.field === modality.name);
-    const tiles = sample ? h("div", { className: "sample-grid catalog-preview-grid", children: sample.modalities.map((value, i) =>
-      h("article", { className: "real-modality", "data-preview-item": value.name, children:
-        value.renderer === "series" ? h(Series, { modality: value })
-          : value.renderer && value.url ? h(Curve, { modality: value, input: matchInput(value) })
-          : h(MediaPreview, { m: value, displayName: matchInput(value)?.name }),
-      }, `${index}:${i}`)) }) : null;
+    const tiles = sample ? h("div", { className: "sample-grid catalog-preview-grid", children: sample.modalities.map((value, i) => {
+      const component = data.previewInputs?.find(input => input.field === value.name && input.inputField);
+      const field = component?.inputField ?? value.name;
+      const input = data.inputs.find(item => item.field === field);
+      const title = input ? inputTitle(input, zh, t, component) : t(value.name);
+      const previewContent = value.renderer === "series" ? h(Series, { modality: value, title })
+        : ["light-curve", "paired-array"].includes(value.renderer) && value.url ? h(Curve, { modality: value, title })
+        : h(MediaPreview, { m: value, displayName: title, exactTitle: true });
+      return h("article", { className: "real-modality", "data-preview-item": value.name,
+        "data-input-field": field, children: previewContent }, `${index}:${i}`);
+    }) }) : null;
     const unavailable = preview.reason?.[language] ??
       (zh ? "暂无公开样本预览。" : "Public sample preview unavailable.");
     const structureLink = h("a", { href: "#structure", className: "detail-link",
@@ -327,47 +357,56 @@ export function createDatasetDetail({
     const local = (en, cn) => zh ? cn : en;
     const tasks = data.taskDetails ?? [];
     if (!tasks.length) return null;
-    const show = value => Array.isArray(value) ? value.join(" / ") : value;
     const types = {
       classification: local("Classification", "分类"),
       binary_classification: local("Binary classification", "二分类"),
       multiclass_classification: local("Multiclass classification", "多类别单标签分类"),
       multilabel_classification: local("Multilabel classification", "多标签分类"),
       regression: local("Regression", "回归"),
+      multioutput_regression: local("Multi-output regression", "多输出回归"),
+      sequence_classification: local("Sequence classification", "序列分类"),
     };
-    const protocolName = protocol => protocol.id === protocol.defaultProtocol
-      ? protocol.id + local(" (default)", "（默认）") : protocol.id;
-    return hs("div", { className: "catalog-task-details", children: [
-      h("h3", { children: local("Benchmark tasks", "评测任务") }),
-      ...tasks.map(task => {
-        const inputLabel = field => {
-          const input = data.inputs.find(item => item.field === field);
-          return input ? field + " · " + inputKinds(input).map(t).join(local(" / ", "／")) : field;
-        };
-        const protocols = task.protocols ?? [];
-        const properties = [
-          [local("Task type", "任务类型"), types[task.type] ?? t(task.type)],
-          [local("Inputs", "输入"), show((task.inputFields ?? []).map(inputLabel))],
-          [local("Target", "预测目标"), show(task.target)],
-          [local("Metric", "指标"), show(task.metric)],
-          [local("Default protocol", "默认协议"), task.defaultProtocol],
-        ].filter(([, value]) => value);
-        return hs("details", { "data-task-id": task.id, children: [
-          h("summary", { children: h("code", { children: task.id }) }),
-          h("dl", { children: properties.map(([label, value]) =>
-            hs(Fragment, { children: [h("dt", { children: label }), h("dd", { children: String(value) })] }, label)) }),
-          protocols.length ? h("ul", { children: protocols.map(protocol => {
-            const description = zh ? protocol.descriptionZh ?? protocol.description : protocol.description;
-            const scope = zh ? protocol.evaluationScopeZh ?? protocol.evaluationScope : protocol.evaluationScope;
-            return hs("li", { children: [
-              h("code", { children: protocolName({ ...protocol, defaultProtocol: task.defaultProtocol }) }),
-              description ? h("p", { children: description }) : null,
-              scope ? h("p", { children: local("Evaluation scope", "评估范围") + " · " + scope }) : null,
-            ] }, protocol.id);
-          }) }) : null,
-        ] }, task.id);
-      }),
-    ] });
+    const columns = [
+      local("Task type", "任务类型"), local("Description", "简介"), local("Inputs", "输入"),
+      local("Target", "目标"), local("Main metric", "主指标"),
+    ];
+    return h(Section, { id: "tasks", title: local("Benchmark Tasks", "评测任务"), icon: StructureIcon,
+      children: h("div", { className: "table-scroll", children: hs("table", { className: "detail-table catalog-task-table", children: [
+        h("thead", { children: h("tr", { children: columns.map(column => h("th", { scope: "col", children: column }, column)) }) }),
+        h("tbody", { children: tasks.map(task => {
+          const target = task.target ?? "—";
+          const type = types[task.type] ?? t(task.type);
+          const fallback = task.type.endsWith("regression")
+            ? local("Predicts a numeric value for the target.", "预测目标字段的数值。")
+            : task.type === "multilabel_classification"
+              ? local("Assigns one or more labels to each example.", "为每条样本预测一个或多个标签。")
+              : local("Predicts a class label for each example.", "为每条样本预测一个类别标签。");
+          const description = (zh ? task.descriptionZh : task.description) ?? fallback;
+          const protocols = task.protocols ?? [];
+          return hs("tr", { "data-task-id": task.id, children: [
+            h("th", { scope: "row", children: type }),
+            hs("td", { children: [description, protocols.length ? hs("details", { className: "catalog-task-protocols", children: [
+              h("summary", { children: local("Protocols", "评测协议") }),
+              h("ul", { children: protocols.map(protocol => {
+                const description = zh ? protocol.descriptionZh ?? protocol.description : protocol.description;
+                const scope = zh ? protocol.evaluationScopeZh ?? protocol.evaluationScope : protocol.evaluationScope;
+                return hs("li", { children: [
+                  h("code", { children: protocol.id }),
+                  protocol.id === task.defaultProtocol ? local(" (default)", "（默认）") : null,
+                  description ? h("p", { children: description }) : null,
+                  scope ? h("p", { children: scope }) : null,
+                ] }, protocol.id);
+              }) }),
+            ] }) : null] }),
+            h("td", { children: h("ul", { className: "catalog-task-inputs",
+              children: task.inputFields.map(field => h("li", { children: h("code", { children: field }) }, field)) }) }),
+            h("td", { children: h("code", { children: target }) }),
+            h("td", { "data-task-metric": task.metric ?? "", children:
+              data.metrics?.primaryMetricLabelByTask?.[task.id] ?? local("Not configured", "未配置") }),
+          ] }, task.id);
+        }) }),
+      ] }) }),
+    });
   }
 
   function AuditDetails({ data }) {
@@ -416,7 +455,6 @@ export function createDatasetDetail({
           h("td", { children: zh && field.descriptionZh ? field.descriptionZh : t(field.description ?? "—") }),
         ] }, i)) }),
       ] }) }),
-      h(TaskDetails, { data }),
       h(AuditDetails, { data }),
     ] });
   }
@@ -448,11 +486,18 @@ export function createDatasetDetail({
     const paths = new Set(entries.map(e => e.parsed.hostname + e.parsed.pathname.replace(/\/$/, "")));
     const gitCount = entries.filter(({kind, parsed}) => ["code", "github"].includes(kind) || parsed.hostname === "github.com").length;
     const seen = new Set();
-    return entries.flatMap(({url, label, kind, parsed}) => {
+    const candidates = entries.flatMap(({url, label, kind, parsed}) => {
       const host = parsed.hostname.replace(/^www\./, "");
       const path = parsed.pathname.replace(/\/$/, "");
       const leaf = display(path.split("/").at(-1));
-      const key = host + path + parsed.search;
+      const search = new URLSearchParams(parsed.search);
+      for (const name of [...search.keys()]) if (/^(utm_|fbclid$|gclid$)/i.test(name)) search.delete(name);
+      search.sort();
+      const canonicalPath = host === "arxiv.org" ? path.replace(/^\/pdf\//, "/abs/").replace(/(?:v\d+)?(?:\.pdf)?$/, "")
+        : host === "doi.org" ? path.toLowerCase() : path;
+      const zenodoRecord = /^(?:zenodo\.org\/records?\/|(?:dx\.)?doi\.org\/10\.5281\/zenodo\.)(\d+)$/i.exec(host + path);
+      const key = zenodoRecord ? "zenodo:" + zenodoRecord[1] :
+        host.replace(/^dx\.doi\.org$/, "doi.org") + canonicalPath + (search.size ? "?" + search.toString() : "");
       const physioZip = host === "physionet.org" && path.includes("/get-zip/") &&
         paths.has(host + path.replace("/get-zip/", "/"));
       const apiDuplicate = path.startsWith("/api/") && paths.has(parsed.hostname+path.slice(4));
@@ -463,8 +508,12 @@ export function createDatasetDetail({
         const version = /(?:^|\/)v?(\d+\.\d+\.\d+)(?:\/|$)/.exec(path)?.[1];
         return [{url, icon: "physionet", title: version ? "PhysioNet · v" + version : "PhysioNet"}];
       }
-      const isPaper = ["paper","doi","arxiv"].includes(kind) || /paper|论文/i.test(label ?? "") ||
-        ["arxiv.org","doi.org","ieeexplore.ieee.org","dl.acm.org"].includes(host);
+      const isData = ["data", "dataset", "project", "homepage"].includes(kind) ||
+        /author release|dataset page|training release|blind benchmark/i.test(label ?? "") ||
+        zenodoRecord || /^\/10\.(24432|34970|14459)\//.test(path);
+      const isPaper = /paper|论文/i.test(label ?? "") || ["paper", "arxiv"].includes(kind) ||
+        (!isData && (kind === "doi" ||
+          ["arxiv.org","doi.org","dx.doi.org","ieeexplore.ieee.org","dl.acm.org","aclanthology.org","pubmed.ncbi.nlm.nih.gov"].includes(host)));
       if (isPaper) return [{url, icon:"book", title: zh ? "数据集论文" : "Dataset paper"}];
       const isCode = ["code","github"].includes(kind) || host === "github.com";
       if (isCode) {
@@ -477,6 +526,13 @@ export function createDatasetDetail({
       const named = label && !/^(recorded source|dataset source|dataset data|related resource|source resource|homepage)$/i.test(label);
       return [{url, icon:"database", title:named ? t(label) : platform ?? host}];
     });
+    const counts = new Map();
+    return candidates.filter(({icon}) => {
+      const kind = icon === "physionet" ? "database" : icon;
+      const count = counts.get(kind) ?? 0;
+      counts.set(kind, count + 1);
+      return count < 2;
+    }).slice(0, 5);
   }
 
   function Citation({ data }) {
@@ -484,29 +540,42 @@ export function createDatasetDetail({
     const zh = language === "zh";
     const links = resourceLinks(data, zh, t);
     const [copy, setCopy] = useState("");
+    const copyLabels = {
+      copied: zh ? "引用已复制" : "Citation copied",
+      failed: zh ? "复制失败" : "Could not copy",
+    };
     const copyCitation = async () => {
       try {
-        await navigator.clipboard.writeText(data.citation);
-        setCopy(zh ? "引用已复制" : "Citation copied");
+        await navigator.clipboard.writeText(data.bibtex);
+        setCopy("copied");
       } catch {
-        setCopy(zh ? "复制失败" : "Could not copy");
+        setCopy("failed");
       }
     };
     return h(Section, { id: "resources", title: zh ? "引用与资源" : "Citation & Resources", icon: ResourcesHeadingIcon, children:
-      data.citation || links.length ? hs("div", { className: "catalog-resource-cards", children: [
-        ...links.map(({url,icon,title}, i) => hs("a", { className: "catalog-resource-card", href: url,
-          target: "_blank", rel: "noopener noreferrer", children: [
-            h(ResourceIcon, { type: icon, className:"resource-icon resource-icon-" + icon }),
-            h("span", { className: "resource-title", children: title }),
-            h(ResourceIcon, { type:"external", className:"resource-action-icon" }),
-          ],
-        }, i)),
-        data.citation ? hs("button", { className: "catalog-resource-card", type: "button", onClick: copyCitation,
-          children: [
-            h(ResourceIcon, {type:"copy", className:"resource-icon"}),
-            h("span", {className:"resource-title", "aria-live":"polite", children:copy || (zh ? "复制引用" : "Copy citation")}),
-          ],
+      links.length || data.bibtex ? hs(Fragment, { children: [
+        links.length ? h("div", { className: "catalog-resource-cards", children:
+          links.map(({url,icon,title}) => hs("a", { className: "catalog-resource-card", href: url,
+            "data-resource-kind": icon === "physionet" ? "database" : icon,
+            target: "_blank", rel: "noopener noreferrer", children: [
+              h(ResourceIcon, { type: icon, className:"resource-icon resource-icon-" + icon }),
+              h("span", { className: "resource-title", children: title }),
+              h(ResourceIcon, { type:"external", className:"resource-action-icon" }),
+            ],
+          }, url)),
         }) : null,
+        data.bibtex ? hs("div", { className: "catalog-bibtex", children: [
+          hs("div", { className: "catalog-bibtex-toolbar", children: [
+            h("strong", { children: "BibTeX" }),
+            hs("button", { className: "catalog-resource-card", type: "button", onClick: copyCitation,
+              children: [
+                h(ResourceIcon, { type: "copy", className: "resource-icon" }),
+                h("span", { "aria-live": "polite", children: copyLabels[copy] ?? (zh ? "复制引用" : "Copy citation") }),
+              ],
+            }),
+          ] }),
+          h("pre", { children: h("code", { children: data.bibtex }) }),
+        ] }) : null,
       ] }) : h("p", {className:"catalog-empty", children:zh ? "未提供。" : "Not provided."}),
     });
   }
@@ -518,7 +587,7 @@ export function createDatasetDetail({
       h(Header, { data: data ?? d }),
       data ? hs(Fragment, { children: [
         h(Overview, { data }), h(Samples, { data }, data.id),
-        h(Structure, { data }), h(Citation, { data }),
+        h(Structure, { data }), h(TaskDetails, { data }), h(Citation, { data }, data.id),
       ] }) : h(Status, { result }),
     ] });
   };

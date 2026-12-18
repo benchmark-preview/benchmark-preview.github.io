@@ -146,7 +146,7 @@ try {
         const main = p.locator('[data-dataset-template]');
         await main.locator('[data-section=resources]').waitFor();
         assert.deepEqual(await main.evaluate(el => [...el.children].map(n => n.dataset.section??n.tagName)),
-          ['HEADER','overview','preview','structure','resources']);
+          ['HEADER','overview','preview','structure','tasks','resources']);
       }
     }
     assert.deepEqual(errors, []);

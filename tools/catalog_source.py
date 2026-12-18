@@ -1,5 +1,6 @@
 """Build catalogue rows from the published AppleBench recipe selection."""
 from collections import Counter
+import csv
 import ipaddress
 import json
 from pathlib import Path
@@ -20,6 +21,10 @@ METRIC_LABELS = {
     "accuracy": "Accuracy",
     "auprc": "AUPRC",
     "auroc": "AUROC",
+    "f1": "F1",
+    "f1_score": "F1",
+    "weighted_f1": "Weighted F1",
+    "balanced_accuracy": "Balanced Accuracy",
     "macro_f1": "Macro-F1",
     "micro_f1": "Micro-F1",
     "rmse": "RMSE",
@@ -96,7 +101,7 @@ def protocol_details(config, task):
     return found
 
 
-def task_records(config, slug, prefix):
+def task_records(config, slug, prefix, descriptions, target_fields):
     records = []
     tasks = config.get("tasks")
     if not isinstance(tasks, dict) or not tasks:
@@ -115,14 +120,18 @@ def task_records(config, slug, prefix):
         if not metric and task == config.get("default_task"):
             metric = (config.get("training") or {}).get("selection_metric")
             metric_source = "training.selection_metric" if metric else None
+        description = descriptions.get(f"{slug}/{task}") or descriptions.get(task)
+        if description is None:
+            raise ValueError(f"{slug}/{task}: missing bilingual task description")
         records.append({
             "id": f"{prefix}:{task}" if prefix else task,
             "sourceTaskId": task,
             "type": spec["type"],
             "name": spec.get("name") or label(task, {}),
-            "description": spec.get("description"),
+            "description": description["description"],
+            "descriptionZh": description["descriptionZh"],
             "inputFields": fields,
-            "target": spec.get("target_field") or spec.get("target"),
+            "target": spec.get("target_field") or spec.get("target") or target_fields.get(task),
             "metric": metric,
             "metricSource": metric_source,
             "secondaryMetrics": spec.get("secondary_metrics", []),
@@ -133,7 +142,7 @@ def task_records(config, slug, prefix):
     return records
 
 
-def input_records(config, tasks, editorial):
+def input_records(config, tasks, editorial, input_names_zh):
     rows = []
     for field in dict.fromkeys(field for task in tasks for field in task["inputFields"]):
         spec = config["modalities"][field]
@@ -142,10 +151,16 @@ def input_records(config, tasks, editorial):
         structure = spec.get("input_structure")
         if not constituents or not structure:
             raise ValueError(f"{config['storage_id']}/{field}: missing source modality or input structure")
+        name = (editorial.get("inputDisplayNames", {}).get(field) or spec.get("name")
+                or editorial.get("inputNames", {}).get(field) or spec.get("description") or field)
+        name_zh = editorial.get("inputNamesZh", {}).get(field) or input_names_zh.get(name.casefold())
+        if sensor := re.fullmatch(r"sensor_(\d+)", name):
+            name_zh = f"{sensor[1]} 号传感器"
         rows.append({
             "field": field,
             "kind": source or constituents[0],
-            "name": spec.get("name") or editorial.get("inputNames", {}).get(field) or spec.get("description") or field,
+            "name": name,
+            **({"nameZh": name_zh} if name_zh else {}),
             "source_modality": source,
             "sourceModalities": constituents,
             "input_structure": structure,
@@ -202,7 +217,7 @@ def data_structure(tasks, inputs, editorial):
     return rows
 
 
-def selected_preview(media, inputs, aliases):
+def selected_preview(media, inputs, aliases, input_names_zh):
     active = {item["field"]: item for item in inputs}
     old_inputs = {item["field"]: item for item in media.get("previewInputs", [])}
     old_names = {}
@@ -242,7 +257,10 @@ def selected_preview(media, inputs, aliases):
                 owner = column.get("inputField", column["field"])
                 component = column["id"]
                 label = old_inputs.get(component) or active[owner]
+                name_zh = input_names_zh.get(label["name"].casefold())
                 provided[component] = {**label, "field": component, "inputField": owner}
+                if name_zh:
+                    provided[component]["nameZh"] = name_zh
         else:
             del result["previewSource"]
     if provided:
@@ -252,7 +270,7 @@ def selected_preview(media, inputs, aliases):
     return result
 
 
-def release_row(published, metadata, media, config_root, aliases, prefix=None):
+def release_row(published, metadata, media, config_root, aliases, descriptions, input_names_zh, prefix=None):
     slug = published["id"]
     recipe = published.get("recipe", slug)
     if not SLUG.fullmatch(recipe):
@@ -261,13 +279,13 @@ def release_row(published, metadata, media, config_root, aliases, prefix=None):
     config = json.loads(path.read_text(encoding="utf-8"))
     if config.get("storage_id") != recipe:
         raise ValueError(f"{slug}: recipe storage identity differs from {recipe!r}")
-    tasks = task_records(config, slug, prefix)
+    tasks = task_records(config, slug, prefix, descriptions, metadata.get("taskTargets", {}))
     source_default = config.get("default_task") or tasks[0]["sourceTaskId"]
     default = next((task for task in tasks if task["sourceTaskId"] == source_default), None)
     if default is None:
         raise ValueError(f"{slug}: unknown default task {source_default!r}")
     task_types = list(dict.fromkeys(label(task["type"], TASK_TYPES) for task in tasks))
-    inputs = input_records(config, tasks, metadata)
+    inputs = input_records(config, tasks, metadata, input_names_zh)
     public = {key: metadata[key] for key in EDITORIAL_FIELDS if key in metadata}
     historical = metadata.get("splitScope")
     if historical and (historical.get("task"), historical.get("protocol")) != (source_default, default["defaultProtocol"]):
@@ -279,7 +297,7 @@ def release_row(published, metadata, media, config_root, aliases, prefix=None):
         if (old_task, old_protocol) != (source_default, default["defaultProtocol"]):
             public.pop("auditDetails")
     sources = public_resources(config, metadata)
-    preview = selected_preview(media, inputs, aliases)
+    preview = selected_preview(media, inputs, aliases, input_names_zh)
     return {
         "id": slug,
         **public,
@@ -303,10 +321,30 @@ def release_row(published, metadata, media, config_root, aliases, prefix=None):
 
 def load_publications(root, config_root):
     directory = root / "metadata"
+    with (directory / "task-descriptions.tsv").open(encoding="utf-8", newline="") as handle:
+        descriptions = {}
+        for row in csv.DictReader(handle, delimiter="\t"):
+            key = row["task"]
+            if key in descriptions or not all(row.get(field) for field in ("description", "descriptionZh")):
+                raise ValueError(f"Invalid or duplicate task description for {key!r}")
+            descriptions[key] = row
+    with (directory / "input-name-translations.tsv").open(encoding="utf-8", newline="") as handle:
+        input_names_zh = {name.casefold(): name_zh for name, name_zh in csv.reader(handle, delimiter="\t")}
     publications = indexed_metadata(directory / "publications.json")
     editorial = indexed_metadata(directory / "editorial.json")
     additions = indexed_metadata(directory / "additions.json")
     previews = indexed_metadata(directory / "previews.json")
+    review_path = directory / "license-review.json"
+    reviews = json.loads(review_path.read_text(encoding="utf-8")) if review_path.exists() else {}
+    if not isinstance(reviews, dict):
+        raise ValueError(f"{review_path.name}: expected an object keyed by publication ID")
+    for slug, review in reviews.items():
+        if not isinstance(review, dict) or review.get("status") not in {"confirmed", "restricted", "unknown"}:
+            raise ValueError(f"{review_path.name}/{slug}: invalid license status")
+        if not all(isinstance(review.get(key), str) and review[key].strip() for key in ("name", "note", "noteZh")):
+            raise ValueError(f"{review_path.name}/{slug}: missing license name or bilingual notes")
+        if review.get("url") is not None and not public_url(review["url"]):
+            raise ValueError(f"{review_path.name}/{slug}: invalid public license URL")
     aliases = json.loads((directory / "preview-field-aliases.json").read_text(encoding="utf-8"))["aliases"]
     if set(aliases) - set(previews):
         raise ValueError("Preview aliases refer to unrecognized releases")
@@ -324,11 +362,22 @@ def load_publications(root, config_root):
             seen[slug] += 1
             if slug not in all_editorial:
                 raise ValueError(f"No editorial metadata for {slug}")
-            children.append(release_row(
+            release = release_row(
                 publication, all_editorial[slug], previews.get(slug, {}),
-                config_root, aliases.get(slug, {}), prefix=slug if group["id"] == "met_meme" else None,
-            ))
+                config_root, aliases.get(slug, {}), descriptions, input_names_zh,
+                prefix=slug if group["id"] == "met_meme" else None,
+            )
+            if slug in reviews:
+                review = reviews[slug]
+                release["licenseReview"] = {
+                    key: review.get(key) for key in ("name", "url", "status", "note", "noteZh")
+                }
+                if review["status"] == "confirmed":
+                    release["license"] = review["name"]
+            children.append(release)
         releases.append({"id": group["id"], "name": group["name"], "subsets": children} if subsets else children[0])
     if any(count != 1 for count in seen.values()) or set(all_editorial) != set(seen) or set(previews) - set(seen):
         raise ValueError("Publication release IDs and editorial or preview metadata diverge")
+    if set(reviews) - set(seen):
+        raise ValueError("License reviews refer to unrecognized releases")
     return releases

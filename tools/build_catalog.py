@@ -14,7 +14,7 @@ INTERNAL = re.compile(r"(?:/data[0-9]*/|/workspace/|/home/(?:agent|admin|[^/ ]+(
 DROP_KEYS = {"report_path", "materializations", "internalOnly"}
 SUMMARY = ("id name full description descriptionZh domain task tasks taskDetails defaultTask defaultProtocol "
            "status count countDisplay unit metric license version sourceCount splitCounts").split()
-INPUT = ("kind name field notes source_modality sourceModalities input_structure inputStructure "
+INPUT = ("kind name nameZh field notes source_modality sourceModalities input_structure inputStructure "
          "representation preExtracted").split()
 STRUCTURE = "field type description descriptionZh shape".split()
 PREVIEW_SAMPLE = "id task split label targets displayLabel notes labelNoteZh labelNoteEn".split()
@@ -57,6 +57,41 @@ def sample_modality(slug, row):
     return result
 
 
+def citation_bibtex(citation, slug):
+    if not isinstance(citation, str) or not citation.strip():
+        return None
+    citation = citation.strip()
+    if re.match(r"@[a-z]+\s*[{(]", citation, re.I):
+        return citation
+    try:
+        fields = json.loads(citation)
+    except ValueError:
+        return None
+    if not isinstance(fields, dict):
+        return None
+    if supplied := fields.get("bibtex"):
+        return supplied if isinstance(supplied, str) and re.match(r"@[a-z]+\s*[{(]", supplied, re.I) else None
+    authors = fields.get("authors")
+    if not isinstance(authors, list) or not authors or not fields.get("title"):
+        return None
+    venue = fields.get("venue")
+    kind = "article" if venue and not fields.get("arxiv") and slug != "mhealth" else "misc"
+    entries = {
+        "title": fields["title"],
+        "author": " and ".join(authors),
+        "year": fields.get("year"),
+        "journal" if kind == "article" else "howpublished": venue,
+        "doi": fields.get("doi"),
+        "url": fields.get("url") if public_url(fields.get("url")) else None,
+    }
+    escaped = str.maketrans({"&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_", "{": r"\{", "}": r"\}"})
+    lines = [
+        f"  {key} = {{{str(value) if key in {'url', 'doi'} else str(value).translate(escaped)}}},"
+        for key, value in entries.items() if value
+    ]
+    return "\n".join([f"@{kind}{{{slug},", *lines, "}"])
+
+
 def detail(row, summary):
     slug = row["id"]
     result = {k: v for k, v in summary.items() if k != "inputs"}
@@ -72,7 +107,9 @@ def detail(row, summary):
         url = row.get(key)
         if public_url(url) and all(resource["url"] != url for resource in result["resources"]):
             result["resources"].append({"url": url, "label": resource_label, "kind": key})
-    result["citation"] = row.get("citation")
+    result["bibtex"] = citation_bibtex(row.get("citation"), slug)
+    if row.get("licenseReview"):
+        result["licenseReview"] = row["licenseReview"]
     result["metrics"] = {
         "primaryMetricLabelByTask": {
             task["id"]: label(task["metric"], METRIC_LABELS)
@@ -130,7 +167,7 @@ def sample_records(row):
                 yield {"modalities": modalities}
         else:
 
-            kinds = {item.get("field"): item.get("kind") for item in (row.get("previewInputs") or row["inputs"])}
+            kinds = {item["field"]: item["kind"] for item in row["inputs"]}
             modalities = []
             for modality in sample["modalities"]:
                 preview = sample_modality(slug, modality)

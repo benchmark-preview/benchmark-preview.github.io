@@ -1,0 +1,180 @@
+Acceleration	加速度
+Aerial RGB image	航空影像
+album audio features	专辑音频特征
+album cover image features	专辑封面图像特征
+album review text features	专辑评论文本特征
+angular velocity	角速度
+antibody-derived protein measurement	抗体测得的蛋白丰度
+arms	双臂
+Associated tweet image	关联推文的图像
+astronomical catalogue attributes	天文星表属性
+astronomical photometry	天文测光
+audio	音轨
+Audio track of paired video	配对视频的音轨
+backscattered-electron microscopy image	背散射电子显微图像
+body skeleton coordinates	人体关节坐标
+Body-worn sensors	体佩传感器
+C++ source code	C++ 源代码
+cell_composition	细胞组成
+chest physiological sensor signals	胸部生理传感器信号
+Chinese meme image	中文梗图
+Chinese meme text	中文梗图文字
+Chinese transcript	中文转写
+chromatin accessibility measurement	染色质可及性测量
+Clinical close-up image	临床近照
+clinical patient attributes	患者临床属性
+code_pair	Java 函数配对
+Codeforces problem requirements in Markdown	Codeforces Markdown 题目要求
+conditions	实验条件
+Copy-number variation	拷贝数变异
+crystal/atomic structure	晶体的原子结构
+current	电流
+depth	深度
+depth image	深度图像
+depth video	深度视频
+depth_video	深度视频
+Dermoscopic image	皮肤镜图像
+DNA methylation	DNA 甲基化
+electrocardiography	心电图
+electroencephalography (EEG)	脑电图（EEG）
+electromyography	肌电图
+electronic density of states	电子态密度
+electrooculography	眼电图
+energy-dispersive X-ray spectroscopy	能量色散 X 射线能谱
+English meme image	英文梗图
+English meme text	英文梗图文字
+environmental audio	环境音频
+ERA5 weather	ERA5 气象
+Flickr photograph	Flickr 照片
+Food photograph	食物照片
+functional near-infrared spectroscopy	功能性近红外光谱
+fundus_image	眼底图像
+gas	气体传感器响应
+heart rate	心率
+host-galaxy redshift	宿主星系红移
+House-area temperatures and humidity, including the north-side outdoor node T6/RH_6.	房屋各处温湿度，含北侧室外节点 T6/RH_6
+Human Python submission	人工编写的 Python 提交
+hyperspectral image	高光谱图像
+image	图像
+image (dataset-specific acquisition)	图像
+image (precomputed visual features)	预计算的视觉特征
+inertial and wearable sensor measurements	惯性与可穿戴传感器测量
+inertial measurements	惯性测量
+infrared	红外观测
+Issue code snippet	问题中的代码片段
+Issue screenshot matched by issue number	按问题编号配对的截图
+Issue title	问题标题
+key_phase	键相信号
+left_arm	左臂
+legs	双腿
+LiDAR-derived elevation raster	激光雷达高程栅格
+Light curve	天文光变曲线
+Mel spectrogram	梅尔声谱图
+Meme image	梗图
+meme text	梗图文字
+Meme transcription	梗图转写文字
+memetic image	梗图
+metadata	元数据
+methylation	甲基化
+miRNA expression	微小 RNA 表达
+mnist_gray	MNIST 手写数字
+molecular structure (computed fingerprint)	从分子结构计算的指纹
+mRNA expression	mRNA 表达
+Music audio	音乐录音
+Native metric depth map	以米为单位的原始深度图
+natural language text	自然语言文本
+natural-language text	自然语言文本
+Natural-language web query	自然语言网页查询
+network traffic features	网络流量特征
+nmnist_events	N-MNIST 事件
+ntidigits_events	N-TIDIGITS 听觉事件
+OCR text rendered inside an image	图中 OCR 文字
+optical	光学观测
+Optical coherence tomography volume	光学相干断层扫描
+optical reflectance spectrum	光学反射光谱
+optical/infrared catalogue measurements	光学与红外星表测量
+Original tweet text	原始推文
+patient vital signs	患者生命体征
+pe_dynamic_features	PE 文件运行时特征
+pe_static_features	PE 文件静态特征
+phone_accelerometer	手机加速度计
+phone_gyroscope	手机陀螺仪
+photoplethysmography	光电容积脉搏波
+point_cloud	三维点云
+pollution	空气污染测量
+poster Swin features	海报的 Swin 特征
+Problem statement and input/output specification	题目描述和输入输出规范
+protein sequence	蛋白质序列
+protein_sequence	蛋白质序列
+Published interpolated weather measurements from Chievres Airport.	希耶夫尔机场发布的插值天气数据
+Python function source code	Python 函数代码
+r2plus1d trailer features	预告片的 R(2+1)D 特征
+radio	射电观测
+rebound number	回弹值
+Recipe title	食谱标题
+Released OCR and corrected text	发布的 OCR 与校正文本
+rendered crystal-structure image	渲染的晶体结构图
+respiration measurement	呼吸测量
+Reverse-phase protein array	反相蛋白阵列
+rgb	彩色照片
+RGB image	RGB 图像
+RGB kernel image	籽粒照片
+RGB movie poster	电影海报
+RGB sensor image	传感器彩色图像
+RGB video	RGB 视频
+rgb_video	RGB 视频
+right_arm	右臂
+RNA expression measurement	RNA 表达测量
+RNA expression measurement (SCT processed)	SCT 处理后的 RNA 表达
+RNA-seq expression	RNA 测序表达
+sar	雷达观测
+SAR image	合成孔径雷达图像
+Sentinel-1 radar	哨兵 1 号雷达观测
+Sentinel-1 SAR	哨兵 1 号雷达影像
+Sentinel-2 multispectral	哨兵 2 号多光谱影像
+Sentinel-2 optical bands and NDVI	哨兵 2 号光学波段及 NDVI
+Sex, age and anatomical site	性别、年龄和解剖部位
+Smartphone acceleration	手机加速度
+smartphone angular velocity	手机角速度
+SMILES	SMILES 分子表示
+soil and geographic attributes	土壤与地理属性
+soil moisture	土壤含水量
+soil_moisture	土壤含水量
+song lyrics	歌词
+spatial coordinates	空间坐标
+Speech transcript	语音转写
+srtm	SRTM 高程
+SRTM elevation and slope	SRTM 高程与坡度
+static	静态属性
+steel microstructure microscopy image	钢材显微组织
+stellar optical spectrum	恒星光学光谱
+street-level RGB	街景彩色图像
+structure	结构
+Supervised utterance video	话语视频
+svhn_rgb	SVHN 街景门牌号
+Target aspect	情感分析对象
+temperature measurement	温度测量
+text	文本
+text embedding	文本嵌入
+thermal	热成像
+thigh	大腿
+tissue microscopy image	组织显微图像
+torque	扭矩
+torso	躯干
+trunk	躯干
+Tweet image	推文图像
+Tweet with target restored	恢复目标对象的推文
+ultrasonic pulse velocity	超声脉冲波速
+User-supplied Flickr tags	Flickr 用户标签
+vegetation	植被观测
+vegetation indices	植被指数
+vibration	振动
+video	视频
+VNIR mean reflectance spectrum	可见光至近红外平均反射光谱
+Wearable inertial sensors	可穿戴惯性传感器
+weather	天气观测
+wrist	手腕
+wrist physiological sensor signals	腕部生理传感器信号
+X-ray measurements (catalogue attributes)	X 射线星表测量
+first Java function	第一个 Java 函数
+second Java function	第二个 Java 函数

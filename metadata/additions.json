@@ -1109,6 +1109,8 @@
   },
   {
     "id": "bamspecies",
+    "inputDisplayNames": {"point_cloud": "Tree-crown LiDAR returns", "rgb": "Aerial tree-crown crop"},
+    "inputNamesZh": {"point_cloud": "树冠 LiDAR 回波", "rgb": "树冠航拍裁块"},
     "name": "BAMspecies",
     "full": "BAMspecies · Individual Tree Species Classification",
     "description": "Overhead RGB crops and LiDAR point clouds are paired by individual crown to classify tree species groups.",

@@ -34,3 +34,14 @@
 .catalog-task-details dt { font-weight: 600; }
 .catalog-task-details dd { margin: 0; }
 .catalog-task-details li > p { margin: .25rem 0; }
+
+.catalog-license-review { display:flex; flex-wrap:wrap; align-items:baseline; gap:.25rem .6rem; }
+.catalog-license-review span { font-size:.875em; font-weight:600; }
+.catalog-license-review small { flex-basis:100%; color:var(--muted); overflow-wrap:anywhere; }
+.catalog-task-table th, .catalog-task-table td { vertical-align:top; overflow-wrap:anywhere; }
+.catalog-task-inputs { margin:0; padding:0; list-style:none; }
+.catalog-task-protocols { margin-top:.5rem; }
+.catalog-task-protocols summary { cursor:pointer; }
+.catalog-bibtex { min-width:0; margin-top:1rem; }
+.catalog-bibtex-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; }
+.catalog-bibtex pre { max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere; margin:.55rem 0 0; padding:.75rem; background:var(--subtle); border:1px solid var(--border); border-radius:.5rem; }
