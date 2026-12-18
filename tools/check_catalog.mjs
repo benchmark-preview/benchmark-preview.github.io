@@ -17,10 +17,27 @@ for (const id of ["claran", "derm7pt", "msr_daily_activity_3d", "northwestern_uc
   assert.equal((await fetch(base + "/datasets/" + id + "/")).status, 404, id + " remains routable");
 }
 const tcga = byId.get("tcga_six_omics");
-assert.deepEqual(tcga.inputs.map(input => input.field), ["cnv", "methylation", "mirna", "rnaseq", "rppa"]);
+const tcgaFields = ["cnv", "methylation", "mirna", "rnaseq", "rppa", "cell_composition"];
+assert.deepEqual(tcga.inputs.map(input => input.field), tcgaFields);
+assert.deepEqual(tcga.taskDetails[0].inputFields, tcgaFields);
+assert.equal(tcga.taskDetails[0].target, "targets.death_status");
+assert.match(tcga.description, /LUAD.*BayesPrism/);
+assert.equal(tcga.count, 306);
+assert.deepEqual(tcga.splitCounts, { train: 169, val: 76, test: 61 });
 const tcgaSamples = await (await fetch(base + "/catalog-data/v1/samples/tcga_six_omics.json")).json();
+assert.deepEqual(tcgaSamples.map(sample => sample.split), ["train", "val", "test"]);
 for (const sample of tcgaSamples) {
-  assert.deepEqual(sample.modalities.map(input => input.name), tcga.inputs.map(input => input.field));
+  assert.match(sample.id, /^tcga_six_omics:TCGA-[A-Z0-9]{2}-[A-Z0-9]{4}$/);
+  assert.deepEqual(sample.targets, { death_status: sample.label });
+  assert([0, 1].includes(sample.label));
+  assert.deepEqual(sample.modalities.map(input => input.name), tcgaFields);
+  const composition = sample.modalities.find(input => input.name === "cell_composition");
+  const previewResponse = await fetch(base + composition.url + ".array.json");
+  assert(previewResponse.ok, sample.id);
+  const preview = await previewResponse.json();
+  assert.deepEqual(preview.shape, [1, 8]);
+  assert.equal(preview.values.length, 8);
+  assert(preview.values.every(value => Number.isFinite(value) && value >= 0 && value <= 1));
 }
 for (const [id, field, modality] of [
   ["bidmc", "ecg", "ECG"],
@@ -149,6 +166,30 @@ try {
     await view.locator(".segmented button").last().click();
     await view.getByText("void other() {}").waitFor();
   });
+
+  for (const language of ["zh", "en"]) {
+    await run(async page => {
+      const responses = new Map();
+      page.on("response", response => responses.set(new URL(response.url()).pathname, response.ok()));
+      await checkDetail(page, tcga, language);
+      const view = page.locator("[data-section=preview]");
+      for (const [index, sample] of tcgaSamples.entries()) {
+        await view.locator(".catalog-sample-count").getByText((index + 1) + " / 3").waitFor();
+        for (const field of sample.modalities) {
+          await view.locator(`article[data-input-field="${field.name}"] h3`).waitFor();
+          const asset = field.url + ".array.json";
+          if (!responses.has(asset)) {
+            await page.waitForResponse(response => new URL(response.url()).pathname === asset);
+          }
+          assert.equal(responses.get(asset), true, asset);
+        }
+        await view.getByRole("heading", {
+          name: language === "zh" ? /细胞组成（RNA 测序去卷积）/ : /Cell composition.*RNA-seq deconvolution/,
+        }).waitFor();
+        if (index < tcgaSamples.length - 1) await view.locator(".segmented button").last().click();
+      }
+    }, { viewport: { width: 390, height: 844 } }, language);
+  }
 
   await run(async page => {
     await page.goto(url("astrom3"), { waitUntil: "domcontentloaded" });
